@@ -179,37 +179,65 @@
 
     // ---------- HCard 파서 ----------
     function parseHCardPriceElem(elem) {
-      // 콤마/공백/원 제거 후 정수화
       const t = (elem && elem.textContent) ? elem.textContent : '';
-      const norm = t.replace(/[,\s원]/g, '');
+      // 공백, 콤마, 원 등 숫자가 아닌 문자를 제거
+      const norm = t.replace(/[^\d]/g, '');
       const val = parseInt(norm, 10);
       return Number.isFinite(val) ? val : 0;
     }
 
     function parseHCardLabel(elem, price) {
       const $el = $(elem);
-      const $subList = $el.find('li');
-      const $title = $el.find('p.shop');
-
-      // textContent(s) 오타 수정 및 방어
-      const dateRaw  = ($title[0] && $title[0].textContent) ? $title[0].textContent : '';
-      const shop     = ($title[1] && $title[1].textContent) ? $title[1].textContent : '';
-
-      const creadtedBy = ($subList[0] && $subList[0].textContent) ? $subList[0].textContent : '';
-      const cardName   = ($subList[1] && $subList[1].textContent) ? $subList[1].textContent : '';
-      const orderType  = ($subList[2] && $subList[2].textContent) ? $subList[2].textContent : '';
-      const dcRateRaw  = ($subList[3] && $subList[3].textContent) ? $subList[3].textContent : '';
-      const rewardRaw  = ($subList[4] && $subList[4].textContent) ? $subList[4].textContent : '0';
-
-      // replaceAll 호환: 정규식 g 사용
-      const dateNorm = ('20' + dateRaw.replace(/\s+/g, '')
-                                     .replace('년','')
-                                     .replace('월','')
-                                     .replace('일',''));
-
-      const dcRate = dcRateRaw.replace('적립/할인율', '');
-      const reward = rewardRaw.replace('예상적립/할인', '');
-
+    
+      // 대상 HTML 구조에 맞게 범위를 명확하게 지정
+      const $subList = $el.find('ul.in_list > li');
+      const $title = $el.find('p');
+    
+      const dateRaw = ($title[0] && $title[0].textContent)
+        ? $title[0].textContent.trim()
+        : '';
+    
+      const shop = ($title[1] && $title[1].textContent)
+        ? $title[1].textContent.trim()
+        : '';
+    
+      const creadtedBy = ($subList[0] && $subList[0].textContent)
+        ? $subList[0].textContent.trim()
+        : '';
+    
+      const cardName = ($subList[1] && $subList[1].textContent)
+        ? $subList[1].textContent.trim()
+        : '';
+    
+      const orderType = ($subList[2] && $subList[2].textContent)
+        ? $subList[2].textContent.trim()
+        : '';
+    
+      const dcRateRaw = ($subList[3] && $subList[3].textContent)
+        ? $subList[3].textContent.trim()
+        : '';
+    
+      const rewardRaw = ($subList[4] && $subList[4].textContent)
+        ? $subList[4].textContent.trim()
+        : '0';
+    
+      // "30년 12월 14일" → "20301214"
+      const dateNorm = dateRaw
+        ? '20' + dateRaw
+            .replace(/\s+/g, '')
+            .replace('년', '')
+            .replace('월', '')
+            .replace('일', '')
+        : '';
+    
+      const dcRate = dcRateRaw
+        .replace('적립/할인율', '')
+        .trim();
+    
+      const reward = rewardRaw
+        .replace('예상적립/할인', '')
+        .trim();
+    
       return {
         date: dateNorm,
         shop,
@@ -221,64 +249,101 @@
         reward
       };
     }
-
+    
     function handleHCard() {
       const el = document.getElementById('elm1');
       if (!el) return;
-
+    
       let data = el.value || '<p>null</p>';
+    
       data = data.replace('<!--StartFragment-->', '')
                  .replace('<!--EndFragment-->', '');
-
+    
       const $frag = $(data);
-
+    
       // 불필요 요소 제거
       $frag.find('caption, colgroup, .middleSum').remove();
-
+    
       const list = [];
-
+    
       $frag.find('tr').each(function () {
         const row = this;
-        const labelNode = $('td.con1')[0];
-        const priceNode = $('td.con2')[0];
-
-        if (!labelNode || !priceNode) {
+    
+        /*
+         * 중요:
+         * childNodes는 공백/개행도 Node로 포함한다.
+         *
+         * 기존:
+         *   row.childNodes[0]
+         *   row.childNodes[1]
+         *
+         * 변경:
+         *   실제 element인 td만 선택
+         */
+        const $cells = $(row).children('td');
+    
+        // 빈 <tr></tr> 제거
+        if ($cells.length < 2) {
           row.parentNode && row.parentNode.removeChild(row);
           return;
         }
-
+    
+        const labelNode = $cells[0];
+        const priceNode = $cells[1];
+    
+        if (!labelNode || !priceNode) {
+          return;
+        }
+    
         // 특정 클래스 스킵 규칙 유지
-        if (priceNode.className === 'con_btm2') return;
-
-        const price  = parseHCardPriceElem(priceNode);
+        if ($(priceNode).hasClass('con_btm2')) {
+          return;
+        }
+    
+        const price = parseHCardPriceElem(priceNode);
         const record = parseHCardLabel(labelNode, price);
+    
         list.push(record);
       });
-
+    
       safeConsole.log('list.size:', list.length);
-
+    
       // 결과 테이블 HTML 생성
       let html = '<body><table border="1" cellpadding="4" cellspacing="0">'
                + '<thead><tr>'
-               + '<th>이용일</th><th>구분</th><th>가맹점</th><th>이용금액</th>'
-               + '<th>총 할부금액</th><th>이용혜택</th><th>혜택금액</th>'
-               + '<th>개월</th><th>구분필드</th><th>원금</th>'
+               + '<th>이용일</th>'
+               + '<th>구분</th>'
+               + '<th>가맹점</th>'
+               + '<th>이용금액</th>'
+               + '<th>총 할부금액</th>'
+               + '<th>이용혜택</th>'
+               + '<th>혜택금액</th>'
+               + '<th>개월</th>'
+               + '<th>구분필드</th>'
+               + '<th>원금</th>'
                + '</tr></thead><tbody>';
-
+    
       for (let i = 0; i < list.length; i++) {
         const r = list[i];
+    
         html += '<tr>'
              + `<td>${r.date}</td>`
              + `<td>${r.creadtedBy}</td>`
              + `<td>${r.shop}</td>`
              + `<td>${r.price}</td>`
-             + `<td></td><td></td><td>${parseInt(r.reward || '0', 10)}</td><td></td><td></td>`
+             + `<td></td>`
+             + `<td></td>`
+             + `<td>${parseInt(r.reward || '0', 10)}</td>`
+             + `<td></td>`
+             + `<td></td>`
              + `<td>${r.price}</td>`
              + '</tr>';
+    
         safeConsole.log(r);
       }
+    
       html += '</tbody></table></body>';
-
+    
       winOpen(ensureJQ(html));
     }
 
