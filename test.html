@@ -189,7 +189,7 @@
     function parseHCardLabel(elem, price) {
       const $el = $(elem);
       const $subList = $el.find('li');
-      const $title = $el.find('p');
+      const $title = $el.find('p.shop');
 
       // textContent(s) 오타 수정 및 방어
       const dateRaw  = ($title[0] && $title[0].textContent) ? $title[0].textContent : '';
@@ -239,8 +239,8 @@
 
       $frag.find('tr').each(function () {
         const row = this;
-        const labelNode = row.childNodes[0];
-        const priceNode = row.childNodes[1];
+        const labelNode = $('td.con1')[0];
+        const priceNode = $('td.con2')[0];
 
         if (!labelNode || !priceNode) {
           row.parentNode && row.parentNode.removeChild(row);
