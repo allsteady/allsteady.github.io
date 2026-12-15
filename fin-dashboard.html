@@ -2018,18 +2018,22 @@
   }
 
   // 보고서와 같은 경험적 백분위(VIX·Gap과 동일한 rank 공식)를 실제 관측값에서 계산한다.
+  // 백분위가 실제로 사용한 구간(개월)을 함께 돌려줘 라벨을 정확히 쓴다(계열이 짧으면 창도 짧다).
   function percentileInWindow(rows, months, value) {
     if (!rows || !rows.length || value == null || !isFinite(value)) return null;
     var lastRow = null;
     for (var i = rows.length - 1; i >= 0; i--) { if (rows[i].v != null) { lastRow = rows[i]; break; } }
     if (!lastRow) return null;
-    var win = [];
+    var win = [], firstDate = null;
     for (var j = rows.length - 1; j >= 0; j--) {
       if (rows[j].v == null) continue;
       if (monthIndexOf(lastRow.d) - monthIndexOf(rows[j].d) >= months) break;
       win.push(rows[j].v);
+      firstDate = rows[j].d;
     }
-    return win.length ? percentileRank(win, value) : null;
+    if (!win.length) return null;
+    var span = firstDate ? (monthIndexOf(lastRow.d) - monthIndexOf(firstDate) + 1) : months;
+    return { pct: percentileRank(win, value), months: span };
   }
 
   // 지금 읽은 관측치가 보고서와 같은 날짜면 보고서의 백분위를 쓰고, 더 새 관측치가 있으면 직접 계산한다.
@@ -2041,14 +2045,22 @@
     if (live) {
       out.value = live.v;
       out.date = live.d;
-      out.pct = percentileInWindow(rows, out.pctWindow, live.v);
-      out.pctFrom = 'live';
+      var local = percentileInWindow(rows, out.pctWindow, live.v);
+      if (local) {
+        out.pct = local.pct;
+        out.pctWindow = local.months;
+        out.pctFrom = 'live';
+      }
     }
     if (e) {
       out.changes = e.changes || null;
       if (!live || (e.date && e.date === out.date)) {
         if (e.value != null) { out.value = e.value; out.date = e.date || out.date; }
-        if (e.percentile != null) { out.pct = e.percentile; out.pctFrom = 'report'; }
+        if (e.percentile != null) {
+          out.pct = e.percentile;
+          out.pctFrom = 'report';
+          if (e.percentile_window_months) out.pctWindow = e.percentile_window_months;
+        }
       }
     }
     return out;
