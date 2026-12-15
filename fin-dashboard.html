@@ -2085,6 +2085,7 @@
     if (!item || item.pct == null) return '—';
     return pctWindowLabel(item) + ' ' + num(item.pct, 1) + '%';
   }
+  function num3(v) { return (v == null || !isFinite(v)) ? '—' : Number(v).toFixed(3); }
   function mcChange(item, key, digits) {
     var c = item && item.changes && item.changes[key];
     if (!c || c.change_pp == null) return '—';
@@ -2130,12 +2131,12 @@
       rows: [
         ['미국 SOFR (익일물)', m.sofr.value != null ? num(m.sofr.value, 2) + '%' : '—'],
         ['한국 CD 91일', m.cd91.value != null ? num(m.cd91.value, 2) + '%' : '—'],
-        ['한국 콜금리 (1일)', m.call.value != null ? num(m.call.value, 3) + '%' : '—']
+        ['한국 콜금리 (1일)', m.call.value != null ? num3(m.call.value) + '%' : '—']
       ]
     }));
 
     // 카드 3: 미국 신용
-    var hyPct = (m.hy.pct != null) ? ' <i class="mc-pct">' + pctWindowLabel(m.hy).replace(' 백분위', '') + ' ' + num(m.hy.pct, 0) + '%</i>' : '';
+    var hyPct = (m.hy.pct != null) ? ' <i class="mc-pct">' + pctWindowLabel(m.hy).replace(' 백분위', '') + ' ' + num(m.hy.pct, 1) + '%</i>' : '';
     cards.push(mcCardHtml({
       accent: 'var(--c-ccc)',
       label: '미국 CCC−HY 스프레드',
@@ -2330,9 +2331,9 @@
 
     var m = mcMetrics();
     var bits = [];
-    if (m.hy.value != null) bits.push('HY <b>' + num(m.hy.value, 2) + '%</b>' + (m.hy.pct != null ? ' (' + pctWindowLabel(m.hy) + ' ' + num(m.hy.pct, 0) + '%)' : ''));
+    if (m.hy.value != null) bits.push('HY <b>' + num(m.hy.value, 2) + '%</b>' + (m.hy.pct != null ? ' (' + pctWindowLabel(m.hy) + ' ' + num(m.hy.pct, 1) + '%)' : ''));
     if (m.ccc.value != null) bits.push('CCC 이하 <b>' + num(m.ccc.value, 2) + '%</b>');
-    if (m.cccSpread.value != null) bits.push('CCC−HY <b>' + signedPp(m.cccSpread.value) + '</b> (' + pctWindowLabel(m.cccSpread) + ' ' + num(m.cccSpread.pct, 0) + '%)');
+    if (m.cccSpread.value != null) bits.push('CCC−HY <b>' + signedPp(m.cccSpread.value) + '</b> (' + pctWindowLabel(m.cccSpread) + ' ' + num(m.cccSpread.pct, 1) + '%)');
     if (m.delinq.value != null) bits.push('기업대출 연체율 <b>' + num(m.delinq.value, 2) + '%</b> (' + esc(String(m.delinq.date || '').slice(0, 10)) + ' · 분기)');
     var foot = $('#creditFoot');
     if (foot) {
@@ -2528,6 +2529,7 @@
     if (mt.gold_silver && mt.gold_silver.ratio != null) {
       L.push('- 금/은 비율: ' + nf2.format(mt.gold_silver.ratio) + ' (1Y 평균 ' + nf2.format(mt.gold_silver.ratio_1y_avg) + ')');
     }
+    L.push('');
     var pa = mt.period_averages || {};
     var paRows = ['1M', '3M', '6M', '1Y', '2Y', '3Y'].map(function (lb) {
       var g = windowAvg(pa, 'GOLD_INTL', lb), s = windowAvg(pa, 'SILVER_INTL', lb);
@@ -2540,7 +2542,7 @@
     });
     L = L.concat(mdTable(['기간', '금 $/oz', '은 $/oz', 'IAU $/g', 'SLV $/g'], paRows));
     L.push('');
-
+    L.push('');
     L.push('## 6. 한·미 M2 (YoY %)');
     L.push('');
     L = L.concat(mdTable(['항목', '값', '비고'], [
@@ -2584,7 +2586,7 @@
       ['미국 SOFR (익일물)', mc.sofr.value != null ? num(mc.sofr.value, 2) + '%' : '—', mc.sofr.date || '—',
         mcPctText(mc.sofr) + ' · 1Y ' + mcChange(mc.sofr, '1Y')],
       ['한국 CD 91일', mc.cd91.value != null ? num(mc.cd91.value, 2) + '%' : '—', mc.cd91.date || '—', mcPctText(mc.cd91)],
-      ['한국 콜금리 (1일)', mc.call.value != null ? num(mc.call.value, 3) + '%' : '—', mc.call.date || '—', mcPctText(mc.call)],
+      ['한국 콜금리 (1일)', mc.call.value != null ? num3(mc.call.value) + '%' : '—', mc.call.date || '—', mcPctText(mc.call)],
       ['한·미 단기차 (CD91−SOFR)', mc.spread.value != null ? signedPp(mc.spread.value) : '—', mc.spread.date || '—',
         mcPctText(mc.spread) + ' · 1Y ' + mcChange(mc.spread, '1Y')]
     ]));
