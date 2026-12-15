@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1220" media="(prefers-color-scheme: dark)">
+<title>달러 확보 · 금·은 대시보드</title>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('fin-dashboard-theme');
+    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : (dark ? 'dark' : 'light'));
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --panel: #ffffff;
+    --panel-2: #f6f9fc;
+    --text: #111a2b;
+    --muted: #5b6b83;
+    --line: #dde5ef;
+    --grid: rgba(17, 26, 43, .08);
+    --chip: #eef3fb;
+    --accent: #1d4ed8;
+    --up: #d2443e;
+    --down: #1c6fd0;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 26px rgba(16, 24, 40, .06);
+    --tooltip-bg: rgba(17, 26, 43, .95);
+    --tooltip-text: #f4f7fb;
+    --c-fx: #1d4ed8;
+    --c-ma1: #0f9d8f;
+    --c-ma2: #8659e8;
+    --c-ma3: #b8760a;
+    --c-target: #0f9d6a;
+    --c-vix: #d2443e;
+    --c-flow: #2f6fda;
+    --c-gold: #bf8a2b;
+    --c-gold-intl: #7b5fd6;
+    --c-premium: #0f9d8f;
+    --c-silver: #78879e;
+    --c-iau: #bf8a2b;
+    --c-slv: #3f86d0;
+    --c-spread: #a2560f;
+    --c-crosshair: rgba(17, 26, 43, .38);
+    --radius: 16px;
+  }
+  html[data-theme="dark"] {
+    --bg: #0b101c;
+    --panel: #141b2a;
+    --panel-2: #1a2233;
+    --text: #e9eef7;
+    --muted: #9aa8bf;
+    --line: #26314a;
+    --grid: rgba(233, 238, 247, .08);
+    --chip: #1c2740;
+    --accent: #7ba2ff;
+    --up: #ff7a72;
+    --down: #6aa8ff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 30px rgba(0, 0, 0, .30);
+    --tooltip-bg: rgba(238, 243, 251, .97);
+    --tooltip-text: #0b101c;
+    --c-fx: #7ba2ff;
+    --c-ma1: #35d0bc;
+    --c-ma2: #b79bff;
+    --c-ma3: #e8ac4a;
+    --c-target: #3fdc9c;
+    --c-vix: #ff7a72;
+    --c-flow: #6aa8ff;
+    --c-gold: #e3b158;
+    --c-gold-intl: #b79bff;
+    --c-premium: #35d0bc;
+    --c-silver: #a9b6cb;
+    --c-iau: #e3b158;
+    --c-slv: #74b6f5;
+    --c-spread: #e79a4e;
+    --c-crosshair: rgba(233, 238, 247, .45);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.45;
+    font-size: 15px;
+    transition: background-color .18s ease, color .18s ease;
+  }
+  .hidden { display: none !important; }
+  button { font-family: inherit; }
+
+  /* ---------- 로그인 ---------- */
+  .login-wrap {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 28px 22px 22px;
+  }
+  .login-badge {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(140deg, var(--c-fx), var(--c-gold));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 16px;
+  }
+  .login-card h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: -.02em; }
+  .login-card p.lead { margin: 0 0 20px; color: var(--muted); font-size: 13.5px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .field input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 13px;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .btn-primary {
+    width: 100%;
+    min-height: 50px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-primary[disabled] { opacity: .6; cursor: default; }
+  .login-error {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--up) 12%, transparent);
+    color: var(--up);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .login-note { margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  /* ---------- 앱 ---------- */
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 14px 14px 40px; }
+  header.topbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 4px 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(140deg, var(--c-fx), var(--c-gold));
+    display: flex; align-items: center; justify-content: center; font-size: 17px;
+  }
+  .brand h1 { font-size: 16.5px; margin: 0; letter-spacing: -.01em; }
+  .brand small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 500; }
+  .icon-btn {
+    min-width: 44px; min-height: 44px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 12px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .icon-btn:active { transform: translateY(1px); }
+  .icon-btn.ghost { background: transparent; }
+
+  /* ---------- 배너 ---------- */
+  .banner {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .banner-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .banner-title { font-size: 12.5px; font-weight: 800; letter-spacing: .04em; color: var(--accent); text-transform: uppercase; }
+  .banner-date { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .banner-line { margin: 0 0 12px; font-size: 16.5px; font-weight: 650; letter-spacing: -.01em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: baseline; gap: 6px;
+    background: var(--chip);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+  .chip-k { color: var(--muted); font-weight: 600; }
+  .chip-v { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--up); }
+  .neg { color: var(--down); }
+
+  /* ---------- KPI ---------- */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 15px 15px 13px;
+    min-width: 0;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .01em; margin-bottom: 7px; }
+  .kpi-value { font-size: 24px; font-weight: 800; letter-spacing: -.025em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .kpi-value .unit { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .kpi-rows { margin-top: 10px; display: grid; gap: 3px; border-top: 1px dashed var(--line); padding-top: 9px; }
+  .kpi-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+  .kpi-row span:first-child { color: var(--muted); font-weight: 600; }
+  .kpi-row span:last-child { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .badge {
+    display: inline-block; font-size: 11.5px; font-weight: 800;
+    padding: 3px 8px; border-radius: 7px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--accent);
+  }
+  .meter { height: 7px; border-radius: 99px; background: var(--chip); margin-top: 11px; overflow: hidden; }
+  .meter > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--c-fx), var(--c-gold)); }
+
+  /* ---------- 차트 ---------- */
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 14px 10px;
+    min-width: 0;
+  }
+  .panel-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .panel-title { font-size: 14px; font-weight: 800; margin: 0; letter-spacing: -.01em; }
+  .panel-sub { font-size: 11.5px; color: var(--muted); margin: 2px 0 0; font-weight: 600; }
+  .range-group { margin-left: auto; display: flex; gap: 2px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+  .range-group button {
+    border: 0; background: transparent; color: var(--muted);
+    font-size: 11.5px; font-weight: 700;
+    padding: 7px 8px; min-width: 34px; min-height: 32px;
+    border-radius: 8px; cursor: pointer;
+  }
+  .range-group button.is-active { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  .chart-box { position: relative; height: 300px; }
+  .chart-box.short { height: 200px; }
+  .chart-empty {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 13px; text-align: center; padding: 16px;
+  }
+  .panel-foot { margin: 8px 2px 4px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .stat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .stat-chip {
+    display: inline-flex; align-items: baseline; gap: 5px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 5px 8px; font-size: 11.5px;
+  }
+  .stat-chip b { font-variant-numeric: tabular-nums; font-weight: 750; }
+  .stat-chip span { color: var(--muted); font-weight: 600; }
+
+  .loading-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+    font-size: 13px; color: var(--muted); font-weight: 600;
+  }
+  .spinner {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid var(--line); border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-box {
+    background: color-mix(in srgb, var(--up) 10%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--up) 35%, var(--line));
+    color: var(--text);
+    border-radius: 12px; padding: 13px 15px; margin-bottom: 14px; font-size: 13px;
+  }
+  .error-box b { color: var(--up); }
+  footer.foot { margin-top: 20px; color: var(--muted); font-size: 11.5px; line-height: 1.65; padding: 0 4px; }
+  footer.foot code { background: var(--chip); padding: 1px 5px; border-radius: 5px; font-size: 11px; }
+
+  @media (max-width: 1050px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 940px) {
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    body { font-size: 14.5px; }
+    .wrap { padding: 10px 10px 34px; }
+    .kpi-grid { grid-template-columns: 1fr; gap: 10px; }
+    .kpi-value { font-size: 22px; }
+    .banner-line { font-size: 15.5px; }
+    .chart-box { height: 260px; }
+    .chart-box.short { height: 190px; }
+    .panel { padding: 12px 11px 8px; }
+    .range-group button { min-width: 32px; padding: 8px 7px; }
+    .banner { padding: 14px 14px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 로그인 ================= -->
+<div class="login-wrap" id="loginView">
+  <form class="login-card" id="loginForm" autocomplete="on" novalidate>
+    <div class="login-badge">📈</div>
+    <h1>달러 확보 · 금·은 대시보드</h1>
+    <p class="lead">Supabase 계정으로 로그인하면 오늘의 요약과 차트가 열립니다.</p>
+    <div class="field">
+      <label for="loginEmail">이메일</label>
+      <input id="loginEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required>
+    </div>
+    <div class="field">
+      <label for="loginPassword">비밀번호</label>
+      <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+    </div>
+    <button class="btn-primary" id="loginBtn" type="submit">로그인</button>
+    <div class="login-error hidden" id="loginError" role="alert"></div>
+    <p class="login-note">
+      대시보드 데이터는 로그인한 계정에만 열리도록 Supabase RLS(행 수준 보안)로 잠겨 있습니다.
+      로그인 전에는 어떤 수치도 내려받지 않습니다.
+    </p>
+  </form>
+</div>
+
+<!-- ================= 대시보드 ================= -->
+<div id="appView" class="hidden">
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">📈</div>
+        <div>
+          <h1>달러 확보 · 금·은 대시보드</h1>
+          <small id="userLine">—</small>
+        </div>
+      </div>
+      <button class="icon-btn" id="refreshBtn" type="button" title="새로고침">↻ 새로고침</button>
+      <button class="icon-btn" id="themeBtn" type="button" title="라이트/다크 전환">🌙</button>
+      <button class="icon-btn ghost" id="signOutBtn" type="button">로그아웃</button>
+    </header>
+
+    <div class="loading-bar hidden" id="loadingBar">
+      <span class="spinner"></span><span id="loadingText">데이터 불러오는 중…</span>
+    </div>
+
+    <div class="error-box hidden" id="errorBox"></div>
+
+    <section class="banner" id="banner">
+      <div class="banner-head">
+        <span class="dot"></span>
+        <span class="banner-title">오늘의 상태</span>
+        <span class="banner-date" id="bannerDate">—</span>
+      </div>
+      <p class="banner-line" id="bannerLine">데이터를 불러오는 중입니다…</p>
+      <div class="chips" id="bannerChips"></div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="charts-grid">
+      <!-- Panel 1 -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">원·달러 환율과 이동평균</h2>
+            <p class="panel-sub">일별 고시환율 · MA20/60/120 · 1년 평균선 · 1차 매수 목표선</p>
+          </div>
+          <div class="range-group" data-panel="fx">
+            <button type="button" data-range="1M">1M</button>
+            <button type="button" data-range="3M">3M</button>
+            <button type="button" data-range="6M">6M</button>
+            <button type="button" data-range="1Y" class="is-active">1Y</button>
+            <button type="button" data-range="2Y">2Y</button>
+            <button type="button" data-range="3Y">3Y</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartFx" aria-label="원·달러 환율 차트" role="img"></canvas>
+          <div class="chart-empty" data-empty="chartFx" hidden></div>
+        </div>
+        <div class="panel-foot" id="fxFoot"></div>
+      </div>
+
+      <!-- Panel 2 -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">거시 심리와 매력도 5요인</h2>
+            <p class="panel-sub">VIX · 외국인 순매수 63거래일 누적 · 배점별 득점</p>
+          </div>
+          <div class="range-group" data-panel="macro">
+            <button type="button" data-range="1M">1M</button>
+            <button type="button" data-range="3M">3M</button>
+            <button type="button" data-range="6M">6M</button>
+            <button type="button" data-range="1Y" class="is-active">1Y</button>
+            <button type="button" data-range="2Y">2Y</button>
+            <button type="button" data-range="3Y">3Y</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartMacro" aria-label="VIX와 외국인 순매수 차트" role="img"></canvas>
+          <div class="chart-empty" data-empty="chartMacro" hidden></div>
+        </div>
+        <div class="chart-box short" style="margin-top:6px">
+          <canvas id="chartScore" aria-label="매력도 5요인 배점 차트" role="img"></canvas>
+          <div class="chart-empty" data-empty="chartScore" hidden></div>
+        </div>
+      </div>
+
+      <!-- Panel 3 -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">국내 금과 김치 프리미엄</h2>
+            <p class="panel-sub">KRX 금 99.99 원/g · 국제 금 환산 원/g · 프리미엄 %</p>
+          </div>
+          <div class="range-group" data-panel="gold">
+            <button type="button" data-range="1M">1M</button>
+            <button type="button" data-range="3M">3M</button>
+            <button type="button" data-range="6M">6M</button>
+            <button type="button" data-range="1Y" class="is-active">1Y</button>
+            <button type="button" data-range="3Y">3Y</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartGold" aria-label="국내 금과 김치 프리미엄 차트" role="img"></canvas>
+          <div class="chart-empty" data-empty="chartGold" hidden></div>
+        </div>
+        <div class="panel-foot" id="goldFoot"></div>
+      </div>
+
+      <!-- Panel 4 -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">금·은과 IAU·SLV 1g 비교</h2>
+            <p class="panel-sub">기간 시작=100 지수화 · IAU−SLV 1g 스프레드 · 기간 평균</p>
+          </div>
+          <div class="range-group" data-panel="etf">
+            <button type="button" data-range="1M">1M</button>
+            <button type="button" data-range="3M">3M</button>
+            <button type="button" data-range="6M">6M</button>
+            <button type="button" data-range="1Y" class="is-active">1Y</button>
+            <button type="button" data-range="2Y">2Y</button>
+            <button type="button" data-range="3Y">3Y</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartEtf" aria-label="금·은·IAU·SLV 1g 비교 차트" role="img"></canvas>
+          <div class="chart-empty" data-empty="chartEtf" hidden></div>
+        </div>
+        <div class="stat-chips" id="etfStats"></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div id="footerMeta">—</div>
+      <div>
+        이 화면은 표시·참고용입니다. 매수·매도 신호가 아니며, 환율·금 시세는 출처별 거래 시각 차이로 하루 어긋날 수 있습니다.
+        모든 수치는 Supabase <code>observations</code>·<code>rolling_windows</code>·<code>reports</code> 테이블에서 로그인 후 직접 읽어옵니다.
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------ 상수
+  var SUPABASE_URL = 'https://qisagwqivhszkadvdcbe.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Pzy45WdaXr_WSrFzX3yUBQ_IPUHFQ7z';
+
+  var PAGE = 1000;                                  // PostgREST 1회 응답 상한
+  var MONTHS = { '1M': 1, '3M': 3, '6M': 6, '1Y': 12, '2Y': 24, '3Y': 36 };
+  var MAX_MONTHS = 36;
+  var FETCH_MARGIN_DAYS = 200;                       // 3Y 경계 여유(MA120 워밍업 포함)
+
+  var SERIES_IDS = [
+    'USDKRW', 'VIXCLS', 'KR_FOREIGN_NETBUY', 'KRX_GOLD_1KG', 'GOLD_INTL_KRW_G',
+    'GOLD_KRX_PREMIUM_PCT', 'GOLD_INTL_USD_G', 'SILVER_INTL_USD_G', 'IAU_USD_G', 'SLV_USD_G'
+  ];
+  var ROLLING_IDS = ['USDKRW', 'KRX_GOLD_1KG', 'GOLD_INTL_KRW_G', 'GOLD_INTL_USD_G', 'SILVER_INTL_USD_G', 'IAU_USD_G', 'SLV_USD_G'];
+
+  var CAT_SHORT = {
+    A: '기간평균 대비', B: '적정환율 대비', C: 'REER 위치', D: '펀더멘털', E: '백테스트'
+  };
+  var WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
+
+  var state = {
+    sb: null,
+    session: null,
+    report: null,
+    payload: null,
+    rolling: {},
+    series: {},
+    missing: [],
+    range: { fx: '1Y', macro: '1Y', gold: '1Y', etf: '1Y' },
+    charts: {},
+    loaded: false,
+    loading: false
+  };
+
+  // ------------------------------------------------------------------ 유틸
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  var nfInt = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
+  var nf2 = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var nf1 = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v, digits) {
+    if (v == null || !isFinite(v)) return '—';
+    if (digits === 0) return nfInt.format(Math.round(v));
+    if (digits === 1) return nf1.format(v);
+    return nf2.format(v);
+  }
+  function signedPct(v, digits) {
+    if (v == null || !isFinite(v)) return '—';
+    var d = digits == null ? 2 : digits;
+    return (v > 0 ? '+' : '') + v.toFixed(d) + '%';
+  }
+  function toneClass(v) { return v == null || !isFinite(v) ? '' : (v > 0 ? 'pos' : (v < 0 ? 'neg' : '')); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function shiftMonths(dateStr, months) {
+    var p = dateStr.split('-').map(Number);
+    var total = p[0] * 12 + (p[1] - 1) + months;
+    var ny = Math.floor(total / 12);
+    var nm = (total % 12 + 12) % 12 + 1;
+    var dim = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+    return ny + '-' + String(nm).padStart(2, '0') + '-' + String(Math.min(p[2], dim)).padStart(2, '0');
+  }
+  function shiftDays(dateStr, days) {
+    var p = dateStr.split('-').map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days));
+    return d.toISOString().slice(0, 10);
+  }
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function prettyDate(d) {
+    if (!d) return '';
+    var p = d.split('-').map(Number);
+    var wd = new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
+    return d + ' (' + WEEKDAY[wd] + ')';
+  }
+
+  function formatUnit(v, unit) {
+    if (v == null || !isFinite(v)) return '—';
+    switch (unit) {
+      case 'krw': return nfInt.format(Math.round(v)) + '원';
+      case 'krw2': return nf2.format(v) + '원';
+      case 'usd': return '$' + nf2.format(v);
+      case 'usd3': return '$' + v.toFixed(3);
+      case 'pct': return signedPct(v, 2);
+      case 'pt': return v.toFixed(2);
+      case 'pt1': return nf1.format(v) + '점';
+      case 'idx': return v.toFixed(1);
+      case 'eok': return (v > 0 ? '+' : '') + nfInt.format(Math.round(v)) + '억원';
+      default: return String(v);
+    }
+  }
+
+  function themeVars() {
+    var cs = getComputedStyle(document.documentElement);
+    var g = function (n) { return cs.getPropertyValue(n).trim(); };
+    var t = {
+      text: g('--text'), muted: g('--muted'), grid: g('--grid'), line: g('--line'),
+      panel: g('--panel'), panel2: g('--panel-2'), tooltipBg: g('--tooltip-bg'),
+      tooltipText: g('--tooltip-text'), crosshair: g('--c-crosshair'), accent: g('--accent')
+    };
+    ['fx', 'ma1', 'ma2', 'ma3', 'target', 'vix', 'flow', 'gold', 'gold-intl', 'premium',
+      'silver', 'iau', 'slv', 'spread'].forEach(function (k) {
+      t[k.replace(/-([a-z])/g, function (m, c) { return c.toUpperCase(); })] = g('--c-' + k);
+    });
+    return t;
+  }
+  function withAlpha(color, alpha) {
+    if (!color) return 'rgba(120,130,150,' + alpha + ')';
+    var c = color.trim();
+    if (c.charAt(0) === '#') {
+      var h = c.slice(1);
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      var n = parseInt(h, 16);
+      return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+    }
+    if (c.indexOf('rgb') === 0) {
+      return c.replace(/rgba?\(([^)]+)\)/, function (m, inner) {
+        var parts = inner.split(',').slice(0, 3).join(',').trim();
+        return 'rgba(' + parts + ',' + alpha + ')';
+      });
+    }
+    return c;
+  }
+
+  // ------------------------------------------------------------ 순수 계산부
+  function movingAvg(rows, n) {
+    var out = new Array(rows.length).fill(null);
+    var q = [], sum = 0, last = null;
+    for (var i = 0; i < rows.length; i++) {
+      var v = rows[i].v;
+      if (v == null || !isFinite(v)) { out[i] = last; continue; }
+      q.push(v); sum += v;
+      if (q.length > n) sum -= q.shift();
+      if (q.length === n) { last = sum / n; out[i] = last; }
+    }
+    return out;
+  }
+  function rollingSum(rows, n) {
+    var out = new Array(rows.length).fill(null);
+    var q = [], sum = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var v = rows[i].v;
+      if (v == null || !isFinite(v)) { out[i] = null; continue; }
+      q.push(v); sum += v;
+      if (q.length > n) sum -= q.shift();
+      if (q.length === n) out[i] = sum;
+    }
+    return out;
+  }
+  function unionDates(lists, startDate) {
+    var set = Object.create(null);
+    lists.forEach(function (rows) {
+      (rows || []).forEach(function (r) { if (!startDate || r.d >= startDate) set[r.d] = 1; });
+    });
+    return Object.keys(set).sort();
+  }
+  function toMap(rows) {
+    var m = Object.create(null);
+    (rows || []).forEach(function (r) { if (r.v != null) m[r.d] = r.v; });
+    return m;
+  }
+  function lastPoint(rows) {
+    var out = null;
+    (rows || []).forEach(function (r) { if (r.v != null && isFinite(r.v)) out = r; });
+    return out;
+  }
+  function indexFromDates(dates, rows) {
+    var m = toMap(rows);
+    return dates.map(function (d) { return m[d] == null ? null : m[d]; });
+  }
+
+  // ------------------------------------------------------------------ 인증
+  function showLogin(message) {
+    $('#loginView').classList.remove('hidden');
+    $('#appView').classList.add('hidden');
+    if (message) showLoginError(message);
+  }
+  function showLoginError(msg) {
+    var box = $('#loginError');
+    box.textContent = msg;
+    box.classList.toggle('hidden', !msg);
+  }
+  function authMessage(err) {
+    var raw = (err && (err.message || err.error_description || err.msg)) || '';
+    var code = (err && (err.code || err.error)) || '';
+    if (/invalid login credentials/i.test(raw) || code === 'invalid_credentials') {
+      return '이메일 또는 비밀번호가 맞지 않습니다. Supabase에 등록한 계정인지 확인해 주세요.';
+    }
+    if (/email not confirmed/i.test(raw)) return '이메일 인증이 끝나지 않은 계정입니다. Supabase Authentication에서 Confirm 처리해 주세요.';
+    if (/rate limit|too many/i.test(raw)) return '로그인 시도가 너무 잦습니다. 잠시 뒤 다시 시도해 주세요.';
+    if (/failed to fetch|networkerror|load failed/i.test(raw)) return '서버에 연결하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.';
+    return raw || '로그인에 실패했습니다.';
+  }
+
+  async function initAuth() {
+    var res = await state.sb.auth.getSession();
+    var session = res && res.data ? res.data.session : null;
+    if (session) { await enterApp(session); } else { showLogin(); }
+
+    state.sb.auth.onAuthStateChange(function (event, session2) {
+      if (event === 'SIGNED_OUT' || !session2) {
+        state.session = null;
+        state.loaded = false;
+        Object.keys(state.charts).forEach(function (k) { state.charts[k].destroy(); delete state.charts[k]; });
+        showLogin();
+      } else if (session2 && !state.session) {
+        enterApp(session2);
+      }
+    });
+  }
+
+  async function enterApp(session) {
+    state.session = session;
+    $('#loginView').classList.add('hidden');
+    $('#appView').classList.remove('hidden');
+    $('#loginError').classList.add('hidden');
+    $('#userLine').textContent = (session.user && session.user.email ? session.user.email : '로그인됨') + ' · 읽기 전용';
+    refreshThemeButton();
+    restyleCharts();
+    if (!state.loaded || !state.loading) await loadAll();
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    var email = $('#loginEmail').value.trim();
+    var password = $('#loginPassword').value;
+    if (!email || !password) { showLoginError('이메일과 비밀번호를 모두 입력해 주세요.'); return; }
+    var btn = $('#loginBtn');
+    btn.disabled = true;
+    btn.textContent = '로그인 중…';
+    showLoginError('');
+    try {
+      var res = await state.sb.auth.signInWithPassword({ email: email, password: password });
+      if (res.error) throw res.error;
+      $('#loginPassword').value = '';
+      await enterApp(res.data.session);
+    } catch (err) {
+      showLoginError(authMessage(err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '로그인';
+    }
+  }
+
+  // ------------------------------------------------------------------ 로딩
+  function setLoading(on, text) {
+    state.loading = on;
+    var bar = $('#loadingBar');
+    bar.classList.toggle('hidden', !on);
+    if (text) $('#loadingText').textContent = text;
+  }
+  function showError(html) {
+    var box = $('#errorBox');
+    box.innerHTML = html;
+    box.classList.toggle('hidden', !html);
+  }
+
+  async function loadAll() {
+    if (state.loading) return;
+    showError('');
+    setLoading(true, '보고서를 불러오는 중…');
+    state.missing = [];
+    try {
+      var rep = await state.sb.from('reports')
+        .select('report_id,as_of_date,generated_at,one_line_conclusion,score,grade,verification_status,payload_json')
+        .order('as_of_date', { ascending: false })
+        .order('report_id', { ascending: false })
+        .limit(1);
+      if (rep.error) throw rep.error;
+      var row = (rep.data || [])[0] || null;
+      state.report = row;
+      state.payload = row && row.payload_json ? row.payload_json : null;
+      if (typeof state.payload === 'string') {
+        try { state.payload = JSON.parse(state.payload); } catch (e) { state.payload = null; }
+      }
+
+      var asOf = (row && row.as_of_date) || todayStr();
+
+      setLoading(true, '이동평균 창을 불러오는 중…');
+      var rw = await state.sb.from('rolling_windows')
+        .select('series_id,window_label,window_start,window_end,rolling_mean,observation_count')
+        .in('series_id', ROLLING_IDS);
+      state.rolling = {};
+      if (!rw.error) {
+        (rw.data || []).forEach(function (r) {
+          state.rolling[r.series_id] = state.rolling[r.series_id] || {};
+          state.rolling[r.series_id][r.window_label] = {
+            mean: r.rolling_mean, start: r.window_start, end: r.window_end, count: r.observation_count
+          };
+        });
+      }
+
+      var start = shiftDays(shiftMonths(asOf, -MAX_MONTHS), -FETCH_MARGIN_DAYS);
+      setLoading(true, '관측값을 불러오는 중… (0/' + SERIES_IDS.length + ')');
+      var done = 0;
+      var queue = SERIES_IDS.slice();
+      var out = {};
+      var errors = [];
+      var worker = async function () {
+        while (queue.length) {
+          var id = queue.shift();
+          try { out[id] = await fetchSeries(id, start); }
+          catch (e) { out[id] = []; errors.push(id); }
+          done += 1;
+          $('#loadingText').textContent = '관측값을 불러오는 중… (' + done + '/' + SERIES_IDS.length + ')';
+        }
+      };
+      var workers = [];
+      for (var w = 0; w < Math.min(4, SERIES_IDS.length); w++) workers.push(worker());
+      await Promise.all(workers);
+      state.series = out;
+      state.missing = errors;
+
+      state.loaded = true;
+      renderAll();
+
+      if (errors.length) {
+        showError('<b>일부 계열을 읽지 못했습니다:</b> ' + esc(errors.join(', ')) +
+          ' — RLS 정책(<code>TO authenticated</code> SELECT)과 테이블 이름을 확인해 주세요.');
+      }
+    } catch (err) {
+      state.loaded = false;
+      var msg = (err && (err.message || err.details || err.hint)) || String(err);
+      if (/permission denied|rls|row-level security|JWT|401|403/i.test(msg)) {
+        showError('<b>데이터 접근이 거부되었습니다.</b> 로그인 계정에 <code>authenticated</code> SELECT 권한(RLS 정책)이 있는지 확인해 주세요.<br><span style="color:var(--muted);font-size:12px">' + esc(msg) + '</span>');
+      } else {
+        showError('<b>데이터를 불러오지 못했습니다.</b> <span style="color:var(--muted);font-size:12px">' + esc(msg) + '</span>');
+      }
+      $('#bannerLine').textContent = '데이터를 불러오지 못했습니다.';
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function fetchSeries(seriesId, startDate) {
+    var rows = [];
+    var from = 0;
+    for (var guard = 0; guard < 40; guard++) {
+      var res = await state.sb.from('observations')
+        .select('observation_date,value')
+        .eq('series_id', seriesId)
+        .gte('observation_date', startDate)
+        .order('observation_date', { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (res.error) throw res.error;
+      var data = res.data || [];
+      for (var i = 0; i < data.length; i++) {
+        var v = data[i].value;
+        if (v == null) continue;
+        rows.push({ d: data[i].observation_date, v: Number(v) });
+      }
+      if (data.length < PAGE) break;
+      from += PAGE;
+    }
+    return rows;
+  }
+
+  // ------------------------------------------------------------------ 렌더
+  function renderAll() {
+    renderBanner();
+    renderKpis();
+    buildFxChart();
+    buildMacroChart();
+    buildScoreChart();
+    buildGoldChart();
+    buildEtfChart();
+    renderFooter();
+  }
+
+  function firstTranche() {
+    var t = state.payload && state.payload.strategy && state.payload.strategy.tranches;
+    return t && t.length ? t[0] : null;
+  }
+  function findCheck(test) {
+    var checks = (state.payload && state.payload.fundamentals && state.payload.fundamentals.checks) || [];
+    for (var i = 0; i < checks.length; i++) if (checks[i] && checks[i].data && test(checks[i].data)) return checks[i];
+    return null;
+  }
+
+  function renderBanner() {
+    var p = state.payload || {};
+    var row = state.report || {};
+    var oneLine = (p.summary && p.summary.one_line) || row.one_line_conclusion || '오늘의 요약을 찾지 못했습니다.';
+    $('#bannerLine').textContent = oneLine;
+    $('#bannerDate').textContent = row.as_of_date ? ('기준일 ' + row.as_of_date) : '';
+
+    var chips = [];
+    var score = (p.score && p.score.total) != null ? p.score.total : row.score;
+    if (score != null) {
+      var grade = (p.score && p.score.grade) || row.grade || '';
+      var action = (p.score && p.score.grade_action) || '';
+      chips.push(['매력도', num(score, 1) + '점' + (grade ? ' · ' + grade : '') + (action ? '·' + action : '')]);
+    }
+    var prem = p.metals && p.metals.premium;
+    if (prem && prem.pct != null) chips.push(['김치 프리미엄', signedPct(prem.pct), toneClass(prem.pct)]);
+    var spread = p.metals && p.metals.etf_spread;
+    if (spread && spread.spread_usd_g != null) {
+      chips.push(['IAU−SLV 1g', '$' + nf2.format(spread.spread_usd_g) + (spread.spread_krw_g ? ' · ' + nfInt.format(Math.round(spread.spread_krw_g)) + '원' : '')]);
+    }
+    var t0 = firstTranche();
+    if (t0 && t0.target_rate) chips.push(['1차 매수 목표', nf2.format(t0.target_rate) + '원']);
+
+    $('#bannerChips').innerHTML = chips.map(function (c) {
+      return '<div class="chip"><span class="chip-k">' + esc(c[0]) + '</span><span class="chip-v ' + (c[2] || '') + '">' + esc(c[1]) + '</span></div>';
+    }).join('');
+  }
+
+  function kpiCard(label, valueHtml, subHtml, rows, badgeHtml, meterPct) {
+    var html = '<div class="kpi"><div class="kpi-label">' + esc(label) + '</div>' +
+      '<div class="kpi-value">' + valueHtml + '</div>';
+    if (subHtml) html += '<div class="kpi-sub">' + subHtml + '</div>';
+    if (badgeHtml) html += '<div style="margin-top:8px">' + badgeHtml + '</div>';
+    if (meterPct != null) html += '<div class="meter"><i style="width:' + clamp(meterPct, 0, 100).toFixed(1) + '%"></i></div>';
+    if (rows && rows.length) {
+      html += '<div class="kpi-rows">' + rows.map(function (r) {
+        return '<div class="kpi-row"><span>' + esc(r[0]) + '</span><span class="' + (r[2] || '') + '">' + esc(r[1]) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    return html + '</div>';
+  }
+
+  function renderKpis() {
+    var p = state.payload || {};
+    var out = [];
+
+    // 1. 원·달러
+    var usd = state.series.USDKRW || [];
+    var last = lastPoint(usd);
+    var prev = null;
+    for (var i = usd.length - 1; i >= 0; i--) {
+      if (usd[i].v != null && last && usd[i].d < last.d) { prev = usd[i]; break; }
+    }
+    var chg = (last && prev && prev.v) ? (last.v / prev.v - 1) * 100 : null;
+    var w = state.rolling.USDKRW || {};
+    var rows1 = ['1Y', '2Y', '3Y'].map(function (lb) {
+      var mean = w[lb] && w[lb].mean;
+      var dev = (last && mean) ? (last.v / mean - 1) * 100 : null;
+      return [lb + ' 평균 대비 (' + (mean ? num(mean, 0) + '원' : '—') + ')', signedPct(dev), toneClass(dev)];
+    });
+    out.push(kpiCard('원·달러 환율',
+      (last ? nf2.format(last.v) : '—') + '<span class="unit">원</span>',
+      last ? (last.d + ' 고시' + (chg != null ? ' · 전일 ' + signedPct(chg) : '')) : '관측값 없음',
+      rows1));
+
+    // 2. 매력도 점수
+    var sc = p.score || {};
+    var total = sc.total != null ? sc.total : (state.report && state.report.score);
+    var t0 = firstTranche();
+    var tgt = t0 && t0.target_rate ? t0.target_rate : null;
+    var dist = (tgt && last) ? (last.v / tgt - 1) * 100 : (t0 ? t0.distance_pct : null);
+    var badge = sc.grade ? '<span class="badge">' + esc(sc.grade) + (sc.grade_action ? ' · ' + esc(sc.grade_action) : '') + '</span>' : '';
+    out.push(kpiCard('달러 확보 매력도',
+      (total != null ? num(total, 1) : '—') + '<span class="unit">/ 100</span>',
+      '5요인 가중 점수 · 포괄률 ' + (sc.coverage_pct != null ? num(sc.coverage_pct, 0) + '%' : (state.report && state.report.coverage_pct != null ? num(state.report.coverage_pct, 0) + '%' : '—')),
+      [['1차 매수 목표', tgt ? nf2.format(tgt) + '원' : '—'],
+       ['현재가와 목표 차이', dist != null ? signedPct(dist) : '—', dist != null && dist > 0 ? 'neg' : '']],
+      badge, total != null ? total : null));
+
+    // 3. 금
+    var m = p.metals || {};
+    var dg = m.domestic_gold || {};
+    var pm = m.premium || {};
+    out.push(kpiCard('국내 금 (KRX 99.99)',
+      (dg.krw_per_g != null ? nfInt.format(Math.round(dg.krw_per_g)) : '—') + '<span class="unit">원/g</span>',
+      dg.date ? dg.date + ' 종가' + (dg.change_pct != null ? ' · 전일 ' + signedPct(dg.change_pct) : '') : '시세 없음',
+      [['김치 프리미엄', pm.pct != null ? signedPct(pm.pct) : '—', toneClass(pm.pct)],
+       ['1M 평균', pm.avg_1m != null ? signedPct(pm.avg_1m) : '—', toneClass(pm.avg_1m)],
+       ['1Y 평균', pm.avg_1y != null ? signedPct(pm.avg_1y) : '—', toneClass(pm.avg_1y)]]));
+
+    // 4. 심리
+    var vixRows = state.series.VIXCLS || [];
+    var vixLast = lastPoint(vixRows);
+    var vixCheck = findCheck(function (d) { return d.vix != null; });
+    var flowCheck = findCheck(function (d) { return d.net_buy_3m_krw100m != null; });
+    var flowSeries = state.series.KR_FOREIGN_NETBUY || [];
+    var flow63 = rollingSum(flowSeries, 63);
+    var flowLive = null;
+    for (var k = flow63.length - 1; k >= 0; k--) { if (flow63[k] != null) { flowLive = { d: flowSeries[k].d, v: flow63[k] }; break; } }
+    var flowVal = flowCheck && flowCheck.data.net_buy_3m_krw100m != null ? flowCheck.data.net_buy_3m_krw100m : (flowLive ? flowLive.v : null);
+    var flowRatio = flowCheck && flowCheck.data.ratio_3m_pct != null ? flowCheck.data.ratio_3m_pct : null;
+    out.push(kpiCard('시장 심리 (VIX · 수급)',
+      (vixLast ? num(vixLast.v, 2) : (vixCheck ? num(vixCheck.data.vix, 2) : '—')) + '<span class="unit">VIX</span>',
+      vixLast ? vixLast.d + ' 종가' : '관측값 없음',
+      [['VIX 10년 백분위', vixCheck && vixCheck.data.vix_percentile_10y != null ? num(vixCheck.data.vix_percentile_10y, 0) + '%' : '—'],
+       ['외국인 63일 누적', flowVal != null ? (flowVal > 0 ? '+' : '') + nfInt.format(Math.round(flowVal)) + '억원' : '—', toneClass(flowVal)],
+       ['시가총액 대비', flowRatio != null ? signedPct(flowRatio) : '—', toneClass(flowRatio)]]));
+
+    $('#kpiGrid').innerHTML = out.join('');
+  }
+
+  function showEmpty(canvasId, message) {
+    var canvas = document.getElementById(canvasId);
+    if (canvas) canvas.style.display = 'none';
+    var box = document.querySelector('[data-empty="' + canvasId + '"]');
+    if (box) { box.textContent = message; box.hidden = false; }
+    if (state.charts[canvasId]) { state.charts[canvasId].destroy(); delete state.charts[canvasId]; }
+  }
+  function clearEmpty(canvasId) {
+    var canvas = document.getElementById(canvasId);
+    if (canvas) canvas.style.display = '';
+    var box = document.querySelector('[data-empty="' + canvasId + '"]');
+    if (box) box.hidden = true;
+  }
+  function destroyChart(key) {
+    if (state.charts[key]) { state.charts[key].destroy(); delete state.charts[key]; }
+  }
+
+  var crosshairPlugin = {
+    id: 'crosshair',
+    beforeDatasetsDraw: function (chart) {
+      var opts = chart.options.plugins && chart.options.plugins.crosshair;
+      if (!opts || opts.enabled === false) return;
+      var tip = chart.tooltip;
+      if (!tip || typeof tip.getActiveElements !== 'function') return;
+      var active = tip.getActiveElements();
+      if (!active.length) return;
+      var x = active[0].element.x;
+      var area = chart.chartArea;
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = opts.color || 'rgba(120,130,150,.6)';
+      ctx.moveTo(x, area.top);
+      ctx.lineTo(x, area.bottom);
+      ctx.stroke();
+      ctx.restore();
+    },
+    afterDatasetsDraw: function (chart) {
+      var opts = chart.options.plugins && chart.options.plugins.crosshair;
+      if (!opts || opts.enabled === false) return;
+      var tip = chart.tooltip;
+      if (!tip || typeof tip.getActiveElements !== 'function') return;
+      var active = tip.getActiveElements();
+      if (!active.length) return;
+      var ctx = chart.ctx;
+      ctx.save();
+      active.forEach(function (a) {
+        var el = a.element;
+        if (!el || el.skip) return;
+        ctx.beginPath();
+        ctx.arc(el.x, el.y, 4.6, 0, Math.PI * 2);
+        ctx.fillStyle = (a.dataset && a.dataset.borderColor) || opts.color || '#888';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = opts.ring || '#fff';
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+  };
+
+  function tooltipConfig(t) {
+    return {
+      backgroundColor: t.tooltipBg,
+      titleColor: t.tooltipText,
+      bodyColor: t.tooltipText,
+      borderColor: withAlpha(t.tooltipText, .18),
+      borderWidth: 1,
+      padding: 10,
+      cornerRadius: 10,
+      boxPadding: 4,
+      usePointStyle: true,
+      titleFont: { size: 12, weight: '700' },
+      bodyFont: { size: 12 },
+      filter: function (item) { return item.parsed && item.parsed.y != null; },
+      callbacks: {
+        title: function (items) { return items.length ? prettyDate(items[0].label) : ''; },
+        label: function (ctx) {
+          var ds = ctx.dataset || {};
+          var v = ctx.parsed.y;
+          var text = (ds.label || '') + ': ' + formatUnit(v, ds.unit);
+          if (ds.tooltipNote) text += ' ' + ds.tooltipNote;
+          return text;
+        }
+      }
+    };
+  }
+
+  function baseOptions(t, opts) {
+    opts = opts || {};
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: opts.animate === false ? 0 : 240 },
+      interaction: { mode: 'index', intersect: false, axis: 'x' },
+      layout: { padding: { top: 4, right: 2, left: 0, bottom: 0 } },
+      plugins: {
+        legend: {
+          display: opts.legend !== false,
+          position: 'bottom',
+          align: 'start',
+          labels: {
+            color: t.text,
+            boxWidth: 9,
+            boxHeight: 9,
+            usePointStyle: true,
+            pointStyle: 'line',
+            padding: 11,
+            font: { size: 11, weight: '600' }
+          }
+        },
+        tooltip: tooltipConfig(t),
+        crosshair: { color: t.crosshair, ring: t.panel }
+      },
+      scales: opts.scales || {}
+    };
+  }
+
+  function axisX(t, stacked) {
+    return {
+      grid: { display: false },
+      border: { display: false },
+      ticks: { color: t.muted, font: { size: 10.5 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 6, callback: function (value, index, ticks) {
+        var label = this.getLabelForValue(value);
+        return label ? label.slice(2) : '';
+      } },
+      stacked: !!stacked
+    };
+  }
+  function axisY(t, title, stacked) {
+    return {
+      position: 'left',
+      grid: { color: t.grid, drawTicks: false },
+      border: { display: false },
+      stacked: !!stacked,
+      ticks: { color: t.muted, font: { size: 10.5 }, padding: 4, maxTicksLimit: 6 },
+      title: title ? { display: true, text: title, color: t.muted, font: { size: 10.5 }, padding: { bottom: 2 } } : undefined
+    };
+  }
+
+  // ---------------------------------------------------------------- Panel 1
+  function buildFxChart() {
+    var rows = state.series.USDKRW || [];
+    clearEmpty('chartFx');
+    if (!rows.length) { showEmpty('chartFx', '원·달러(USDKRW) 관측값을 읽지 못했습니다.'); $('#fxFoot').textContent = ''; return; }
+    var t = themeVars();
+    var range = state.range.fx;
+    var end = rows[rows.length - 1].d;
+    var start = shiftMonths(end, -MONTHS[range]);
+    var idx = [];
+    for (var i = 0; i < rows.length; i++) if (rows[i].d >= start) idx.push(i);
+    var labels = idx.map(function (i) { return rows[i].d; });
+    var take = function (arr) { return idx.map(function (i) { return arr[i]; }); };
+    var ma20 = movingAvg(rows, 20), ma60 = movingAvg(rows, 60), ma120 = movingAvg(rows, 120);
+    var w = state.rolling.USDKRW || {};
+    var ma1y = w['1Y'] ? w['1Y'].mean : null;
+    var t0 = firstTranche();
+    var target = t0 && t0.target_rate ? t0.target_rate : null;
+
+    var datasets = [
+      { label: '원·달러', data: take(rows.map(function (r) { return r.v; })), borderColor: t.fx, backgroundColor: withAlpha(t.fx, .10), fill: true, borderWidth: 2.4, pointRadius: 0, pointHoverRadius: 5, pointBorderColor: t.panel, tension: .15, unit: 'krw2', _colorKey: 'fx', order: 1 },
+      { label: 'MA20 (1개월)', data: take(ma20), borderColor: t.ma1, borderWidth: 1.4, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel, tension: .2, unit: 'krw2', _colorKey: 'ma1', _line: true, order: 2 },
+      { label: 'MA60 (3개월)', data: take(ma60), borderColor: t.ma2, borderWidth: 1.4, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel, tension: .2, unit: 'krw2', _colorKey: 'ma2', _line: true, order: 3 },
+      { label: 'MA120 (6개월)', data: take(ma120), borderColor: t.ma3, borderWidth: 1.4, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel, tension: .2, unit: 'krw2', _colorKey: 'ma3', _line: true, order: 4 }
+    ];
+    if (ma1y) {
+      datasets.push({ label: '1년 평균 ' + nf2.format(ma1y), data: labels.map(function () { return ma1y; }), borderColor: t.muted, borderWidth: 1.2, borderDash: [5, 4], pointRadius: 0, pointHoverRadius: 0, unit: 'krw2', _colorKey: 'muted', _line: true, order: 5 });
+    }
+    if (target) {
+      datasets.push({ label: '1차 매수 목표 ' + nf2.format(target), data: labels.map(function () { return target; }), borderColor: t.target, borderWidth: 1.4, borderDash: [2, 3], pointRadius: 0, pointHoverRadius: 0, unit: 'krw2', _colorKey: 'target', _line: true, order: 6 });
+    }
+
+    destroyChart('chartFx');
+    state.charts.chartFx = new Chart(document.getElementById('chartFx'), {
+      type: 'line',
+      data: { labels: labels, datasets: datasets },
+      options: baseOptions(t, {
+        scales: { x: axisX(t), y: axisY(t, '원/달러') }
+      })
+    });
+
+    var last = lastPoint(rows);
+    var dev = (last && ma1y) ? (last.v / ma1y - 1) * 100 : null;
+    $('#fxFoot').innerHTML = last
+      ? '최근 ' + esc(last.d) + ' ' + nf2.format(last.v) + '원 · 1년 평균 대비 ' +
+        '<b class="' + toneClass(dev) + '">' + signedPct(dev) + '</b>' +
+        (target ? ' · 1차 목표까지 ' + signedPct((last.v / target - 1) * 100) : '')
+      : '';
+  }
+
+  // ---------------------------------------------------------------- Panel 2
+  function buildMacroChart() {
+    var vix = state.series.VIXCLS || [];
+    var flow = state.series.KR_FOREIGN_NETBUY || [];
+    clearEmpty('chartMacro');
+    if (!vix.length && !flow.length) { showEmpty('chartMacro', 'VIX·외국인 순매수 관측값을 읽지 못했습니다.'); return; }
+    var t = themeVars();
+    var end = '';
+    if (vix.length) end = vix[vix.length - 1].d;
+    if (flow.length && flow[flow.length - 1].d > end) end = flow[flow.length - 1].d;
+    var start = shiftMonths(end, -MONTHS[state.range.macro]);
+    var dates = unionDates([vix, flow], start);
+    var flow63 = rollingSum(flow, 63);
+
+    destroyChart('chartMacro');
+    state.charts.chartMacro = new Chart(document.getElementById('chartMacro'), {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [
+          {
+            type: 'line', label: 'VIX', yAxisID: 'y',
+            data: indexFromDates(dates, vix),
+            borderColor: t.vix, backgroundColor: withAlpha(t.vix, .10), fill: true,
+            borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel,
+            tension: .18, spanGaps: true, unit: 'pt', _colorKey: 'vix', order: 1
+          },
+          {
+            type: 'bar', label: '외국인 순매수 63일 누적', yAxisID: 'y1',
+            data: indexFromDates(dates, flow.map(function (r, i) { return { d: r.d, v: flow63[i] }; })),
+            backgroundColor: withAlpha(t.flow, .55), borderColor: t.flow, borderWidth: 0,
+            borderRadius: 2, barPercentage: .9, categoryPercentage: .9, unit: 'eok', _colorKey: 'flow', _bar: true, _alpha: .55, order: 2
+          }
+        ]
+      },
+      options: baseOptions(t, {
+        scales: {
+          x: axisX(t),
+          y: axisY(t, 'VIX'),
+          y1: {
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            border: { display: false },
+            ticks: {
+              color: t.muted, font: { size: 10.5 }, maxTicksLimit: 5,
+              callback: function (v) { return Math.abs(v) >= 10000 ? (v / 10000).toFixed(0) + '조' : nfInt.format(v); }
+            },
+            title: { display: true, text: '억원', color: t.muted, font: { size: 10.5 } }
+          }
+        }
+      })
+    });
+  }
+
+  function buildScoreChart() {
+    var cats = (state.payload && state.payload.score && state.payload.score.categories) || [];
+    clearEmpty('chartScore');
+    if (!cats.length) { showEmpty('chartScore', '점수 세부 항목(score.categories)이 보고서에 없습니다.'); return; }
+    var t = themeVars();
+    destroyChart('chartScore');
+    state.charts.chartScore = new Chart(document.getElementById('chartScore'), {
+      type: 'bar',
+      data: {
+        labels: cats.map(function (c) { return c.code; }),
+        datasets: [
+          {
+            label: '배점', data: cats.map(function (c) { return c.max_points; }),
+            backgroundColor: withAlpha(t.muted, .22), borderColor: withAlpha(t.muted, .22),
+            borderRadius: 4, barPercentage: .62, categoryPercentage: .74, unit: 'pt1', _colorKey: 'muted', _bar: true, _alpha: .22
+          },
+          {
+            label: '득점', data: cats.map(function (c) { return c.score; }),
+            backgroundColor: withAlpha(t.accent, .85), borderColor: t.accent,
+            borderRadius: 4, barPercentage: .62, categoryPercentage: .74, unit: 'pt1', _colorKey: 'accent', _bar: true, _alpha: .85
+          }
+        ]
+      },
+      options: (function () {
+        var o = baseOptions(t, {
+          legend: false,
+          scales: {
+            x: { grid: { color: t.grid, drawTicks: false }, border: { display: false }, ticks: { color: t.muted, font: { size: 10.5 }, maxTicksLimit: 5 }, title: { display: true, text: '점', color: t.muted, font: { size: 10.5 } } },
+            y: { grid: { display: false }, border: { display: false }, ticks: { color: t.text, font: { size: 11, weight: '700' } } }
+          }
+        });
+        o.indexAxis = 'y';
+        o.interaction = { mode: 'index', intersect: false, axis: 'y' };
+        o.plugins.tooltip.callbacks.title = function (items) {
+          var c = cats[items[0].dataIndex] || {};
+          return (c.code ? c.code + ' · ' : '') + (c.name || '');
+        };
+        o.plugins.tooltip.callbacks.label = function (ctx) {
+          var c = cats[ctx.dataIndex] || {};
+          if (ctx.datasetIndex === 1) {
+            return '득점 ' + num(c.score, 2) + ' / ' + num(c.max_points, 0) + '점' + (c.status ? ' (' + c.status + ')' : '');
+          }
+          return '배점 ' + num(c.max_points, 0) + '점';
+        };
+        return o;
+      })()
+    });
+  }
+
+  // ---------------------------------------------------------------- Panel 3
+  function buildGoldChart() {
+    var krx = state.series.KRX_GOLD_1KG || [];
+    var intl = state.series.GOLD_INTL_KRW_G || [];
+    var prem = state.series.GOLD_KRX_PREMIUM_PCT || [];
+    clearEmpty('chartGold');
+    if (!krx.length) { showEmpty('chartGold', '국내 금(KRX_GOLD_1KG) 관측값을 읽지 못했습니다.'); $('#goldFoot').textContent = ''; return; }
+    var t = themeVars();
+    var end = krx[krx.length - 1].d;
+    [intl, prem].forEach(function (s) { if (s.length && s[s.length - 1].d > end) end = s[s.length - 1].d; });
+    var start = shiftMonths(end, -MONTHS[state.range.gold]);
+    var dates = unionDates([krx, intl, prem], start);
+
+    destroyChart('chartGold');
+    state.charts.chartGold = new Chart(document.getElementById('chartGold'), {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [
+          {
+            type: 'line', label: '국내 금 (KRX 99.99)', yAxisID: 'y',
+            data: indexFromDates(dates, krx),
+            borderColor: t.gold, backgroundColor: withAlpha(t.gold, .10), fill: true,
+            borderWidth: 2.1, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel,
+            tension: .15, spanGaps: true, unit: 'krw', _colorKey: 'gold', order: 1
+          },
+          {
+            type: 'line', label: '국제 금 환산 (원/g)', yAxisID: 'y',
+            data: indexFromDates(dates, intl),
+            borderColor: t.goldIntl, borderWidth: 1.6, pointRadius: 0, pointHoverRadius: 4,
+            pointBorderColor: t.panel, tension: .15, spanGaps: true, unit: 'krw', _colorKey: 'goldIntl', _line: true, order: 2
+          },
+          {
+            type: 'line', label: '김치 프리미엄 (%, 우축)', yAxisID: 'y1',
+            data: indexFromDates(dates, prem),
+            borderColor: t.premium, borderWidth: 1.4, pointRadius: 0, pointHoverRadius: 4,
+            pointBorderColor: t.panel, tension: .2, spanGaps: true, unit: 'pct', _colorKey: 'premium', _line: true, order: 3
+          }
+        ]
+      },
+      options: baseOptions(t, {
+        scales: {
+          x: axisX(t),
+          y: axisY(t, '원/g'),
+          y1: {
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            border: { display: false },
+            ticks: { color: t.muted, font: { size: 10.5 }, maxTicksLimit: 5, callback: function (v) { return v + '%'; } },
+            title: { display: true, text: '프리미엄 %', color: t.muted, font: { size: 10.5 } }
+          }
+        }
+      })
+    });
+
+    var pm = (state.payload && state.payload.metals && state.payload.metals.premium) || {};
+    $('#goldFoot').innerHTML =
+      '최근 프리미엄 <b class="' + toneClass(pm.pct) + '">' + signedPct(pm.pct) + '</b>' +
+      ' · 1M 평균 ' + signedPct(pm.avg_1m) + ' / 1Y 평균 ' + signedPct(pm.avg_1y) +
+      ' · 1Y 범위 ' + (pm.min_1y != null ? signedPct(pm.min_1y) + '~' + signedPct(pm.max_1y) : '—');
+  }
+
+  // ---------------------------------------------------------------- Panel 4
+  function buildEtfChart() {
+    var gold = state.series.GOLD_INTL_USD_G || [];
+    var silver = state.series.SILVER_INTL_USD_G || [];
+    var iau = state.series.IAU_USD_G || [];
+    var slv = state.series.SLV_USD_G || [];
+    clearEmpty('chartEtf');
+    if (!gold.length && !silver.length && !iau.length) {
+      showEmpty('chartEtf', '금·은·ETF 관측값을 읽지 못했습니다.');
+      $('#etfStats').innerHTML = '';
+      return;
+    }
+    var t = themeVars();
+    var end = '';
+    [gold, silver, iau, slv].forEach(function (s) { if (s.length && s[s.length - 1].d > end) end = s[s.length - 1].d; });
+    var start = shiftMonths(end, -MONTHS[state.range.etf]);
+    var dates = unionDates([gold, silver, iau, slv], start);
+
+    function norm(rows) {
+      var m = toMap(rows);
+      var base = null;
+      for (var i = 0; i < dates.length; i++) {
+        if (m[dates[i]] != null) { base = m[dates[i]]; break; }
+      }
+      return dates.map(function (d) {
+        var v = m[d];
+        return (v == null || !base) ? null : (v / base) * 100;
+      });
+    }
+    var iauMap = toMap(iau), slvMap = toMap(slv);
+    var spread = dates.map(function (d) {
+      return (iauMap[d] != null && slvMap[d] != null) ? iauMap[d] - slvMap[d] : null;
+    });
+
+    var sets = [
+      { key: 'gold', label: '금 1g', rows: gold, colorKey: 'gold', unit: 'idx' },
+      { key: 'silver', label: '은 1g', rows: silver, colorKey: 'silver', unit: 'idx' },
+      { key: 'iau', label: 'IAU 1g', rows: iau, colorKey: 'iau', unit: 'idx' },
+      { key: 'slv', label: 'SLV 1g', rows: slv, colorKey: 'slv', unit: 'idx' }
+    ].map(function (s, i) {
+      return {
+        type: 'line', label: s.label, yAxisID: 'y', data: norm(s.rows),
+        borderColor: t[s.colorKey], borderWidth: s.key === 'gold' || s.key === 'silver' ? 2.0 : 1.5,
+        pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel,
+        tension: .15, spanGaps: true, unit: s.unit, _colorKey: s.colorKey, _line: true, order: i + 1
+      };
+    });
+    sets.push({
+      type: 'line', label: 'IAU−SLV 1g 스프레드 (우축)', yAxisID: 'y1', data: spread,
+      borderColor: t.spread, borderWidth: 1.3, borderDash: [4, 3],
+      pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel,
+      spanGaps: true, unit: 'usd', _colorKey: 'spread', _line: true, order: 6
+    });
+
+    destroyChart('chartEtf');
+    state.charts.chartEtf = new Chart(document.getElementById('chartEtf'), {
+      type: 'line',
+      data: { labels: dates, datasets: sets },
+      options: baseOptions(t, {
+        scales: {
+          x: axisX(t),
+          y: axisY(t, '지수 (기간 시작=100)'),
+          y1: {
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            border: { display: false },
+            ticks: { color: t.muted, font: { size: 10.5 }, maxTicksLimit: 5, callback: function (v) { return '$' + nfInt.format(v); } },
+            title: { display: true, text: 'USD/g', color: t.muted, font: { size: 10.5 } }
+          }
+        }
+      })
+    });
+
+    renderEtfStats();
+  }
+
+  function renderEtfStats() {
+    var p = state.payload || {};
+    var m = p.metals || {};
+    var pa = m.period_averages || {};
+    var label = state.range.etf;
+    function avg(id) {
+      var entry = pa[id];
+      if (!entry || !entry.windows) return null;
+      for (var i = 0; i < entry.windows.length; i++) if (entry.windows[i].label === label) return entry.windows[i].average;
+      return null;
+    }
+    var chips = [];
+    var pairs = [['금', 'GOLD_INTL_USD_G'], ['은', 'SILVER_INTL_USD_G'], ['IAU', 'IAU_USD_G'], ['SLV', 'SLV_USD_G']];
+    pairs.forEach(function (pr) {
+      var v = avg(pr[1]);
+      if (v != null) chips.push('<div class="stat-chip"><span>' + pr[0] + ' ' + label + ' 평균</span><b>$' + (v < 10 ? v.toFixed(3) : nf2.format(v)) + '</b></div>');
+    });
+    var gs = m.gold_silver || {};
+    if (gs.ratio != null) {
+      chips.push('<div class="stat-chip"><span>금/은 비율</span><b>' + nf2.format(gs.ratio) + '</b>' +
+        (gs.ratio_1y_avg != null ? '<span>1Y 평균 ' + nf2.format(gs.ratio_1y_avg) + '</span>' : '') + '</div>');
+    }
+    var sp = m.etf_spread || {};
+    if (sp.spread_usd_g != null) {
+      chips.push('<div class="stat-chip"><span>IAU−SLV 1g</span><b>$' + nf2.format(sp.spread_usd_g) + '</b>' +
+        (sp.spread_krw_g != null ? '<span>' + nfInt.format(Math.round(sp.spread_krw_g)) + '원</span>' : '') + '</div>');
+    }
+    $('#etfStats').innerHTML = chips.join('');
+  }
+
+  function renderFooter() {
+    var row = state.report || {};
+    var p = state.payload || {};
+    var parts = [];
+    if (row.as_of_date) parts.push('보고서 기준일 ' + row.as_of_date);
+    if (row.generated_at) parts.push('생성 ' + String(row.generated_at).replace('T', ' ').slice(0, 16));
+    if (row.verification_status) parts.push('검증 ' + row.verification_status);
+    if (p.score && p.score.criteria_version) parts.push('평가기준 v' + p.score.criteria_version);
+    parts.push('출처: Supabase(PostgREST) 실시간 조회');
+    $('#footerMeta').textContent = parts.join(' · ');
+  }
+
+  // ------------------------------------------------------------------ 테마
+  function refreshThemeButton() {
+    var theme = document.documentElement.getAttribute('data-theme');
+    var btn = $('#themeBtn');
+    if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+  }
+  function toggleTheme() {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('fin-dashboard-theme', next); } catch (e) {}
+    refreshThemeButton();
+    restyleCharts();
+  }
+  function restyleCharts() {
+    if (typeof Chart === 'undefined') return;
+    var t = themeVars();
+    Object.keys(state.charts).forEach(function (key) {
+      var chart = state.charts[key];
+      if (!chart) return;
+      var o = chart.options;
+      if (o.plugins.legend && o.plugins.legend.labels) o.plugins.legend.labels.color = t.text;
+      if (o.plugins.tooltip) {
+        o.plugins.tooltip.backgroundColor = t.tooltipBg;
+        o.plugins.tooltip.titleColor = t.tooltipText;
+        o.plugins.tooltip.bodyColor = t.tooltipText;
+        o.plugins.tooltip.borderColor = withAlpha(t.tooltipText, .18);
+      }
+      if (o.plugins.crosshair) { o.plugins.crosshair.color = t.crosshair; o.plugins.crosshair.ring = t.panel; }
+      Object.keys(o.scales || {}).forEach(function (sk) {
+        var s = o.scales[sk];
+        if (s.grid && s.grid.color) s.grid.color = t.grid;
+        if (s.ticks) s.ticks.color = t.muted;
+        if (s.title) s.title.color = t.muted;
+      });
+      chart.data.datasets.forEach(function (ds) {
+        var key2 = ds._colorKey;
+        if (!key2) return;
+        var color = t[key2];
+        if (!color) return;
+        if (ds._bar) {
+          ds.backgroundColor = withAlpha(color, ds._alpha == null ? .7 : ds._alpha);
+          ds.borderColor = withAlpha(color, ds._alpha == null ? .7 : ds._alpha);
+        } else {
+          ds.borderColor = color;
+          if (ds.fill) ds.backgroundColor = withAlpha(color, .10);
+        }
+      });
+      chart.update('none');
+    });
+  }
+
+  // ------------------------------------------------------------------ 이벤트
+  function bindEvents() {
+    $('#loginForm').addEventListener('submit', handleLogin);
+    $('#themeBtn').addEventListener('click', toggleTheme);
+    $('#refreshBtn').addEventListener('click', function () { state.loaded = false; loadAll(); });
+    $('#signOutBtn').addEventListener('click', async function () {
+      try { await state.sb.auth.signOut(); } catch (e) {}
+      state.session = null;
+      state.loaded = false;
+      Object.keys(state.charts).forEach(function (k) { state.charts[k].destroy(); delete state.charts[k]; });
+      showLogin();
+    });
+
+    $all('.range-group').forEach(function (group) {
+      group.addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('button[data-range]') : null;
+        if (!btn) return;
+        var panel = group.getAttribute('data-panel');
+        var range = btn.getAttribute('data-range');
+        if (!panel || !range || state.range[panel] === range) return;
+        state.range[panel] = range;
+        $all('button', group).forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        if (!state.loaded) return;
+        if (panel === 'fx') buildFxChart();
+        else if (panel === 'macro') buildMacroChart();
+        else if (panel === 'gold') buildGoldChart();
+        else if (panel === 'etf') buildEtfChart();
+      });
+    });
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onChange = function () {
+        var saved = null;
+        try { saved = localStorage.getItem('fin-dashboard-theme'); } catch (e) {}
+        if (saved === 'dark' || saved === 'light') return;
+        document.documentElement.setAttribute('data-theme', mq.matches ? 'dark' : 'light');
+        refreshThemeButton();
+        restyleCharts();
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+
+  // ------------------------------------------------------------------ 시작
+  async function start() {
+    refreshThemeButton();
+    if (typeof Chart !== 'undefined') {
+      Chart.register(crosshairPlugin);
+      Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+      Chart.defaults.animation.duration = 240;
+    }
+    if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
+      showLogin('차트·인증 라이브러리를 불러오지 못했습니다. 네트워크를 확인한 뒤 새로고침해 주세요.');
+      return;
+    }
+    state.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'fin-dashboard-auth' }
+    });
+    bindEvents();
+    try {
+      await initAuth();
+    } catch (err) {
+      showLogin('세션을 확인하지 못했습니다: ' + authMessage(err));
+    }
+  }
+
+  // 진단용 최소 핸들(인증 이후 상태 확인용)
+  window.__finDash = {
+    state: state,
+    render: function () { renderAll(); restyleCharts(); },
+    load: function () { state.loaded = false; return loadAll(); }
+  };
+
+  start();
+})();
+</script>
+</body>
+</html>
