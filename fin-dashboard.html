@@ -282,6 +282,7 @@
     color: var(--tier-color, var(--accent));
   }
   .vix-guide { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; display: grid; gap: 3px; }
+  .vix-guide-head { margin-bottom: 5px; }
   .vix-guide-title { font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: .03em; margin-bottom: 1px; }
   .vix-tier {
     display: flex; gap: 7px; align-items: baseline;
@@ -600,7 +601,7 @@
     { max: 15, range: '<15', name: '매우 안정', desc: '변동성이 낮고 위험선호 우세' },
     { max: 20, range: '15~20', name: '평온', desc: '통상적인 변동성 범위' },
     { max: 25, range: '20~25', name: '경계', desc: '변동성 확대·관망·경계 심리 고조' },
-    { max: 30, range: '25~30', name: '불안', desc: '위험회피·불안 심리 뚜릿' },
+    { max: 30, range: '25~30', name: '불안', desc: '위험회피·불안 심리 뚜렷' },
     { max: Infinity, range: '30+', name: '공포·패닉', desc: '급격한 변동성 폭발·장기화 가능' }
   ];
 
@@ -1175,7 +1176,9 @@
     var vixBadge = tier
       ? '<span class="badge badge-vix" data-tier="' + tierIdx + '">현재 구간 ' + esc(tier.range) + ' · ' + esc(tier.name) + '</span>'
       : '';
-    var vixGuide = '<div class="vix-guide"><div class="vix-guide-title">VIX 구간 해석 (5단계)</div>' +
+    var vixGuide = '<div class="vix-guide">' +
+      (vixBadge ? '<div class="vix-guide-head">' + vixBadge + '</div>' : '') +
+      '<div class="vix-guide-title">VIX 구간 해석 (5단계)</div>' +
       VIX_TIERS.map(function (tt, i) {
         return '<div class="vix-tier' + (i === tierIdx ? ' is-active' : '') + '" data-tier="' + i + '">' +
           '<span class="vix-tier-r">' + esc(tt.range) + ' ' + esc(tt.name) + '</span>' +
@@ -1187,8 +1190,7 @@
       [['VIX 10년 백분위', vixCheck && vixCheck.data.vix_percentile_10y != null ? num(vixCheck.data.vix_percentile_10y, 0) + '%' : '—'],
        ['외국인 63일 누적', flowVal != null ? (flowVal > 0 ? '+' : '') + nfInt.format(Math.round(flowVal)) + '억원' : '—', toneClass(flowVal)],
        ['시가총액 대비', flowRatio != null ? signedPct(flowRatio) : '—', toneClass(flowRatio)]],
-      vixBadge, null, vixGuide));
-
+      null, null, vixGuide));
     // 5. 한·미 M2 (YoY) — 한국·미국·Gap 세 지표를 함께
     var m2 = m2Metrics();
     var m2Pair = '<span class="kpi-pair">' +
