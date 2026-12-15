@@ -415,7 +415,7 @@
         <div class="panel-head">
           <div>
             <h2 class="panel-title">거시 심리와 매력도 5요인</h2>
-            <p class="panel-sub">VIX · 외국인 순매수 63거래일 누적 · 배점별 득점</p>
+            <p class="panel-sub">VIX · 외국인 63일 누적(시총 대비 %) · 5요인 배점별 득점</p>
           </div>
           <div class="range-group" data-panel="macro">
             <button type="button" data-range="1M">1M</button>
@@ -430,6 +430,7 @@
           <canvas id="chartMacro" aria-label="VIX와 외국인 순매수 차트" role="img"></canvas>
           <div class="chart-empty" data-empty="chartMacro" hidden></div>
         </div>
+        <div class="panel-foot" id="macroFoot"></div>
         <div class="chart-box short" style="margin-top:6px">
           <canvas id="chartScore" aria-label="매력도 5요인 배점 차트" role="img"></canvas>
           <div class="chart-empty" data-empty="chartScore" hidden></div>
@@ -508,7 +509,7 @@
   var FETCH_MARGIN_DAYS = 200;                       // 3Y 경계 여유(MA120 워밍업 포함)
 
   var SERIES_IDS = [
-    'USDKRW', 'VIXCLS', 'KR_FOREIGN_NETBUY', 'KRX_GOLD_1KG', 'GOLD_INTL_KRW_G',
+    'USDKRW', 'VIXCLS', 'KR_FOREIGN_NETBUY', 'KR_FOREIGN_NETBUY_RATIO', 'KRX_GOLD_1KG', 'GOLD_INTL_KRW_G',
     'GOLD_KRX_PREMIUM_PCT', 'GOLD_INTL_USD_G', 'SILVER_INTL_USD_G', 'IAU_USD_G', 'SLV_USD_G'
   ];
   var ROLLING_IDS = ['USDKRW', 'KRX_GOLD_1KG', 'GOLD_INTL_KRW_G', 'GOLD_INTL_USD_G', 'SILVER_INTL_USD_G', 'IAU_USD_G', 'SLV_USD_G'];
@@ -1187,16 +1188,15 @@
   // ---------------------------------------------------------------- Panel 2
   function buildMacroChart() {
     var vix = state.series.VIXCLS || [];
-    var flow = state.series.KR_FOREIGN_NETBUY || [];
+    var flow = state.series.KR_FOREIGN_NETBUY_RATIO || [];
     clearEmpty('chartMacro');
-    if (!vix.length && !flow.length) { showEmpty('chartMacro', 'VIX·외국인 순매수 관측값을 읽지 못했습니다.'); return; }
+    if (!vix.length && !flow.length) { showEmpty('chartMacro', 'VIX·외국인 순매수 관측값을 읽지 못했습니다.'); $('#macroFoot').textContent = ''; return; }
     var t = themeVars();
     var end = '';
     if (vix.length) end = vix[vix.length - 1].d;
     if (flow.length && flow[flow.length - 1].d > end) end = flow[flow.length - 1].d;
     var start = shiftMonths(end, -MONTHS[state.range.macro]);
     var dates = unionDates([vix, flow], start);
-    var flow63 = rollingSum(flow, 63);
 
     destroyChart('chartMacro');
     state.charts.chartMacro = new Chart(document.getElementById('chartMacro'), {
@@ -1212,10 +1212,11 @@
             tension: .18, spanGaps: true, unit: 'pt', _colorKey: 'vix', _line: true, order: 1
           },
           {
-            type: 'bar', label: '외국인 순매수 63일 누적 (억원)', yAxisID: 'y1',
-            data: indexFromDates(dates, flow.map(function (r, i) { return { d: r.d, v: flow63[i] }; })),
-            backgroundColor: withAlpha(t.flow, .55), borderColor: t.flow, borderWidth: 0,
-            borderRadius: 0, barPercentage: 1, categoryPercentage: 1, unit: 'eok', _colorKey: 'flow', _bar: true, _alpha: .55, order: 2
+            type: 'line', label: '외국인 63일 누적 (시총 대비 %)', yAxisID: 'y1',
+            data: indexFromDates(dates, flow),
+            borderColor: t.flow, backgroundColor: withAlpha(t.flow, .16), fill: true,
+            borderWidth: 1.7, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel,
+            tension: .2, spanGaps: true, unit: 'pct', _colorKey: 'flow', _line: true, order: 2
           }
         ]
       },
@@ -1229,12 +1230,24 @@
             border: { display: false },
             ticks: {
               color: t.muted, font: { size: 10.5 }, maxTicksLimit: 5,
-              callback: function (v) { return Math.abs(v) >= 10000 ? (v / 10000).toFixed(0) + '조' : nfInt.format(v); }
+              callback: function (v) { return v + '%'; }
             }
           }
         }
       })
     });
+
+    var fs = state.series.KR_FOREIGN_NETBUY || [];
+    var f63 = rollingSum(fs, 63);
+    var live63 = null;
+    for (var i = f63.length - 1; i >= 0; i--) { if (f63[i] != null) { live63 = { d: fs[i].d, v: f63[i] }; break; } }
+    var lastRatio = lastPoint(flow);
+    var vixLast = lastPoint(vix);
+    var foot = [];
+    if (vixLast) foot.push('VIX ' + num(vixLast.v, 2) + ' (' + vixLast.d + ')');
+    if (live63) foot.push('63일 누적 <b class="' + toneClass(live63.v) + '">' + formatUnit(live63.v, 'eok') + '</b>');
+    if (lastRatio) foot.push('시총 대비 <b class="' + toneClass(lastRatio.v) + '">' + signedPct(lastRatio.v) + '</b>');
+    $('#macroFoot').innerHTML = foot.join(' · ');
   }
 
   function buildScoreChart() {
