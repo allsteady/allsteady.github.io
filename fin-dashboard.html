@@ -52,6 +52,13 @@
     --c-m2kr: #c2410c;
     --c-m2us: #4f46e5;
     --c-m2gap: #0f9d8f;
+    --c-tips: #7048c8;
+    --c-bei: #c98a1e;
+    --c-fund: #0f9d8f;
+    --c-hy: #2f6fda;
+    --c-ccc: #b23b3b;
+    --c-cccspread: #e08b2e;
+    --c-delinq: #6b7a90;
     --c-crosshair: rgba(17, 26, 43, .38);
     --vix-t0: #0f9d6a;
     --vix-t1: #1d7fb8;
@@ -92,6 +99,13 @@
     --c-m2kr: #f0904f;
     --c-m2us: #9b8cff;
     --c-m2gap: #35d0bc;
+    --c-tips: #b79bff;
+    --c-bei: #e8ac4a;
+    --c-fund: #35d0bc;
+    --c-hy: #6aa8ff;
+    --c-ccc: #ff8b84;
+    --c-cccspread: #f0a95a;
+    --c-delinq: #a9b6cb;
     --c-crosshair: rgba(233, 238, 247, .45);
     --vix-t0: #3fdc9c;
     --vix-t1: #6aa8ff;
@@ -137,6 +151,7 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 22px; margin-bottom: 16px;
   }
+  .login-badge svg { width: 32px; height: 32px; display: block; }
   .login-card h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: -.02em; }
   .login-card p.lead { margin: 0 0 20px; color: var(--muted); font-size: 13.5px; }
   .field { margin-bottom: 14px; }
@@ -362,11 +377,57 @@
   footer.foot { margin-top: 20px; color: var(--muted); font-size: 11.5px; line-height: 1.65; padding: 0 4px; }
   footer.foot code { background: var(--chip); padding: 1px 5px; border-radius: 5px; font-size: 11px; }
 
+  /* ---------- 실질금리·신용·단기자금 섹션 ---------- */
+  .mc-section { margin-top: 16px; }
+  .mc-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 2px 10px; }
+  .mc-title { font-size: 15.5px; font-weight: 850; margin: 0; letter-spacing: -.015em; }
+  .mc-sub { font-size: 11.5px; color: var(--muted); margin: 0; font-weight: 600; }
+  .mc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .mc-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px 15px 12px; min-width: 0;
+    border-top: 3px solid var(--mc-accent, var(--accent));
+  }
+  .mc-label { font-size: 12px; color: var(--muted); font-weight: 750; margin-bottom: 6px; }
+  .mc-big { font-size: 23px; font-weight: 800; letter-spacing: -.025em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .mc-big .unit { font-size: 12.5px; font-weight: 650; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+  .mc-sub2 { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .mc-rows { margin-top: 9px; display: grid; gap: 4px; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .mc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; }
+  .mc-row > span:first-child { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .mc-row > span:last-child { font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
+  .mc-pct { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 4px; }
+  .mc-charts { margin-top: 0; }
+  .mc-note { font-size: 11.5px; color: var(--muted); margin: 0 2px 10px; font-weight: 600; }
+  .mc-note[hidden] { display: none; }
+
+  /* ---------- MD 복사 ---------- */
+  .icon-btn.is-copied {
+    color: var(--c-target);
+    border-color: color-mix(in srgb, var(--c-target) 45%, var(--line));
+    background: color-mix(in srgb, var(--c-target) 12%, var(--panel));
+  }
+  .copy-box {
+    position: fixed; inset: auto 0 0 0; z-index: 60;
+    background: var(--panel); border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 30px rgba(16, 24, 40, .22);
+    padding: 12px 14px 16px; max-height: 70vh; display: flex; flex-direction: column; gap: 8px;
+  }
+  .copy-box[hidden] { display: none; }
+  .copy-box-head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 750; }
+  .copy-box textarea {
+    width: 100%; min-height: 40vh; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.5; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+  }
+  .copy-box .copy-close { margin-left: auto; }
+
   @media (max-width: 1150px) {
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 940px) {
     .charts-grid { grid-template-columns: 1fr; }
+    .mc-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 620px) {
     body { font-size: 14.5px; }
@@ -380,6 +441,9 @@
     .panel { padding: 12px 11px 8px; }
     .range-group button { min-width: 32px; padding: 8px 7px; }
     .banner { padding: 14px 14px 14px; }
+    .mc-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .mc-big { font-size: 21px; }
+    .icon-btn { padding: 0 10px; font-size: 12.5px; }
   }
 </style>
 </head>
@@ -388,7 +452,23 @@
 <!-- ================= 로그인 ================= -->
 <div class="login-wrap" id="loginView">
   <form class="login-card" id="loginForm" autocomplete="on" novalidate>
-    <div class="login-badge">📈</div>
+    <div class="login-badge" aria-hidden="true">
+      <svg viewBox="0 0 48 48" role="img" aria-label="등대">
+        <g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".72">
+          <path d="M32 14 L45 9.5" />
+          <path d="M32 18 L45 21" />
+          <path d="M16 14 L3 9.5" />
+          <path d="M16 18 L3 21" />
+        </g>
+        <path d="M24 4.4 L30.6 10.6 H17.4 Z" fill="#fff" />
+        <rect x="19" y="10.4" width="10" height="6.6" rx="1.4" fill="#fff" />
+        <rect x="20.9" y="12.1" width="6.2" height="3.2" rx=".9" fill="#ffd06b" />
+        <path d="M20.5 17 H27.5 L31 40.4 H17 Z" fill="#fff" />
+        <path d="M23.1 17 H24.9 L22.3 40.4 H20.5 Z" fill="#c9d4e2" opacity=".85" />
+        <rect x="14.6" y="39.6" width="18.8" height="3.2" rx="1.6" fill="#fff" />
+        <rect x="12.8" y="43" width="22.4" height="2.2" rx="1.1" fill="#fff" opacity=".72" />
+      </svg>
+    </div>
     <h1>달러 확보 · 금·은 대시보드</h1>
     <p class="lead">Supabase 계정으로 로그인하면 오늘의 요약과 차트가 열립니다.</p>
     <div class="field">
@@ -419,6 +499,7 @@
           <small id="userLine">—</small>
         </div>
       </div>
+      <button class="icon-btn" id="copyMdBtn" type="button" title="현재 화면의 지표를 Markdown 스냅샷으로 복사">📋 MD 복사</button>
       <button class="icon-btn" id="refreshBtn" type="button" title="새로고침">↻ 새로고침</button>
       <button class="icon-btn" id="themeBtn" type="button" title="라이트/다크 전환">🌙</button>
       <button class="icon-btn ghost" id="signOutBtn" type="button">로그아웃</button>
@@ -562,6 +643,60 @@
       </div>
     </section>
 
+    <!-- ================= 실질금리·기대인플레 & 신용·단기자금 ================= -->
+    <section class="mc-section" id="mcSection">
+      <div class="mc-head">
+        <h2 class="mc-title">실질금리·기대인플레 &amp; 신용·단기자금</h2>
+        <p class="mc-sub">미국 TIPS 실질금리·기대인플레, ICE BofA 하이일드·CCC 이하 유효수익률, 기업대출 연체율, SOFR·한국 CD·콜금리 — 배경 참고 지표(매력도 점수·적정환율 모형 미반영)</p>
+      </div>
+      <p class="mc-note" id="mcNote" hidden></p>
+      <div class="mc-grid" id="mcStrip"></div>
+
+      <div class="charts-grid mc-charts">
+        <!-- Panel 6: 실질금리·기대인플레·단기금리차 -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">실질금리(TIPS 10Y) · 기대인플레(BEI) · 한·미 단기금리차</h2>
+              <p class="panel-sub">좌축 %(TIPS·BEI) · 우축 %p(한국 CD 91일 − 미국 SOFR)</p>
+            </div>
+            <div class="range-group" data-panel="real">
+              <button type="button" data-range="1Y">1Y</button>
+              <button type="button" data-range="3Y">3Y</button>
+              <button type="button" data-range="5Y" class="is-active">5Y</button>
+              <button type="button" data-range="10Y">10Y</button>
+              <button type="button" data-range="ALL">ALL</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartReal" aria-label="실질금리·기대인플레·한미 단기금리차 차트" role="img"></canvas>
+            <div class="chart-empty" data-empty="chartReal" hidden></div>
+          </div>
+          <div class="panel-foot" id="realFoot"></div>
+        </div>
+
+        <!-- Panel 7: 미국 신용 금리·스프레드·연체율 -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">미국 신용 금리(HY · CCC 이하) &amp; CCC−HY 스프레드</h2>
+              <p class="panel-sub">좌축 %(유효수익률) · 우축 %p(CCC−HY) · 분기 기업대출 연체율(%)</p>
+            </div>
+            <div class="range-group" data-panel="credit">
+              <button type="button" data-range="1Y">1Y</button>
+              <button type="button" data-range="3Y" class="is-active">3Y</button>
+              <button type="button" data-range="ALL">ALL</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartCredit" aria-label="미국 하이일드·CCC 유효수익률과 스프레드·연체율 차트" role="img"></canvas>
+            <div class="chart-empty" data-empty="chartCredit" hidden></div>
+          </div>
+          <div class="panel-foot" id="creditFoot"></div>
+        </div>
+      </div>
+    </section>
+
     <footer class="foot">
       <div id="footerMeta">—</div>
       <div>
@@ -569,6 +704,14 @@
         모든 수치는 Supabase <code>observations</code>·<code>rolling_windows</code>·<code>reports</code> 테이블에서 로그인 후 직접 읽어옵니다.
       </div>
     </footer>
+
+    <div class="copy-box" id="copyBox" hidden>
+      <div class="copy-box-head">
+        <span>Markdown 스냅샷 — 아래 내용을 직접 복사해 주세요</span>
+        <button class="icon-btn ghost copy-close" id="copyBoxClose" type="button">닫기</button>
+      </div>
+      <textarea id="copyBoxText" readonly spellcheck="false" aria-label="Markdown 스냅샷"></textarea>
+    </div>
   </div>
 </div>
 
@@ -595,6 +738,15 @@
   var ROLLING_IDS = ['USDKRW', 'KRX_GOLD_1KG', 'GOLD_INTL_KRW_G', 'GOLD_INTL_USD_G', 'SILVER_INTL_USD_G', 'IAU_USD_G', 'SLV_USD_G'];
   // 월간 M2 파생 계열은 ALL/10Y 구간을 보여줘야 하므로 기간 제한 없이 전체를 받는다.
   var M2_SERIES_IDS = ['KR_M2_YOY', 'US_M2_YOY', 'M2_YOY_DIFF'];
+  // 실질금리·기대인플레·신용·단기자금: 10Y·ALL 구간까지 보여줘야 하나 1,000행 페이징을 거쳐 전체를 받는다.
+  // 주간/일간 계열의 전 구간은 짧고(최대 약 6,000행), 첫 화면을 막지 않도록 기존 패널을 그린 뒤 이어서 받는다.
+  var MC_SERIES_IDS = [
+    'US_TIPS_10Y', 'US_BEI_10Y', 'KR_US_SHORT_SPREAD',
+    'US_HY_YIELD', 'US_CCC_YIELD', 'US_HY_CCC_SPREAD',
+    'US_SOFR', 'KR_CD_91', 'KR_CALL_RATE', 'US_CORP_DELINQ'
+  ];
+  var LONG_MONTHS = { '1Y': 12, '3Y': 36, '5Y': 60, '10Y': 120, 'ALL': null };
+  var CREDIT_MONTHS = { '1Y': 12, '3Y': 36, 'ALL': null };
 
   // VIX 5단계 구간(위에서 아래로 위험 확대)
   var VIX_TIERS = [
@@ -618,8 +770,10 @@
     rolling: {},
     series: {},
     missing: [],
-    range: { fx: '1Y', macro: '1Y', gold: '1Y', etf: '1Y', m2: '5Y' },
+    mc: { loaded: false, loading: false, errors: [] },
+    range: { fx: '1Y', macro: '1Y', gold: '1Y', etf: '1Y', m2: '5Y', real: '5Y', credit: '3Y' },
     charts: {},
+    copyTimer: null,
     loaded: false,
     loading: false
   };
@@ -692,6 +846,8 @@
       case 'usd3': return '$' + v.toFixed(3);
       case 'pct': return signedPct(v, 2);
       case 'pp': return signedPp(v, 2);
+      case 'vpct': return v.toFixed(2) + '%';
+      case 'vpp': return (v > 0 ? '+' : '') + v.toFixed(2) + '%p';
       case 'pt': return v.toFixed(2);
       case 'pt1': return nf1.format(v) + '점';
       case 'idx': return v.toFixed(1);
@@ -709,7 +865,8 @@
       tooltipText: g('--tooltip-text'), crosshair: g('--c-crosshair'), accent: g('--accent')
     };
     ['fx', 'ma1', 'ma2', 'ma3', 'target', 'vix', 'flow', 'gold', 'gold-intl', 'premium',
-      'silver', 'iau', 'slv', 'spread', 'm2kr', 'm2us', 'm2gap'].forEach(function (k) {
+      'silver', 'iau', 'slv', 'spread', 'm2kr', 'm2us', 'm2gap',
+      'tips', 'bei', 'fund', 'hy', 'ccc', 'cccspread', 'delinq'].forEach(function (k) {
       t[k.replace(/-([a-z])/g, function (m, c) { return c.toUpperCase(); })] = g('--c-' + k);
     });
     return t;
@@ -870,6 +1027,8 @@
     showError('');
     setLoading(true, '보고서를 불러오는 중…');
     state.missing = [];
+    state.mc.loaded = false;
+    state.mc.errors = [];
     try {
       var rep = await state.sb.from('reports')
         .select('report_id,as_of_date,generated_at,one_line_conclusion,score,grade,verification_status,payload_json')
@@ -931,6 +1090,9 @@
         showError('<b>일부 계열을 읽지 못했습니다:</b> ' + esc(errors.join(', ')) +
           ' — RLS 정책(<code>TO authenticated</code> SELECT)과 테이블 이름을 확인해 주세요.');
       }
+
+      // 첫 화면(배너·KPI·기존 차트)을 먼저 그린 뒤 실질금리·신용·단기자금 구간을 이어서 받는다.
+      await loadMacroCredit();
     } catch (err) {
       state.loaded = false;
       var msg = (err && (err.message || err.details || err.hint)) || String(err);
@@ -969,6 +1131,43 @@
     return rows;
   }
 
+  // ----------------------------------------- 실질금리·신용·단기자금 로딩
+  // 1,000행 상한을 넘는 계열(예: TIPS 5,990행)은 fetchSeries 안에서 페이지를 돌며 전부 받는다.
+  // 기존 패널을 먼저 그린 뒤에 실행해 첫 화면 체감 속도를 줄인다.
+  async function loadMacroCredit() {
+    if (state.mc.loaded || state.mc.loading) return;
+    state.mc.loading = true;
+    state.mc.errors = [];
+    var queue = MC_SERIES_IDS.slice();
+    var total = queue.length;
+    var done = 0;
+    var out = {};
+    var errors = [];
+    setLoading(true, '실질금리·신용·단기자금을 불러오는 중… (0/' + total + ')');
+    var worker = async function () {
+      while (queue.length) {
+        var id = queue.shift();
+        try { out[id] = await fetchSeries(id, null); }
+        catch (e) { out[id] = []; errors.push(id); }
+        done += 1;
+        var el = $('#loadingText');
+        if (el) el.textContent = '실질금리·신용·단기자금을 불러오는 중… (' + done + '/' + total + ')';
+      }
+    };
+    var workers = [];
+    for (var w = 0; w < Math.min(4, total); w++) workers.push(worker());
+    try {
+      await Promise.all(workers);
+    } finally {
+      Object.keys(out).forEach(function (k) { state.series[k] = out[k]; });
+      state.mc.errors = errors;
+      state.mc.loaded = true;
+      state.mc.loading = false;
+      renderMacroCredit();
+      setLoading(false);
+    }
+  }
+
   // ------------------------------------------------------------------ 렌더
   function renderAll() {
     renderBanner();
@@ -979,6 +1178,7 @@
     buildGoldChart();
     buildEtfChart();
     buildM2Chart();
+    renderMacroCredit();
     renderFooter();
   }
 
@@ -1655,10 +1855,20 @@
     var m = p.metals || {};
     var pa = m.period_averages || {};
     var label = state.range.etf;
+    var TROY_OZ_GRAMS = 31.1034768;
+    // period_averages 실제 키: 금·은은 GOLD_INTL·SILVER_INTL(USD/oz), IAU·SLV는 IAU_USD_G·SLV_USD_G(USD/g)
     function avg(id) {
+      var perOz = (id === 'GOLD_INTL_USD_G' || id === 'SILVER_INTL_USD_G');
       var entry = pa[id];
+      if (!entry && id === 'GOLD_INTL_USD_G') entry = pa.GOLD_INTL;
+      if (!entry && id === 'SILVER_INTL_USD_G') entry = pa.SILVER_INTL;
       if (!entry || !entry.windows) return null;
-      for (var i = 0; i < entry.windows.length; i++) if (entry.windows[i].label === label) return entry.windows[i].average;
+      for (var i = 0; i < entry.windows.length; i++) {
+        if (entry.windows[i].label === label) {
+          var v = entry.windows[i].average;
+          return (perOz && v != null) ? v / TROY_OZ_GRAMS : v;
+        }
+      }
       return null;
     }
     var chips = [];
@@ -1791,6 +2001,347 @@
       '환율 방향을 예측하지 않는 배경 참고 지표입니다.';
   }
 
+  // ---------------------------------- 실질금리·신용·단기자금 (요약·차트)
+  // payload_json.macro_credit 의 실제 키 순서를 그대로 따라간다:
+  //   real_rates.{tips_10y,breakeven_10y,nominal_10y} · credit.{hy_yield,ccc_yield,ccc_spread,delinquency}
+  //   short_funding.{sofr,kr_cd_91,kr_call_rate,kr_us_spread} · as_of.{real_rates,credit,funding,delinquency}
+  function mcEntry(path) {
+    var mc = state.payload && state.payload.macro_credit;
+    if (!mc || mc.available === false) return null;
+    var cur = mc;
+    var parts = String(path).split('.');
+    for (var i = 0; i < parts.length; i++) {
+      if (!cur || typeof cur !== 'object') return null;
+      cur = cur[parts[i]];
+    }
+    return (cur && typeof cur === 'object' && cur.available !== false) ? cur : null;
+  }
+
+  // 보고서와 같은 경험적 백분위(VIX·Gap과 동일한 rank 공식)를 실제 관측값에서 계산한다.
+  function percentileInWindow(rows, months, value) {
+    if (!rows || !rows.length || value == null || !isFinite(value)) return null;
+    var lastRow = null;
+    for (var i = rows.length - 1; i >= 0; i--) { if (rows[i].v != null) { lastRow = rows[i]; break; } }
+    if (!lastRow) return null;
+    var win = [];
+    for (var j = rows.length - 1; j >= 0; j--) {
+      if (rows[j].v == null) continue;
+      if (monthIndexOf(lastRow.d) - monthIndexOf(rows[j].d) >= months) break;
+      win.push(rows[j].v);
+    }
+    return win.length ? percentileRank(win, value) : null;
+  }
+
+  // 지금 읽은 관측치가 보고서와 같은 날짜면 보고서의 백분위를 쓰고, 더 새 관측치가 있으면 직접 계산한다.
+  function mcItem(id, path, months) {
+    var rows = state.series[id] || [];
+    var live = lastPoint(rows);
+    var e = mcEntry(path);
+    var out = { id: id, value: null, date: null, pct: null, pctWindow: months || 120, pctFrom: null, changes: null, live: !!live };
+    if (live) {
+      out.value = live.v;
+      out.date = live.d;
+      out.pct = percentileInWindow(rows, out.pctWindow, live.v);
+      out.pctFrom = 'live';
+    }
+    if (e) {
+      out.changes = e.changes || null;
+      if (!live || (e.date && e.date === out.date)) {
+        if (e.value != null) { out.value = e.value; out.date = e.date || out.date; }
+        if (e.percentile != null) { out.pct = e.percentile; out.pctFrom = 'report'; }
+      }
+    }
+    return out;
+  }
+
+  function mcMetrics() {
+    var m = {
+      tips: mcItem('US_TIPS_10Y', 'real_rates.tips_10y', 120),
+      bei: mcItem('US_BEI_10Y', 'real_rates.breakeven_10y', 120),
+      sofr: mcItem('US_SOFR', 'short_funding.sofr', 120),
+      cd91: mcItem('KR_CD_91', 'short_funding.kr_cd_91', 120),
+      call: mcItem('KR_CALL_RATE', 'short_funding.kr_call_rate', 120),
+      spread: mcItem('KR_US_SHORT_SPREAD', 'short_funding.kr_us_spread', 120),
+      hy: mcItem('US_HY_YIELD', 'credit.hy_yield', 37),
+      ccc: mcItem('US_CCC_YIELD', 'credit.ccc_yield', 37),
+      cccSpread: mcItem('US_HY_CCC_SPREAD', 'credit.ccc_spread', 37),
+      delinq: mcItem('US_CORP_DELINQ', 'credit.delinquency', 120),
+      asOf: null
+    };
+    var mc = state.payload && state.payload.macro_credit;
+    if (mc && mc.as_of) m.asOf = mc.as_of;
+    m.has = [m.tips.value, m.bei.value, m.sofr.value, m.cd91.value, m.call.value,
+      m.spread.value, m.hy.value, m.ccc.value, m.cccSpread.value, m.delinq.value].some(function (v) { return v != null; });
+    return m;
+  }
+
+  function pctWindowLabel(item) {
+    var mth = (item && item.pctWindow) || 120;
+    if (mth >= 120) return '10Y 백분위';
+    if (mth % 12 === 0) return (mth / 12) + 'Y 백분위';
+    return mth + 'M 백분위';
+  }
+  function mcPctText(item) {
+    if (!item || item.pct == null) return '—';
+    return pctWindowLabel(item) + ' ' + num(item.pct, 1) + '%';
+  }
+  function mcChange(item, key, digits) {
+    var c = item && item.changes && item.changes[key];
+    if (!c || c.change_pp == null) return '—';
+    return signedPp(c.change_pp, digits == null ? 2 : digits);
+  }
+
+  function mcCardHtml(opts) {
+    var html = '<div class="mc-card" style="--mc-accent:' + (opts.accent || 'var(--accent)') + '">' +
+      '<div class="mc-label">' + esc(opts.label) + '</div>' +
+      '<div class="mc-big">' + opts.big + '</div>';
+    if (opts.sub) html += '<div class="mc-sub2">' + opts.sub + '</div>';
+    if (opts.rows && opts.rows.length) {
+      html += '<div class="mc-rows">' + opts.rows.map(function (r) {
+        return '<div class="mc-row"><span>' + esc(r[0]) + '</span><span class="' + (r[2] || '') + '">' + r[1] + '</span></div>';
+      }).join('') + '</div>';
+    }
+    return html + '</div>';
+  }
+
+  function renderMacroCredit() {
+    var m = mcMetrics();
+    var cards = [];
+
+    // 카드 1: 미국 실질금리(TIPS 10Y) · 기대인플레(BEI)
+    cards.push(mcCardHtml({
+      accent: 'var(--c-tips)',
+      label: '미국 10Y TIPS 실질금리',
+      big: m.tips.value != null ? num(m.tips.value, 2) + '<span class="unit">%</span>' : '—',
+      sub: m.tips.value != null ? esc(m.tips.date || '') + ' · ' + esc(mcPctText(m.tips)) : '관측값 없음',
+      rows: [
+        ['기대인플레 (BEI 10Y)', m.bei.value != null ? num(m.bei.value, 2) + '%' : '—'],
+        ['BEI ' + pctWindowLabel(m.bei), m.bei.pct != null ? num(m.bei.pct, 1) + '%' : '—'],
+        ['1Y 변화 TIPS / BEI', mcChange(m.tips, '1Y') + ' / ' + mcChange(m.bei, '1Y')]
+      ]
+    }));
+
+    // 카드 2: 한·미 단기자금
+    cards.push(mcCardHtml({
+      accent: 'var(--c-fund)',
+      label: '한·미 단기금리차 (CD 91일 − SOFR)',
+      big: m.spread.value != null ? signedPp(m.spread.value, 2) : '—',
+      sub: m.spread.value != null ? esc(m.spread.date || '') + ' · ' + esc(mcPctText(m.spread)) : '관측값 없음',
+      rows: [
+        ['미국 SOFR (익일물)', m.sofr.value != null ? num(m.sofr.value, 2) + '%' : '—'],
+        ['한국 CD 91일', m.cd91.value != null ? num(m.cd91.value, 2) + '%' : '—'],
+        ['한국 콜금리 (1일)', m.call.value != null ? num(m.call.value, 3) + '%' : '—']
+      ]
+    }));
+
+    // 카드 3: 미국 신용
+    var hyPct = (m.hy.pct != null) ? ' <i class="mc-pct">' + pctWindowLabel(m.hy).replace(' 백분위', '') + ' ' + num(m.hy.pct, 0) + '%</i>' : '';
+    cards.push(mcCardHtml({
+      accent: 'var(--c-ccc)',
+      label: '미국 CCC−HY 스프레드',
+      big: m.cccSpread.value != null ? signedPp(m.cccSpread.value, 2) : '—',
+      sub: m.cccSpread.value != null ? esc(m.cccSpread.date || '') + ' · ' + esc(mcPctText(m.cccSpread)) : '관측값 없음',
+      rows: [
+        ['하이일드(HY) 유효수익률', (m.hy.value != null ? num(m.hy.value, 2) + '%' : '—') + hyPct],
+        ['CCC 이하 유효수익률', m.ccc.value != null ? num(m.ccc.value, 2) + '%' : '—'],
+        ['기업대출 연체율 (분기)', m.delinq.value != null ? num(m.delinq.value, 2) + '% · ' + esc(String(m.delinq.date || '').slice(0, 10)) : '—']
+      ]
+    }));
+
+    var strip = $('#mcStrip');
+    if (strip) strip.innerHTML = cards.join('');
+    var note = $('#mcNote');
+    if (note) {
+      if (state.mc.loading) {
+        note.textContent = '실질금리·신용·단기자금 지표를 불러오는 중입니다…';
+        note.hidden = false;
+      } else if (state.mc.errors && state.mc.errors.length) {
+        note.textContent = '일부 계열을 읽지 못했습니다: ' + state.mc.errors.join(', ');
+        note.hidden = false;
+      } else {
+        note.textContent = '';
+        note.hidden = true;
+      }
+    }
+    buildRealChart();
+    buildCreditChart();
+  }
+
+  // ---------------------------------------------------------------- Panel 6
+  function buildRealChart() {
+    var tips = state.series.US_TIPS_10Y || [];
+    var bei = state.series.US_BEI_10Y || [];
+    var fund = state.series.KR_US_SHORT_SPREAD || [];
+    clearEmpty('chartReal');
+    if (!tips.length && !bei.length && !fund.length) {
+      showEmpty('chartReal', '실질금리·기대인플레·단기금리차 관측값을 읽지 못했습니다.');
+      var ef = $('#realFoot');
+      if (ef) ef.textContent = '';
+      return;
+    }
+    var t = themeVars();
+    var end = '';
+    [tips, bei, fund].forEach(function (s) { if (s.length && s[s.length - 1].d > end) end = s[s.length - 1].d; });
+    var months = LONG_MONTHS[state.range.real];
+    var start = (months && end) ? shiftMonths(end.slice(0, 7) + '-01', -(months - 1)) : null;
+    var dates = unionDates([tips, bei, fund], start);
+
+    destroyChart('chartReal');
+    state.charts.chartReal = new Chart(document.getElementById('chartReal'), {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [
+          {
+            type: 'line', label: 'TIPS 10Y 실질금리 (%)', yAxisID: 'y',
+            data: indexFromDates(dates, tips),
+            borderColor: t.tips, backgroundColor: withAlpha(t.tips, .10), fill: true,
+            borderWidth: 2.0, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel,
+            tension: .15, spanGaps: true, unit: 'vpct', _colorKey: 'tips', _fillAlpha: .10, order: 1
+          },
+          {
+            type: 'line', label: '기대인플레 BEI 10Y (%)', yAxisID: 'y',
+            data: indexFromDates(dates, bei),
+            borderColor: t.bei, borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4,
+            pointBorderColor: t.panel, tension: .15, spanGaps: true, unit: 'vpct', _colorKey: 'bei', _line: true, order: 2
+          },
+          {
+            type: 'line', label: '한·미 단기금리차 (CD91−SOFR, 우축)', yAxisID: 'y1',
+            data: indexFromDates(dates, fund),
+            borderColor: t.fund, backgroundColor: withAlpha(t.fund, .14), fill: 'origin',
+            borderWidth: 1.7, borderDash: [4, 3], pointRadius: 0, pointHoverRadius: 4,
+            pointBorderColor: t.panel, tension: .2, spanGaps: true, unit: 'pp', _colorKey: 'fund', _fillAlpha: .14, order: 3
+          }
+        ]
+      },
+      options: baseOptions(t, {
+        scales: {
+          x: axisX(t),
+          y: axisY(t, '금리(%)'),
+          y1: {
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            border: { display: false },
+            ticks: {
+              color: t.muted, font: { size: 10.5 }, maxTicksLimit: 5,
+              callback: function (v) { return v + '%p'; }
+            },
+            title: { display: true, text: '단기차(%p)', color: t.muted, font: { size: 10.5 } }
+          }
+        }
+      })
+    });
+
+    var m = mcMetrics();
+    var bits = [];
+    if (m.tips.value != null) bits.push('TIPS 10Y <b>' + num(m.tips.value, 2) + '%</b> (' + esc(m.tips.date || '') + ')');
+    if (m.bei.value != null) bits.push('BEI 10Y <b>' + num(m.bei.value, 2) + '%</b> (' + esc(m.bei.date || '') + ')');
+    if (m.spread.value != null) bits.push('한·미 단기차 <b class="' + toneClass(m.spread.value) + '">' + signedPp(m.spread.value) + '</b> (' + esc(m.spread.date || '') + ')');
+    var foot = $('#realFoot');
+    if (foot) {
+      foot.innerHTML = (bits.length ? bits.join(' · ') + '<br>' : '') +
+        '한국 CD는 91일물, 미국 SOFR은 익일물이라 금리차에 기간 프리미엄이 섞입니다. 실질금리·기대인플레는 배경 참고 지표입니다.';
+    }
+  }
+
+  // ---------------------------------------------------------------- Panel 7
+  function buildCreditChart() {
+    var hy = state.series.US_HY_YIELD || [];
+    var ccc = state.series.US_CCC_YIELD || [];
+    var spr = state.series.US_HY_CCC_SPREAD || [];
+    var dq = state.series.US_CORP_DELINQ || [];
+    clearEmpty('chartCredit');
+    if (!hy.length && !ccc.length && !spr.length && !dq.length) {
+      showEmpty('chartCredit', '미국 신용 지표(HY·CCC·스프레드·연체율)를 읽지 못했습니다.');
+      var ef2 = $('#creditFoot');
+      if (ef2) ef2.textContent = '';
+      return;
+    }
+    var t = themeVars();
+    var end = '';
+    [hy, ccc, spr, dq].forEach(function (s) { if (s.length && s[s.length - 1].d > end) end = s[s.length - 1].d; });
+    var months = CREDIT_MONTHS[state.range.credit];
+    var start = (months && end) ? shiftMonths(end.slice(0, 7) + '-01', -(months - 1)) : null;
+    var dates = unionDates([hy, ccc, spr, dq], start);
+
+    destroyChart('chartCredit');
+    state.charts.chartCredit = new Chart(document.getElementById('chartCredit'), {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [
+          {
+            type: 'line', label: 'HY 유효수익률 (%)', yAxisID: 'y',
+            data: indexFromDates(dates, hy),
+            borderColor: t.hy, backgroundColor: withAlpha(t.hy, .10), fill: true,
+            borderWidth: 2.0, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel,
+            tension: .15, spanGaps: true, unit: 'vpct', _colorKey: 'hy', _fillAlpha: .10, order: 1
+          },
+          {
+            type: 'line', label: 'CCC 이하 유효수익률 (%)', yAxisID: 'y',
+            data: indexFromDates(dates, ccc),
+            borderColor: t.ccc, borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4,
+            pointBorderColor: t.panel, tension: .15, spanGaps: true, unit: 'vpct', _colorKey: 'ccc', _line: true, order: 2
+          },
+          {
+            type: 'line', label: 'CCC−HY 스프레드 (%p, 우축)', yAxisID: 'y1',
+            data: indexFromDates(dates, spr),
+            borderColor: t.cccSpread, backgroundColor: withAlpha(t.cccSpread, .16), fill: 'origin',
+            borderWidth: 1.7, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel,
+            tension: .2, spanGaps: true, unit: 'pp', _colorKey: 'cccSpread', _fillAlpha: .16, order: 3
+          },
+          {
+            type: 'line', label: '기업대출 연체율 (%, 분기, 우외축)', yAxisID: 'y2',
+            data: indexFromDates(dates, dq),
+            borderColor: t.delinq, borderWidth: 1.5, borderDash: [2, 3],
+            pointRadius: 0, pointHoverRadius: 3, pointBorderColor: t.panel,
+            tension: 0, spanGaps: true, unit: 'vpct', _colorKey: 'delinq', _line: true, order: 4
+          }
+        ]
+      },
+      options: baseOptions(t, {
+        scales: {
+          x: axisX(t),
+          y: axisY(t, '유효수익률(%)'),
+          y1: {
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            border: { display: false },
+            ticks: {
+              color: t.muted, font: { size: 10.5 }, maxTicksLimit: 5,
+              callback: function (v) { return v + '%p'; }
+            },
+            title: { display: true, text: 'CCC−HY(%p)', color: t.muted, font: { size: 10.5 } }
+          },
+          y2: {
+            position: 'right',
+            offset: true,
+            grid: { drawOnChartArea: false },
+            border: { display: false },
+            ticks: {
+              color: t.muted, font: { size: 10.5 }, maxTicksLimit: 3,
+              callback: function (v) { return v + '%'; }
+            },
+            title: { display: true, text: '연체율(%)', color: t.muted, font: { size: 10.5 } }
+          }
+        }
+      })
+    });
+
+    var m = mcMetrics();
+    var bits = [];
+    if (m.hy.value != null) bits.push('HY <b>' + num(m.hy.value, 2) + '%</b>' + (m.hy.pct != null ? ' (' + pctWindowLabel(m.hy) + ' ' + num(m.hy.pct, 0) + '%)' : ''));
+    if (m.ccc.value != null) bits.push('CCC 이하 <b>' + num(m.ccc.value, 2) + '%</b>');
+    if (m.cccSpread.value != null) bits.push('CCC−HY <b>' + signedPp(m.cccSpread.value) + '</b> (' + pctWindowLabel(m.cccSpread) + ' ' + num(m.cccSpread.pct, 0) + '%)');
+    if (m.delinq.value != null) bits.push('기업대출 연체율 <b>' + num(m.delinq.value, 2) + '%</b> (' + esc(String(m.delinq.date || '').slice(0, 10)) + ' · 분기)');
+    var foot = $('#creditFoot');
+    if (foot) {
+      foot.innerHTML = (bits.length ? bits.join(' · ') + '<br>' : '') +
+        'ICE BofA 하이일드·CCC 이하 유효수익률은 FRED 공개 CSV가 최근 3년치만 제공해 백분위 구간이 37개월입니다. 기업대출 연체율은 분기·은행 대출 기준이며 발표 지연이 있습니다.';
+    }
+  }
+
+
   function renderFooter() {
     var row = state.report || {};
     var p = state.payload || {};
@@ -1801,6 +2352,329 @@
     if (p.score && p.score.criteria_version) parts.push('평가기준 v' + p.score.criteria_version);
     parts.push('출처: Supabase(PostgREST) 실시간 조회');
     $('#footerMeta').textContent = parts.join(' · ');
+  }
+
+  // ------------------------------------------------------- Markdown 스냅샷
+  // 화면에 실제로 그려진 값(관측치 + 보고서 payload)만으로 만든다. 다른 LLM에 붙여넣어 분석할 수 있게 표 위주로 정리한다.
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function mdCell(v) { return String(v == null || v === '' ? '—' : v).replace(/\|/g, '/'); }
+  function mdTable(head, rows) {
+    var out = ['| ' + head.join(' | ') + ' |', '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+    rows.forEach(function (r) { out.push('| ' + r.map(mdCell).join(' | ') + ' |'); });
+    return out;
+  }
+  function windowAvg(periodAverages, id, label) {
+    var entry = periodAverages && periodAverages[id];
+    if (!entry || !entry.windows) return null;
+    for (var i = 0; i < entry.windows.length; i++) if (entry.windows[i].label === label) return entry.windows[i].average;
+    return null;
+  }
+
+  function buildMarkdown() {
+    var row = state.report || {};
+    var p = state.payload || {};
+    var sc = p.score || {};
+    var m2 = m2Metrics();
+    var mc = mcMetrics();
+    var mt = p.metals || {};
+    var dxy = p.dxy_analysis || {};
+    var reer = p.reer_analysis || {};
+    var usd = state.series.USDKRW || [];
+    var lastUsd = lastPoint(usd);
+    var prevUsd = null;
+    if (lastUsd) {
+      for (var i = usd.length - 1; i >= 0; i--) { if (usd[i].v != null && usd[i].d < lastUsd.d) { prevUsd = usd[i]; break; } }
+    }
+    var chgUsd = (lastUsd && prevUsd && prevUsd.v) ? (lastUsd.v / prevUsd.v - 1) * 100 : (p.fx && p.fx.daily_change_pct != null ? p.fx.daily_change_pct : null);
+    var roll = state.rolling.USDKRW || {};
+    var t0 = firstTranche();
+    var vixCheck = findCheck(function (d) { return d.vix != null; });
+    var flowCheck = findCheck(function (d) { return d.net_buy_3m_krw100m != null; });
+    var vixLast = lastPoint(state.series.VIXCLS || []);
+    var vixVal = vixLast ? vixLast.v : (vixCheck ? vixCheck.data.vix : null);
+    var tierIdx = vixTierIndex(vixVal);
+    var tier = tierIdx != null ? VIX_TIERS[tierIdx] : null;
+    var now = new Date();
+    var stamp = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    var total = sc.total != null ? sc.total : row.score;
+    var L = [];
+
+    L.push('# 달러 확보 · 금·은 대시보드 스냅샷');
+    L.push('');
+    L.push('- 기준일: ' + (row.as_of_date ? prettyDate(row.as_of_date) : '—'));
+    L.push('- 리포트: ' + (row.generated_at ? String(row.generated_at).replace('T', ' ').slice(0, 16) + ' 생성' : '—') +
+      (row.verification_status ? ' · 검증 ' + row.verification_status : '') +
+      (sc.criteria_version ? ' · 평가기준 v' + sc.criteria_version : ''));
+    L.push('- 스냅샷: ' + stamp + ' (Asia/Seoul) · 출처 Supabase observations·rolling_windows·reports 실시간 조회 — 화면에 표시된 값과 동일');
+    L.push('');
+
+    L.push('## 오늘의 상태 요약');
+    L.push('');
+    L.push('> ' + ((p.summary && p.summary.one_line) || row.one_line_conclusion || '—'));
+    L.push('');
+    L = L.concat(mdTable(['요약 지표', '값'], [
+      ['FX 매력도 (환전 유리도)', total != null
+        ? num(total, 1) + '점 / 100' + (sc.grade ? ' · ' + sc.grade : '') + (sc.grade_action ? ' · ' + sc.grade_action : '') +
+          (sc.coverage_pct != null ? ' (포괄률 ' + num(sc.coverage_pct, 0) + '%)' : '')
+        : '—'],
+      ['김치 프리미엄', mt.premium && mt.premium.pct != null ? signedPct(mt.premium.pct) : '—'],
+      ['IAU−SLV 1g', mt.etf_spread && mt.etf_spread.spread_usd_g != null
+        ? '$' + nf2.format(mt.etf_spread.spread_usd_g) + (mt.etf_spread.spread_krw_g != null ? ' · ' + nfInt.format(Math.round(mt.etf_spread.spread_krw_g)) + '원' : '')
+        : '—'],
+      ['1차 매수 목표', t0 && t0.target_rate
+        ? nf2.format(t0.target_rate) + '원' + (lastUsd ? ' (현재 대비 ' + signedPct((lastUsd.v / t0.target_rate - 1) * 100) + ')' : '')
+        : '—'],
+      ['M2 Gap (한−미)', m2.gap != null ? signedPp(m2.gap) : '—'],
+      ['M2 YoY', '한 ' + signedPct(m2.kr) + ' · 미 ' + signedPct(m2.us)]
+    ]));
+    L.push('');
+
+    L.push('## 1. 핵심 KPI 5종');
+    L.push('');
+    var dg = mt.domestic_gold || {};
+    L = L.concat(mdTable(['KPI', '값', '시점', '보조'], [
+      ['원·달러 환율', lastUsd ? nf2.format(lastUsd.v) + '원' : '—', lastUsd ? lastUsd.d + ' 고시' : '—',
+        chgUsd != null ? '전일 ' + signedPct(chgUsd) : ''],
+      ['달러 확보 매력도', total != null ? num(total, 1) + '점 / 100' : '—', row.as_of_date || '—',
+        (sc.grade || '') + (sc.grade_action ? ' · ' + sc.grade_action : '')],
+      ['국내 금 (KRX 99.99)', dg.krw_per_g != null ? nfInt.format(Math.round(dg.krw_per_g)) + '원/g' : '—',
+        dg.date ? dg.date + ' 종가' : '—', dg.change_pct != null ? '전일 ' + signedPct(dg.change_pct) : ''],
+      ['시장 심리 (VIX)', vixVal != null ? num(vixVal, 2) : '—', vixLast ? vixLast.d + ' 종가' : '—',
+        (tier ? '구간 ' + tier.range + ' · ' + tier.name : '') +
+        (vixCheck && vixCheck.data.vix_percentile_10y != null ? ' · VIX 10Y 백분위 ' + num(vixCheck.data.vix_percentile_10y, 0) + '%' : '')],
+      ['한·미 M2 YoY', '한 ' + signedPct(m2.kr) + ' · 미 ' + signedPct(m2.us), m2.gapMonth || '—',
+        'Gap ' + signedPp(m2.gap) + (m2.pct10y != null ? ' · Gap 10Y 백분위 ' + num(m2.pct10y, 0) + '%' : '')]
+    ]));
+    L.push('');
+
+    L.push('## 2. 환율 기간 평균·괴리율');
+    L.push('');
+    var rows2 = [];
+    ['1M', '3M', '6M', '1Y', '2Y', '3Y'].forEach(function (lb) {
+      var e = roll[lb];
+      var mean = e && e.mean;
+      var dev = (lastUsd && mean) ? (lastUsd.v / mean - 1) * 100 : null;
+      rows2.push([lb, mean ? nf2.format(mean) + '원' : '—', dev != null ? signedPct(dev) : '—', e ? e.start + ' ~ ' + e.end : '—']);
+    });
+    L = L.concat(mdTable(['기간', '평균 환율', '현재 괴리율', '평균 구간'], rows2));
+    L.push('');
+    var pctf = (p.fx && p.fx.percentiles) || {};
+    L.push('- 환율 백분위: ' + ['1Y', '3Y', '10Y'].map(function (lb) {
+      var e = pctf[lb];
+      return lb + ' ' + (e && e.percentile != null ? num(e.percentile, 1) + '%' : '—');
+    }).join(' · '));
+    if (p.fx && p.fx.high_low_1y) {
+      L.push('- 1Y 고저: ' + nf2.format(p.fx.high_low_1y.low) + ' ~ ' + nf2.format(p.fx.high_low_1y.high) + '원 (' + p.fx.high_low_1y.count + '관측)');
+    }
+    if (t0 && t0.target_rate) L.push('- 1차 매수 목표 ' + nf2.format(t0.target_rate) + '원 · ' + (t0.reach_status || '') + (t0.distance_pct != null ? ' (' + signedPct(t0.distance_pct) + ')' : ''));
+    L.push('');
+
+    var cats = sc.categories || [];
+    if (cats.length) {
+      L.push('## 3. 매력도 점수 구성');
+      L.push('');
+      L = L.concat(mdTable(['항목', '득점 / 배점', '상태'], cats.map(function (c) {
+        return [c.code + ' ' + (c.name || ''), num(c.score, 2) + ' / ' + num(c.max_points, 0), c.status || ''];
+      })));
+      L.push('');
+    }
+
+    L.push('## 4. DXY · REER · 외국인 수급');
+    L.push('');
+    var rows4 = [];
+    if (dxy.latest != null) {
+      rows4.push(['DXY (재구성)', num(dxy.latest, 2), dxy.as_of || '—', (dxy.regime || '') +
+        (dxy.percentile_10y != null ? ' · 10Y 백분위 ' + num(dxy.percentile_10y, 1) + '%' : '')]);
+      if (dxy.changes && dxy.changes['1Y']) rows4.push(['DXY 1Y 변화', signedPct(dxy.changes['1Y'].pct), dxy.changes['1Y'].base_date || '—', '']);
+    }
+    if (reer.latest != null) {
+      rows4.push(['REER (2020=100)', num(reer.latest, 2), reer.as_of || '—', (reer.band || '') +
+        (reer.percentile_10y != null ? ' · 10Y 백분위 ' + num(reer.percentile_10y, 1) + '%' : '')]);
+      if (reer.neer) rows4.push(['NEER (2020=100)', num(reer.neer.latest, 2), reer.neer.as_of || '—', reer.neer.yoy_pct != null ? 'YoY ' + signedPct(reer.neer.yoy_pct) : '']);
+    }
+    if (flowCheck && flowCheck.data) {
+      rows4.push(['외국인 순매수 63일 누적',
+        flowCheck.data.net_buy_3m_krw100m != null ? (flowCheck.data.net_buy_3m_krw100m > 0 ? '+' : '') + nfInt.format(Math.round(flowCheck.data.net_buy_3m_krw100m)) + '억원' : '—',
+        flowCheck.data.date || '—',
+        flowCheck.data.ratio_3m_pct != null ? '시총 대비 ' + signedPct(flowCheck.data.ratio_3m_pct) : '']);
+    }
+    if (rows4.length) { L = L.concat(mdTable(['항목', '값', '기준일', '비고'], rows4)); L.push(''); }
+
+    L.push('## 5. 금·은·IAU·SLV (1g 환산)');
+    L.push('');
+    var ig = mt.intl_gold || {};
+    var isv = mt.intl_silver || {};
+    var etfs = mt.etf || {};
+    var rows5 = [];
+    rows5.push(['국내 금 (KRX 99.99)', dg.krw_per_g != null ? nfInt.format(Math.round(dg.krw_per_g)) + '원/g' : '—', dg.date || '—',
+      dg.change_pct != null ? '전일 ' + signedPct(dg.change_pct) : '']);
+    rows5.push(['국제 금', ig.usd_per_oz != null ? '$' + nf2.format(ig.usd_per_oz) + '/oz' : '—', ig.date || '—',
+      ig.krw_per_g != null ? nfInt.format(Math.round(ig.krw_per_g)) + '원/g' : '']);
+    rows5.push(['국제 은', isv.usd_per_oz != null ? '$' + nf2.format(isv.usd_per_oz) + '/oz' : '—', isv.date || '—',
+      isv.krw_per_g != null ? nfInt.format(Math.round(isv.krw_per_g)) + '원/g' : '']);
+    if (etfs.IAU) rows5.push(['IAU 1g', etfs.IAU.usd_per_g != null ? '$' + nf2.format(etfs.IAU.usd_per_g) : '—', etfs.IAU.date || '—',
+      etfs.IAU.krw_per_g != null ? nfInt.format(Math.round(etfs.IAU.krw_per_g)) + '원/g' : '']);
+    if (etfs.SLV) rows5.push(['SLV 1g', etfs.SLV.usd_per_g != null ? '$' + nf2.format(etfs.SLV.usd_per_g) : '—', etfs.SLV.date || '—',
+      etfs.SLV.krw_per_g != null ? nfInt.format(Math.round(etfs.SLV.krw_per_g)) + '원/g' : '']);
+    if (mt.etf_spread && mt.etf_spread.spread_usd_g != null) {
+      rows5.push(['IAU−SLV 1g 스프레드', '$' + nf2.format(mt.etf_spread.spread_usd_g), mt.etf_spread.date || '—',
+        mt.etf_spread.spread_krw_g != null ? nfInt.format(Math.round(mt.etf_spread.spread_krw_g)) + '원' : '']);
+    }
+    L = L.concat(mdTable(['항목', '가격', '기준일', '참고'], rows5));
+    L.push('');
+    var pm = mt.premium || {};
+    L.push('- 김치 프리미엄: ' + signedPct(pm.pct) + ' · 1M 평균 ' + signedPct(pm.avg_1m) + ' · 1Y 평균 ' + signedPct(pm.avg_1y) +
+      (pm.min_1y != null ? ' · 1Y 범위 ' + signedPct(pm.min_1y) + '~' + signedPct(pm.max_1y) : ''));
+    if (mt.gold_silver && mt.gold_silver.ratio != null) {
+      L.push('- 금/은 비율: ' + nf2.format(mt.gold_silver.ratio) + ' (1Y 평균 ' + nf2.format(mt.gold_silver.ratio_1y_avg) + ')');
+    }
+    var pa = mt.period_averages || {};
+    var paRows = ['1M', '3M', '6M', '1Y', '2Y', '3Y'].map(function (lb) {
+      var g = windowAvg(pa, 'GOLD_INTL', lb), s = windowAvg(pa, 'SILVER_INTL', lb);
+      var ia = windowAvg(pa, 'IAU_USD_G', lb), sl = windowAvg(pa, 'SLV_USD_G', lb);
+      return [lb,
+        g != null ? '$' + nf2.format(g) : '—',
+        s != null ? '$' + nf2.format(s) : '—',
+        ia != null ? '$' + nf2.format(ia) : '—',
+        sl != null ? (sl < 10 ? '$' + sl.toFixed(3) : '$' + nf2.format(sl)) : '—'];
+    });
+    L = L.concat(mdTable(['기간', '금 $/oz', '은 $/oz', 'IAU $/g', 'SLV $/g'], paRows));
+    L.push('');
+
+    L.push('## 6. 한·미 M2 (YoY %)');
+    L.push('');
+    L = L.concat(mdTable(['항목', '값', '비고'], [
+      ['한국 M2 YoY', signedPct(m2.kr), m2.krMonth || '—'],
+      ['미국 M2 YoY', signedPct(m2.us), m2.usMonth || '—'],
+      ['Gap (한−미)', signedPp(m2.gap), m2.gapMonth || '—'],
+      ['Gap 10Y 백분위', m2.pct10y != null ? num(m2.pct10y, 1) + '%' : '—', m2.months10y ? m2.months10y + '개월 창' : '—'],
+      ['Gap 10Y 평균 / 중앙값', signedPp(m2.mean10y) + ' / ' + signedPp(m2.median10y), ''],
+      ['Gap 10Y 범위', signedPp(m2.min10y) + ' ~ ' + signedPp(m2.max10y), ''],
+      ['전월 대비 Gap', signedPp(m2.gapChange), '']
+    ]));
+    L.push('');
+
+    L.push('## 7. 미국 실질금리·기대인플레');
+    L.push('');
+    L = L.concat(mdTable(['지표', '값', '기준일', '위치 · 변화'], [
+      ['TIPS 10Y 실질금리', mc.tips.value != null ? num(mc.tips.value, 2) + '%' : '—', mc.tips.date || '—',
+        mcPctText(mc.tips) + ' · 1M ' + mcChange(mc.tips, '1M') + ' / 1Y ' + mcChange(mc.tips, '1Y')],
+      ['기대인플레 BEI 10Y', mc.bei.value != null ? num(mc.bei.value, 2) + '%' : '—', mc.bei.date || '—',
+        mcPctText(mc.bei) + ' · 1M ' + mcChange(mc.bei, '1M') + ' / 1Y ' + mcChange(mc.bei, '1Y')]
+    ]));
+    L.push('');
+
+    L.push('## 8. 미국 신용 (HY · CCC 이하 · 연체율)');
+    L.push('');
+    L = L.concat(mdTable(['지표', '값', '기준일', '위치 · 변화'], [
+      ['하이일드(HY) 유효수익률', mc.hy.value != null ? num(mc.hy.value, 2) + '%' : '—', mc.hy.date || '—',
+        mcPctText(mc.hy) + ' · 1M ' + mcChange(mc.hy, '1M') + ' / 1Y ' + mcChange(mc.hy, '1Y')],
+      ['CCC 이하 유효수익률', mc.ccc.value != null ? num(mc.ccc.value, 2) + '%' : '—', mc.ccc.date || '—',
+        mcPctText(mc.ccc) + ' · 1Y ' + mcChange(mc.ccc, '1Y')],
+      ['CCC−HY 스프레드', mc.cccSpread.value != null ? signedPp(mc.cccSpread.value) : '—', mc.cccSpread.date || '—',
+        mcPctText(mc.cccSpread) + ' · 1Y ' + mcChange(mc.cccSpread, '1Y')],
+      ['기업대출 연체율 (분기)', mc.delinq.value != null ? num(mc.delinq.value, 2) + '%' : '—', mc.delinq.date || '—',
+        mcPctText(mc.delinq)]
+    ]));
+    L.push('');
+
+    L.push('## 9. 한·미 단기자금');
+    L.push('');
+    L = L.concat(mdTable(['지표', '값', '기준일', '위치 · 변화'], [
+      ['미국 SOFR (익일물)', mc.sofr.value != null ? num(mc.sofr.value, 2) + '%' : '—', mc.sofr.date || '—',
+        mcPctText(mc.sofr) + ' · 1Y ' + mcChange(mc.sofr, '1Y')],
+      ['한국 CD 91일', mc.cd91.value != null ? num(mc.cd91.value, 2) + '%' : '—', mc.cd91.date || '—', mcPctText(mc.cd91)],
+      ['한국 콜금리 (1일)', mc.call.value != null ? num(mc.call.value, 3) + '%' : '—', mc.call.date || '—', mcPctText(mc.call)],
+      ['한·미 단기차 (CD91−SOFR)', mc.spread.value != null ? signedPp(mc.spread.value) : '—', mc.spread.date || '—',
+        mcPctText(mc.spread) + ' · 1Y ' + mcChange(mc.spread, '1Y')]
+    ]));
+    L.push('');
+
+    L.push('## 참고');
+    L.push('- 이 스냅샷은 표시·참고용이며 매수·매도 신호가 아니다. 매력도 점수는 투자 성공 확률이 아니라 현재 가격대의 상대적 위치를 재는 값이다.');
+    L.push('- 실질금리·기대인플레·신용·단기자금은 매력도 점수·적정환율 회귀·백테스트에 반영되지 않는 배경 지표다.');
+    L.push('- ICE BofA HY·CCC 유효수익률은 2023-12-15 이후만 제공되어 백분위 구간이 37개월이다. SOFR은 2018-04-03 이후다.');
+    L.push('- 한국 CD는 91일물, 미국 SOFR은 익일물이라 금리차에 기간 프리미엄이 섞인다. 기업대출 연체율은 분기·은행 대출 기준이고 발표 지연이 있다.');
+    L.push('- 환율·금 시세는 출처별 거래 시각 차이로 하루 어긋날 수 있다.');
+    L.push('');
+
+    return L.join('\n');
+  }
+
+  // ------------------------------------------------------------ 복사 동작
+  var COPY_LABEL = '📋 MD 복사';
+
+  function setCopyFeedback(ok) {
+    var btn = $('#copyMdBtn');
+    if (!btn) return;
+    btn.classList.toggle('is-copied', !!ok);
+    btn.textContent = ok ? '복사됨 ✓' : '복사 실패';
+    if (state.copyTimer) clearTimeout(state.copyTimer);
+    state.copyTimer = setTimeout(function () {
+      btn.classList.remove('is-copied');
+      btn.textContent = COPY_LABEL;
+      state.copyTimer = null;
+    }, 1800);
+  }
+
+  // navigator.clipboard 가 막힌 환경(비보안 컨텍스트·권한 거부)을 위한 예비 경로
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showCopyBox(md) {
+    var box = $('#copyBox');
+    var ta = $('#copyBoxText');
+    if (!box || !ta) return;
+    ta.value = md;
+    box.hidden = false;
+    try { ta.focus(); ta.select(); } catch (e) {}
+  }
+  function hideCopyBox() {
+    var box = $('#copyBox');
+    if (box) box.hidden = true;
+  }
+
+  async function copyMarkdown() {
+    if (!state.loaded) {
+      showError('<b>아직 데이터를 불러오지 않았습니다.</b> 잠시 뒤 다시 시도해 주세요.');
+      return;
+    }
+    if (state.mc.loading) {
+      var btn0 = $('#copyMdBtn');
+      var waited = 0;
+      if (btn0) { btn0.disabled = true; btn0.textContent = '지표 불러오는 중…'; }
+      while (state.mc.loading && waited < 20000) {
+        await new Promise(function (r) { setTimeout(r, 300); });
+        waited += 300;
+      }
+      if (btn0) { btn0.disabled = false; btn0.textContent = COPY_LABEL; }
+    }
+    var md = buildMarkdown();
+    window.__finDash.lastMarkdown = md;
+    var done = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(md); done = true; } catch (e) { done = false; }
+    }
+    if (!done) done = fallbackCopy(md);
+    if (done) { hideCopyBox(); setCopyFeedback(true); }
+    else { setCopyFeedback(false); showCopyBox(md); }
+    return md;
   }
 
   // ------------------------------------------------------------------ 테마
@@ -1858,12 +2732,18 @@
   function bindEvents() {
     $('#loginForm').addEventListener('submit', handleLogin);
     $('#themeBtn').addEventListener('click', toggleTheme);
-    $('#refreshBtn').addEventListener('click', function () { state.loaded = false; loadAll(); });
+    $('#refreshBtn').addEventListener('click', function () { state.loaded = false; state.mc.loaded = false; loadAll(); });
+    var copyBtn = $('#copyMdBtn');
+    if (copyBtn) copyBtn.addEventListener('click', function () { copyMarkdown(); });
+    var copyClose = $('#copyBoxClose');
+    if (copyClose) copyClose.addEventListener('click', hideCopyBox);
     $('#signOutBtn').addEventListener('click', async function () {
       try { await state.sb.auth.signOut(); } catch (e) {}
       state.session = null;
       state.loaded = false;
+      state.mc.loaded = false;
       Object.keys(state.charts).forEach(function (k) { state.charts[k].destroy(); delete state.charts[k]; });
+      hideCopyBox();
       showLogin();
     });
 
@@ -1882,6 +2762,8 @@
         else if (panel === 'gold') buildGoldChart();
         else if (panel === 'etf') buildEtfChart();
         else if (panel === 'm2') buildM2Chart();
+        else if (panel === 'real') buildRealChart();
+        else if (panel === 'credit') buildCreditChart();
       });
     });
 
@@ -1927,7 +2809,13 @@
   window.__finDash = {
     state: state,
     render: function () { renderAll(); restyleCharts(); },
-    load: function () { state.loaded = false; return loadAll(); }
+    load: function () { state.loaded = false; state.mc.loaded = false; return loadAll(); },
+    buildMarkdown: buildMarkdown,
+    copyMarkdown: copyMarkdown,
+    loadMacroCredit: loadMacroCredit,
+    fetchSeries: fetchSeries,
+    mcMetrics: mcMetrics,
+    lastMarkdown: null
   };
 
   start();
