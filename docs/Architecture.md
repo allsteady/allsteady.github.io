@@ -1,15 +1,16 @@
 # fin-dashboard 아키텍처
 
 `allsteady.github.io` 저장소의 주 산출물인 `fin-dashboard.html`(달러 확보 · 금·은 대시보드)의 현재 구조를
-사실 기준으로 적는다. 2026-12-16 저장소 상태(`master` 커밋 `280c46a`)와 빌드 소스 `fx-dashboard-build/`를
-직접 확인해 정리했다. 표·제목 번호는 `scripts/verify_commit_docs.py`와 무관하지만, 구조·데이터 경로·디렉터리
+사실 기준으로 적는다. 2026-12-16 v5 1페이지 변경(`feat/v5-macro-dashboard`, `master` `11ba1c6` 기반)과
+빌드 소스 `fx-dashboard-build/`를 직접 확인해 정리했다. 표·제목 번호는 `scripts/verify_commit_docs.py`와 무관하지만, 구조·데이터 경로·디렉터리
 구성이 바뀌면 이 문서를 함께 고쳐 스테이징한다(`Docs-Impact: Architecture`).
 
 ## 1. 한 줄 요약
 
 빌드 시점에 **정적 HTML 한 파일**로 조립되고, GitHub Pages가 그 파일을 그대로 서빙하며, 브라우저가
-**Supabase Auth로 로그인한 세션**으로 Supabase 테이블을 **읽기 전용**으로 조회해 **Chart.js**로 그린다.
-서버 측 코드·서버 렌더링·번들러는 없다.
+**Supabase Auth로 로그인한 세션**으로 Supabase 테이블을 **읽기 전용**으로 조회해 **Chart.js**(기존 v4 차트 8개,
+`<canvas>`)와 **SVG**(v5 거시 패널 6개)로 그린다. 서버 측 코드·서버 렌더링·번들러는 없다. v5 확장 테이블
+(RM-011)이 아직 없는 라이브 Supabase에서도 v4 데이터는 정상 렌더링되고 v5 영역은 미연동 안내만 표시한다.
 
 ## 2. 배포 구조
 
@@ -19,7 +20,7 @@ GitHub 저장소 allsteady/allsteady.github.io (public, master)
         ▼
 GitHub Pages 사용자 사이트  https://allsteady.github.io/   ── master 루트를 그대로 서빙
         │
-        └── /fin-dashboard.html   (약 128KB 단일 파일, 2026-12-16 130,676 bytes)
+        └── /fin-dashboard.html   (약 263KB 단일 파일, 2026-12-16 263,033 bytes)
 ```
 
 - 빌드 단계 없음: 저장소에 들어 있는 파일이 곧 배포본이다. 커밋된 `fin-dashboard.html`이 배포본과 같다.
@@ -35,7 +36,9 @@ GitHub Pages 사용자 사이트  https://allsteady.github.io/   ── master �
  ├─ CDN 2: https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2   (Auth + PostgREST 클라이언트)
  └─ Supabase 프로젝트
       ├─ Auth        : signInWithPassword(이메일·비밀번호) · getSession · onAuthStateChange · signOut
-      └─ PostgREST   : reports · rolling_windows · observations  (SELECT만)
+      └─ PostgREST   : reports · rolling_windows · observations  (SELECT만 · v4 필수)
+                       evaluation_snapshots · insight_results · derived_observations ·
+                       collection_state · metric_definitions  (v5 선택 · RM-011 적용 후 · 없으면 미연동 안내)
 ```
 
 - 페이지 안에는 Supabase 프로젝트 URL과 **publishable 키**(`sb_publishable_*`)만 있다. publishable 키는 공개를
@@ -70,21 +73,52 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
   (`MC_SERIES_IDS`). 합계 24개.
 - 기본 창은 최근 36개월(`MAX_MONTHS`) + 200일 여유(이동평균 워밍업)다.
 - `reports.payload_json`이 화면 문구·표의 원천이고, 계열 값은 `observations`에서 따로 받아 그린다.
-- 로딩 순서: 최신 보고서 → 이동평균 → 기본 계열(첫 화면) → 실질금리·신용·단기자금(뒤이어). 첫 화면 체감 속도를
-  위해 두 번째 묶음을 미룬다.
+- 로딩 순서: 최신 보고서 → 이동평균 → 기본 계열(첫 화면) → 실질금리·신용·단기자금(뒤이어) → v5 확장 테이블(선택). 첫 화면 체감 속도를
+  위해 뒤 묶음을 미룬다.
 - 일부 계열을 읽지 못하면 오류 상자에 계열 ID를 나열하고 나머지는 그대로 그린다.
+
+### 5.1 v5 확장 테이블(선택 · RM-011 적용 후)
+
+| 테이블 | 읽는 내용 | 방식 |
+|---|---|---|
+| `evaluation_snapshots` | `snapshot_id`, `evaluation_date`, `evaluation_rate`, `evaluation_rate_date`, `latest_rate`, `latest_rate_date`, `model_version`, `payload_json`, `created_at` | `evaluation_date`·`created_at` 내림차순 `limit 1` — 최신 v5 스냅샷 1행 |
+| `insight_results` | `id`, `rule_id`, `rule_version`, `evaluation_date`, `status`, `severity`, `statement_type`, `title`, `evidence_json`, `coverage`, `limitations_json`, `snapshot_id`, `created_at` | `rule_id` ∈ `MACRO-01~10`, `evaluation_date`·`id` 내림차순, 규칙별 첫 행(최신) |
+| `derived_observations` | `metric_id`, `observation_date`, `value`, `unit`, `inputs_json`, `status`, `note` | 최신값 3개 주기 창(일 45일·주 60일·월/분기 400일) + 차트용 이력 6개(1,000행 페이지네이션) |
+| `collection_state` | `metric_id`, `frequency`, `status`, `last_observation_date`, `observation_count`, `message` | 전체 조회(`limit 200`) — 데이터 품질 바·PMI 불가 표시 |
+| `metric_definitions` | `metric_id`, `name_ko`, `area`, `provider`, `frequency`, `catalog_status`, `substitute_for`, `cny_substitute`, `limitation` | 전체 조회(`limit 200`) — CNY 대체 등 한계 문구 |
+
+- 추가로 `observations`에서 v5 원천 계열과 `USDKRW`의 `quality_status`를 읽는다. `quality_status`로 평가 환율(최신
+  `validated`)과 최신 환율(장중 잠정 포함)을 분리한다.
+- v5 테이블이 없으면(PostgREST `PGRST205` 등) 각 조회 실패를 내부 목록에만 남기고 화면 오류로 올리지 않는다.
+  이때 `state.v5.linked=false`, `mode='none'`으로 두고 상단 `#v5NotLinked`·통합 인사이트·6개 패널·품질 바에
+  "v5 미연동(RM-011 대기)" 안내를 표시한다.
+- v5 테이블이 있고 `evaluation_snapshots`가 있으면 `mode='snapshot'`(상단 v4·v5 후보 비교·데이터 품질 집계까지),
+  스냅샷만 없으면 `mode='tables'`(insight_results·derived_observations·collection_state로 나머지 영역 조립)이다.
+  어느 모드에서도 페이지 JS 오류는 0건이다(검증 장면 `app_v5tables`·`app_v4only`).
 
 ## 6. 화면 구성
 
+단일 스크롤 페이지다. 위에서 아래로 v5 상단 비교 → 배너 → KPI 5 → 기존 차트 1~7 → 실질금리·신용 섹션 → v5 통합 인사이트 → v5 거시 패널 6종 → v5 데이터 품질 바 → 각주 순이다.
+
 - 로그인 화면(등대 SVG 엠블럼) → 앱 셸.
 - 상단: 제목·기준일·사용자(이메일 · 읽기 전용)·테마 전환·📋 MD 복사.
+- v5 상단(`#v5Top`): 평가 환율(확정 `validated`) vs 최신 환율(장중 잠정 포함) 기준일 분리, v4 운영 점수 vs v5 후보
+  병행 비교(`68.57점·98%` vs `70.64점·100%`, 운영 미전환 표시), A~E·D1~D5 비교 행, 미연동 안내(`#v5NotLinked`).
 - 오늘의 상태 배너 1개, KPI 카드 5개, M2 3종 표기(한·미·Gap), 실질금리·신용·단기자금 카드 3개.
 - 차트 캔버스 8개: `chartFx`, `chartMacro`, `chartScore`, `chartGold`, `chartEtf`, `chartM2`, `chartReal`, `chartCredit`
-  (패널 1~7 + 점수 서브차트).
+  (패널 1~7 + 점수 서브차트). v5 패널 차트는 캔버스를 쓰지 않고 SVG(`#v5…Chart svg`)로 그린다(기존 캔버스 8개 계약 유지).
 - 패널: 1 원·달러 환율·이동평균 / 2 거시 심리·5요인 배점 / 3 국내 금·김치 프리미엄 / 4 금·은·IAU·SLV /
   5 한·미 M2 / 6 실질금리·기대인플레 / 7 미국 신용.
+- v5 통합 인사이트(`#v5Insights`): `MACRO-01~10` 카드 — 상태(`TRIGGERED`/`NOT_TRIGGERED`/`NOT_EVALUABLE`),
+  `ISM PMI 미확보` 명시, 근거·관측일·한계·포괄률.
+- v5 거시 패널 6종(`#v5Macro`): ① 신용 OAS 3년 백분위 ② 순유동성(수요일 시점 일치+4주 기여도)
+  ③ 실물 Sahm·실업수당·PMI 불가 ④ 한국 경상수지/GDP·반도체 기여도·단기외채 ⑤ 글로벌 통화 아시아 바스켓(CNY 대체)·원화 상대강도
+  ⑥ 금은비 10Y·20Y 일별 이력부족 분리.
+- v5 데이터 품질·스냅샷 ID 바(`#v5QualityBar`): VALID/NOT_EVALUABLE 집계, 파생 미생성 사유, 평가 기준일, 스냅샷 UUID.
+- 도움말(`?`): 주요 KPI 카드 5 · 차트 패널 7 · 실질금리·신용 카드 3 · v5 영역 10 = 25개 버튼. 클릭하면 설명 박스
+  (지표 설명·해석 기준·출처·한계)가 열리고 다시 클릭하면 닫힌다(`aria-expanded`, `aria-controls`, `.help-box[hidden]`).
 - 보조 기능: 라이트·다크 테마(`localStorage` 키 `fin-dashboard-theme`, 첫 페인트 전 인라인 스크립트로 적용),
-  화면 내용을 마크다운으로 복사, 반응형(모바일 390×844 검증 장면 존재).
+  화면 내용을 마크다운으로 복사(v5 요약 `## 10. v5 거시지표·통합 인사이트` 포함), 반응형(모바일 390×844 검증 장면 존재).
 
 ## 7. 빌드 파이프라인(저장소 밖)
 
@@ -92,18 +126,24 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 ```
 fx-dashboard-build/
-  sections/           51개 섹션(manifest.json 순서대로 이어 붙임)
+  sections/           59개 섹션(manifest.json 순서대로 이어 붙임)
     00-doc-head.html  문서 머리말·메타·테마 선적용
-    01~02 styles...   <style> 열고 닫기 + styles/*.css
-    html/             로그인·앱 셸·헤더·상태 바·배너·KPI·패널 1~7·실질금리/신용 섹션·각주
-    03~04 scripts... <script> 열고 닫기 + js/*.js
+    01~02 styles...   <style> 열고 닫기 + styles/*.css(75-v5.css: 도움말·v5 영역)
+    html/             로그인·앱 셸·헤더·상태 바·배너·v5 상단 비교·KPI·패널 1~7·v5 인사이트·v5 거시 패널 6종·v5 품질 바·각주
+    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 88-v5-render.js)
   build.py            섹션 조립 + 자리표시자(URL·키) 치환 + 안전 점검 → fin-dashboard.html
   check_syntax.py     인라인 스크립트 구문 검사
-  dashboard-contract.json  유지해야 할 요소·동작 21개 항목
-  verify_dashboard.py 계약 검증(정적 118건 + headless Chromium 실행)
-  tests/              모의 데이터·Supabase 스텁·Chart.js 벤더(외부 네트워크 없이 검증)
+  dashboard-contract.json  유지해야 할 요소·동작 35개 항목(기존 21개 192건 + v5 14개 162건)
+  verify_dashboard.py 계약 검증(정적 190건 + headless Chromium 실행 164건, 장면 7개)
+  tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더(외부 네트워크 없이 검증)
   dist/               로컬 검증용 산출물(가짜 자격증명) — 저장소에 넣지 않는다
 ```
+
+- v5 모의 데이터는 `tests/fixtures/v5_snapshot_payload.json`(사본 DB 최신 `evaluation_snapshots` payload)과
+  `tests/fixtures/v5_tables_extract.json`(insight_results·derived_observations·collection_state·metric_definitions·v5 원천 관측값)을
+  `tests/support/make_fixture.py`가 `dashboard-fixture.json`의 `v5` 블록으로 합친 것이다.
+- 검증 장면(scene): `login` · `app`(v5 연동) · `app_dark` · `mobile`(390×844) · `mobile_login` ·
+  `app_v4only`(v5 테이블 없음 → 미연동 안내·v4 정상 렌더·오류 0) · `app_v5tables`(스냅샷 없이 v5 테이블만 → 테이블 조립 경로).
 
 - 자격증명은 환경변수(`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`)로만 받아 자리표시자에 치환한다.
 - `build.py`는 자리표시자 잔존 0건, 금지 문자열(`sb_secret` · `service_role` · Open API 키 등) 0건을 검사한다.
@@ -142,8 +182,12 @@ allsteady.github.io/
 
 ## 10. 알려진 한계
 
-- **단일 128KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
+- **단일 263KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
   사실상 불가능하고, 변경 이력은 커밋 메시지와 `docs/fin-dashboard_History.md`로만 남는다.
+- **v5 Supabase 미적용(RM-011)**: v5 확장 테이블(evaluation_snapshots·insight_results·derived_observations·
+  collection_state·metric_definitions)은 라이브 Supabase에 아직 없다. 그래서 현재 라이브 화면은 v4 데이터와
+  v5 미연동 안내를 보이며, v5 영역의 실데이터 렌더링은 모의 fixture(`app` 장면)로만 검증했다. v5 후보 점수는
+  운영 점수·등급·환전 전략에 반영하지 않는다(운영 미전환·승인 대기).
 - **CI 없음**: `.github/workflows/` 가 없다. 커밋 전 검증은 로컬 훅에 의존하며 `--no-verify` 로 우회할 수 있다.
   `--ci` 모드와 Actions 예시는 준비되어 있으나 켜지 않았다.
 - **빌드 재현성**: 산출물에 소스 리비전 표시가 없어, 배포본이 어느 섹션 상태에서 나왔는지 저장소만으로는 알 수 없다.

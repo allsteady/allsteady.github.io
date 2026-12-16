@@ -11,7 +11,7 @@
 
 | 경로 | 내용 |
 |---|---|
-| `fin-dashboard.html` | **달러 확보 · 금·은 대시보드**(Supabase Auth 로그인 + RLS, Chart.js). 현재 이 저장소의 주 산출물 |
+| `fin-dashboard.html` | **달러 확보 · 금·은 대시보드**(Supabase Auth 로그인 + RLS, Chart.js + v5 거시 SVG 패널). 단일 스크롤 1페이지 v5 대시보드, 각 KPI·패널 `?` 도움말 토글 포함. 현재 이 저장소의 주 산출물 |
 | `index.html` | GitHub Pages 기본 생성 페이지(2013년 생성 그대로) |
 | `demo_widget/`, `tour/`, `interior/`, `libs/`, `javascripts/`, `stylesheets/`, `resources/` | jQuery Mobile 예제·여행 페이지 등 예전 정적 자산 |
 | `docs/` | 작업 문서: RoadMap · Backlog · History + `Architecture.md` |
@@ -24,6 +24,12 @@
 - 이메일·비밀번호로 Supabase 계정에 로그인해야 데이터가 열린다. 로그인 전에는 수치를 내려받지 않는다.
 - 페이지는 `noindex, nofollow` 메타 태그로 검색 노출을 막고 있고, 화면에는 "읽기 전용"으로 표시된다.
 - 데이터는 Supabase 테이블 `reports` · `rolling_windows` · `observations` 에서 읽는다(쓰기 없음).
+- v5 영역(평가·최신 환율 기준일 분리, v4·v5 후보 병행 비교, 통합 인사이트 `MACRO-01~10`, 거시 패널 6종, 데이터 품질·스냅샷 ID 바)은
+  v5 확장 테이블(`evaluation_snapshots` · `insight_results` · `derived_observations` · `collection_state` · `metric_definitions`,
+  RM-011 적용 후)이 있으면 실데이터를 읽고, 아직 없으면 v5 영역에만 "미연동(RM-011 대기)" 안내를 표시한다.
+  기존 v4 화면(배너·KPI 5·차트 1~7·실질금리/신용 섹션)은 v5 테이블 없이도 그대로 렌더링되며 JS 오류는 0건이다.
+- 주요 KPI 카드·차트 패널·v5 패널의 `?` 버튼은 지표 설명·해석 기준·출처/한계 박스를 열고 닫는다(`aria-expanded` 토글).
+- 📋 MD 복사에는 v5 요약(`## 10. v5 거시지표·통합 인사이트`)이 포함된다(v4 전용 모드에서는 미연동 안내 한 줄).
 - 구조·인증·RLS·데이터 흐름은 [docs/Architecture.md](docs/Architecture.md), 테이블·컬럼 계약은
   [schema/ddl_supabase.md](schema/ddl_supabase.md)에 있다.
 
@@ -41,9 +47,11 @@ python3 build.py --check            # 쓰지 않고 조립·검사만
 python3 verify_dashboard.py         # 계약 검증(정적 + headless 브라우저)
 ```
 
-- `sections/` 51개 섹션을 `manifest.json` 순서로 이어 붙여 한 파일을 만든다.
-- `dashboard-contract.json`(21개 항목)과 `verify_dashboard.py`가 기능 유실을 검사한다.
-  브라우저 없이 빠르게 보려면 `python3 verify_dashboard.py --static-only`(2026-12-16 기준 118/118 통과).
+- `sections/` 59개 섹션을 `manifest.json` 순서로 이어 붙여 한 파일을 만든다.
+- `dashboard-contract.json`(35개 항목 = 기존 21개 192건 유지 + v5 14개 162건)과 `verify_dashboard.py`가 기능 유실을 검사한다.
+  브라우저 없이 빠르게 보려면 `python3 verify_dashboard.py --static-only`(2026-12-16 v5 기준 190/190 통과).
+- 전체 검증(정적 190 + headless Chromium 실행 164 = 354건, 2026-12-16 통과) 장면은 `login` · `app`(v5 연동) ·
+  `app_dark` · `mobile`(390×844) · `mobile_login` · `app_v4only`(v5 테이블 없음) · `app_v5tables`(스냅샷 없이 테이블만)이다.
 - 산출물에는 빌드한 소스 리비전을 나타내는 표시가 없다. 어느 소스에서 나온 파일인지 확인하려면
   빌드를 다시 돌려 결과를 비교한다(RoadMap `RM-002`).
 - 저장소에는 **산출물만** 커밋한다. 빌드 소스·모의 데이터·검증 산출물은 커밋하지 않는다.

@@ -46,9 +46,37 @@
 
 | 컬럼 | 페이지에서의 용도 | 사용 기준 타입 |
 |---|---|---|
-| `series_id` | 계열 구분, 필터 키(24개 계열) | 문자열 |
+| `series_id` | 계열 구분, 필터 키(24개 계열 + v5 원천 계열) | 문자열 |
 | `observation_date` | x축 시각, 정렬·범위 조건 | 날짜 문자열 `YYYY-MM-DD` |
 | `value` | y값. `null` 행은 건너뛴다 | 숫자 |
+| `quality_status` | v5 평가 환율·최신 환율 분리용(`USDKRW` 최근 8행만) | 문자열(`validated`, `provisional_intraday` 등) |
+
+### v5 확장 테이블(선택 · RM-011 적용 후)
+
+v5 영역은 아래 테이블이 **있을 때만** 읽는다. 아직 라이브 Supabase에 없으면(PostgREST `PGRST205` 등) 각 조회 실패를 내부 목록에만
+남기고 화면에는 "v5 미연동(RM-011 대기)" 안내를 표시하며, v4 화면은 그대로 렌더링한다. 모두 읽기 전용 SELECT다.
+
+| 테이블 | 페이지가 읽는 컬럼 | 방식 |
+|---|---|---|
+| `evaluation_snapshots` | `snapshot_id`, `evaluation_date`, `evaluation_rate`, `evaluation_rate_date`, `latest_rate`, `latest_rate_date`, `model_version`, `payload_json`, `created_at` | `evaluation_date`·`created_at` 내림차순 `limit 1` |
+| `insight_results` | `id`, `rule_id`, `rule_version`, `evaluation_date`, `status`, `severity`, `statement_type`, `title`, `evidence_json`, `coverage`, `limitations_json`, `snapshot_id`, `created_at` | `rule_id` ∈ `MACRO-01~10`, `evaluation_date`·`id` 내림차순, 규칙별 최신 1행 |
+| `derived_observations` | `metric_id`, `observation_date`, `value`, `unit`, `inputs_json`, `status`, `note` | 최신값 3개 주기 창(일 45일·주 60일·월/분기 400일) + 차트용 이력 6개(1,000행 페이지네이션) |
+| `collection_state` | `metric_id`, `frequency`, `status`, `last_observation_date`, `observation_count`, `message` | 전체(`limit 200`) — 데이터 품질 바·ISM PMI 불가 표시 |
+| `metric_definitions` | `metric_id`, `name_ko`, `area`, `provider`, `frequency`, `catalog_status`, `substitute_for`, `cny_substitute`, `limitation` | 전체(`limit 200`) — CNY 대체 등 한계 문구 |
+
+- `evaluation_snapshots`가 없고 나머지 v5 테이블만 있으면 `derived_observations`·`insight_results`·`collection_state`·
+  `metric_definitions`·`observations`로 통합 인사이트·거시 패널 6종·품질 바를 조립한다(v5 후보 점수 비교는 스냅샷 연동 후 표시).
+- `derived_observations`에서 읽는 주요 `metric_id`: `US_HY_OAS_PERCENTILE`, `US_HY_OAS_STATE`, `US_CCC_OAS_STATE`,
+  `US_BBB_OAS_STATE`, `US_HY_OAS_DELTA_20D`, `US_CCC_OAS_DELTA_60D`, `US_HY_BBB_OAS_GAP`, `US_CCC_HY_OAS_GAP`,
+  `US_CCC_BBB_OAS_GAP`, `US_NET_LIQUIDITY`, `US_NET_LIQUIDITY_4W_CHANGE`, `US_NET_LIQUIDITY_13W_CHANGE`,
+  `US_NET_LIQUIDITY_4W_CONTRIB_FED`·`_TGA`·`_RRP`·`_TOTAL`, `US_NET_LIQUIDITY_YOY`, `US_RESERVES_4W_CHANGE`,
+  `US_RESERVES_ASSET_RATIO`, `US_TGA_20D_CHANGE`, `US_RRP_20D_CHANGE`, `US_SAHM_RULE`, `US_SAHM_RULE_BAND`,
+  `US_INITIAL_CLAIMS_MA4`, `US_INITIAL_CLAIMS_YOY`, `US_CONTINUED_CLAIMS_MA4`, `KR_CA_GDP_RATIO`, `KR_CA_TTM`,
+  `KR_CA_TTM_CHANGE`, `KR_EXPORTS_YOY`, `KR_EXPORTS_3M_YOY`, `KR_SEMICON_EXPORTS_YOY`, `KR_SEMICON_CONTRIBUTION`,
+  `KR_SEMICON_EXPORT_SHARE`, `KR_EXT_DEBT_RESERVES_RATIO`, `KR_FX_RESERVES_3M_CHANGE`, `KR_FX_RESERVES_YOY`,
+  `ASIA_FX_INDEX`, `KRW_REL_STRENGTH_20D`·`_60D`·`_120D`·`_252D`, `DXY_BROAD_RETURN_GAP`, `GOLD_SILVER_RATIO`,
+  `GSR_PERCENTILE_10Y`, `GSR_MEAN_10Y`, `GSR_MEDIAN_10Y`, `GSR_STDEV_10Y`, `GSR_ZSCORE_10Y`, `GSR_ZSCORE_LEVEL_10Y`,
+  `GSR_THRESHOLD_SIGNAL`, `GSR_MONTHLY_20Y_PERCENTILE`, `GSR_MONTHLY_20Y_MEAN`.
 
 ## 2. 계열 ID 계약
 
@@ -59,6 +87,7 @@
 | 기본(`SERIES_IDS`) | 11 | `USDKRW`, `VIXCLS`, `KR_FOREIGN_NETBUY`, `KR_FOREIGN_NETBUY_RATIO`, `KRX_GOLD_1KG`, `GOLD_INTL_KRW_G` … |
 | M2(`M2_SERIES_IDS`) | 3 | `KR_M2_YOY`, `US_M2_YOY`, `M2_YOY_DIFF` |
 | 실질금리·신용·단기자금(`MC_SERIES_IDS`) | 10 | `US_TIPS_10Y`, `US_BEI_10Y`, `KR_US_SHORT_SPREAD`, `US_HY_YIELD`, `US_CCC_YIELD`, `US_HY_CCC_SPREAD` … |
+| v5 원천(`observations`, 선택) | 14 | `USDKRW`(품질 상태), `US_HY_OAS`, `US_CCC_OAS`, `US_BBB_OAS`, `USDCNY`, `USDJPY`, `FX_USD_TWD`, `DTWEXBGS`, `DXY_RECON`, `US_FED_ASSETS`, `US_TGA_WEDNESDAY`, `US_ON_RRP`, `US_BANK_RESERVES`, `US_UNEMPLOYMENT` |
 
 계열을 추가·삭제하려면 페이지 상수와 이 표, 그리고 데이터 적재 쪽을 함께 맞춘다.
 

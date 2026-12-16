@@ -65,6 +65,17 @@
     --vix-t2: #b8760a;
     --vix-t3: #d2691e;
     --vix-t4: #d2443e;
+    --c-v5-credit-hy: #7c3aed;
+    --c-v5-credit-ccc: #e07a1f;
+    --c-v5-credit-bbb: #2e9e6a;
+    --c-v5-liq: #1d4ed8;
+    --c-v5-real: #b8760a;
+    --c-v5-korea: #0f9d8f;
+    --c-v5-currency: #6d4bd8;
+    --c-v5-gsr: #b8760a;
+    --v5-good: #0f9d6a;
+    --v5-warn: #b8760a;
+    --v5-bad: #d2443e;
     --radius: 16px;
   }
   html[data-theme="dark"] {
@@ -112,6 +123,17 @@
     --vix-t2: #e8ac4a;
     --vix-t3: #f09a5b;
     --vix-t4: #ff7a72;
+    --c-v5-credit-hy: #b79bff;
+    --c-v5-credit-ccc: #f09a5b;
+    --c-v5-credit-bbb: #4fd39a;
+    --c-v5-liq: #7ba2ff;
+    --c-v5-real: #e8ac4a;
+    --c-v5-korea: #35d0bc;
+    --c-v5-currency: #b79bff;
+    --c-v5-gsr: #e8ac4a;
+    --v5-good: #3fdc9c;
+    --v5-warn: #e8ac4a;
+    --v5-bad: #ff7a72;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -401,6 +423,224 @@
   .mc-note { font-size: 11.5px; color: var(--muted); margin: 0 2px 10px; font-weight: 600; }
   .mc-note[hidden] { display: none; }
 
+  /* ---------- 도움말(?) 버튼·박스 ---------- */
+  .help-btn {
+    flex: 0 0 auto; width: 26px; height: 26px; min-width: 26px; min-height: 26px;
+    border-radius: 50%; border: 1px solid var(--line); background: var(--panel-2);
+    color: var(--muted); font-size: 12.5px; font-weight: 850; line-height: 1;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    padding: 0; font-family: inherit;
+  }
+  .help-btn:hover, .help-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+  .help-btn[aria-expanded="true"], .help-btn.is-open { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .help-box {
+    margin: 8px 0 2px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+    background: var(--panel-2); font-size: 11.8px; line-height: 1.55; color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .help-box[hidden] { display: none; }
+  .help-box .help-title { font-weight: 800; font-size: 12.5px; margin-bottom: 5px; }
+  .help-box b { display: block; font-size: 10.5px; color: var(--muted); letter-spacing: .03em; margin: 6px 0 1px; }
+  .help-box b:first-of-type { margin-top: 0; }
+  .help-box p { margin: 0; }
+
+  .kpi, .mc-card, .panel, .v5-card { position: relative; }
+  .kpi > .help-btn, .mc-card > .help-btn { position: absolute; top: 10px; right: 10px; z-index: 2; }
+  .kpi-label, .mc-label { padding-right: 30px; }
+  .panel > .help-btn { position: absolute; top: 10px; right: 10px; z-index: 2; }
+  .panel > .panel-head { padding-right: 34px; }
+  .v5-panel > .panel-head { padding-right: 0; }
+  .v5-panel > .panel-head > .help-btn { margin-left: auto; }
+  .v5-card > .help-btn { position: absolute; top: 10px; right: 10px; z-index: 2; }
+  .v5-section-head > .help-btn { margin-left: auto; }
+  .v5-quality { position: relative; }
+
+  /* ---------- v5 상단 비교 ---------- */
+  .v5-top {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px 15px 13px; margin-bottom: 14px;
+  }
+  .v5-top-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .v5-section { margin-top: 16px; }
+  .v5-section-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin: 2px 2px 10px; }
+  .v5-section-title { font-size: 15.5px; font-weight: 850; margin: 0; letter-spacing: -.015em; }
+  .v5-section-sub { font-size: 11.5px; color: var(--muted); margin: 2px 0 0; font-weight: 600; }
+  .v5-status-badge {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+    background: var(--chip); color: var(--muted); border: 1px solid var(--line);
+  }
+  .v5-status-badge.is-linked { color: var(--v5-good); border-color: color-mix(in srgb, var(--v5-good) 40%, var(--line)); }
+  .v5-status-badge.is-off { color: var(--v5-warn); border-color: color-mix(in srgb, var(--v5-warn) 40%, var(--line)); }
+  .v5-notice {
+    background: color-mix(in srgb, var(--v5-warn) 10%, var(--panel));
+    border: 1px dashed color-mix(in srgb, var(--v5-warn) 45%, var(--line));
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+    font-size: 12px; line-height: 1.55; color: var(--text); overflow-wrap: anywhere;
+  }
+  .v5-notice[hidden] { display: none; }
+  .v5-top-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; }
+  .v5-card {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 13px 11px; min-width: 0;
+  }
+  .v5-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .v5-card-title { font-size: 12.5px; font-weight: 800; margin: 0; color: var(--muted); letter-spacing: .01em; }
+  .v5-card-head .help-btn { margin-left: auto; }
+  .v5-rates-grid, .v5-score-grid { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+  .v5-rate-cell, .v5-score-cell { flex: 1 1 130px; min-width: 0; }
+  .v5-rate-k, .v5-score-k { font-size: 11px; font-weight: 750; color: var(--muted); }
+  .v5-rate-v, .v5-score-v { font-size: 24px; font-weight: 850; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 2px; }
+  .v5-rate-v .unit, .v5-score-v .unit { font-size: 12px; font-weight: 650; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+  .v5-score-v.v4 { color: var(--v5-warn); }
+  .v5-score-v.v5 { color: var(--c-v5-korea); }
+  .v5-rate-d, .v5-score-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .v5-vs {
+    flex: 0 0 auto; align-self: center; font-size: 11px; font-weight: 850; color: var(--muted);
+    background: var(--chip); border-radius: 99px; padding: 3px 7px;
+  }
+  .v5-chip {
+    display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 6px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); vertical-align: middle;
+  }
+  .v5-chip.warn { background: color-mix(in srgb, var(--v5-warn) 16%, transparent); color: var(--v5-warn); }
+  .v5-note { margin: 7px 0 0; font-size: 11px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+  .v5-cmp-rows, .v5-dsub-rows { margin-top: 8px; display: grid; gap: 5px; }
+  .v5-cmp-row {
+    display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline;
+    border-top: 1px dashed var(--line); padding-top: 5px; font-size: 11.5px;
+  }
+  .v5-cmp-code, .v5-dsub-code { font-weight: 850; color: var(--accent); }
+  .v5-cmp-name { font-weight: 750; min-width: 0; overflow-wrap: anywhere; }
+  .v5-cmp-delta { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .v5-cmp-vals { grid-column: 2 / -1; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .v5-dsub-row {
+    display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 1px 8px; font-size: 11.5px;
+  }
+  .v5-dsub-name { font-weight: 750; }
+  .v5-dsub-meta { grid-column: 2; color: var(--muted); font-weight: 600; overflow-wrap: anywhere; }
+  .v5-dsub-caption { font-size: 11px; font-weight: 800; color: var(--muted); margin-top: 8px; }
+
+  /* ---------- v5 통합 인사이트 ---------- */
+  .v5-insight-list { display: grid; gap: 10px; }
+  .v5-insight {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: var(--shadow); padding: 12px 13px; display: grid;
+    grid-template-columns: 92px minmax(0, 1fr); gap: 4px 12px; min-width: 0;
+  }
+  .v5-insight-side { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+  .v5-insight-id { font-size: 13px; font-weight: 850; letter-spacing: -.01em; }
+  .v5-status {
+    display: inline-block; font-size: 10px; font-weight: 850; letter-spacing: .02em;
+    padding: 3px 7px; border-radius: 7px; border: 1px solid transparent;
+  }
+  .v5-status.status-triggered { color: var(--v5-bad); background: color-mix(in srgb, var(--v5-bad) 13%, transparent); border-color: color-mix(in srgb, var(--v5-bad) 35%, var(--line)); }
+  .v5-status.status-not_triggered { color: var(--v5-good); background: color-mix(in srgb, var(--v5-good) 12%, transparent); border-color: color-mix(in srgb, var(--v5-good) 32%, var(--line)); }
+  .v5-status.status-not_evaluable { color: var(--muted); background: var(--chip); border-color: var(--line); }
+  .v5-sev { font-size: 10px; font-weight: 800; color: var(--muted); }
+  .v5-insight-main { min-width: 0; }
+  .v5-insight-title { font-size: 14px; font-weight: 800; margin: 0 0 3px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .v5-insight-meta { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+  .v5-evidence { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .v5-evidence li {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 5px 8px; font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere;
+  }
+  .v5-evidence .ev-m { font-weight: 800; margin-right: 5px; }
+  .v5-evidence .ev-v { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .v5-evidence .ev-d { color: var(--muted); font-weight: 600; }
+  .v5-evidence .ev-na { color: var(--v5-warn); font-weight: 800; }
+  .v5-limits { margin-top: 6px; font-size: 11px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+  .v5-limits > b { display: inline-block; margin-right: 4px; color: var(--text); font-size: 10.5px; }
+
+  /* ---------- v5 거시 패널 ---------- */
+  .v5-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .v5-panel .panel-title { font-size: 14px; }
+  .v5-panel-body { min-width: 0; }
+  .v5-metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .v5-metric {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 9px 10px; min-width: 0;
+  }
+  .v5-metric-accent { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .v5-metric-muted { border-style: dashed; }
+  .v5-metric-k { font-size: 11px; font-weight: 750; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .v5-metric-v { font-size: 21px; font-weight: 850; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 2px; overflow-wrap: anywhere; }
+  .v5-metric-v.small { font-size: 14px; letter-spacing: 0; }
+  .v5-metric-v .unit { font-size: 11.5px; font-weight: 650; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+  .v5-metric-s { font-size: 10.8px; color: var(--muted); font-weight: 600; margin-top: 2px; line-height: 1.45; overflow-wrap: anywhere; }
+  .v5-state { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: var(--chip); color: var(--muted); }
+  .v5-state.state-3, .v5-state.state-4 { color: var(--v5-bad); background: color-mix(in srgb, var(--v5-bad) 14%, transparent); }
+  .v5-state.state-1, .v5-state.state-0 { color: var(--v5-good); background: color-mix(in srgb, var(--v5-good) 12%, transparent); }
+  .v5-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .v5-chips .stat-chip { max-width: 100%; }
+  .v5-contrib { margin-top: 8px; display: grid; gap: 5px; }
+  .v5-contrib-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 11.5px; }
+  .v5-contrib-row > span:first-child { color: var(--muted); font-weight: 700; }
+  .v5-contrib-bar { height: 7px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+  .v5-contrib-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--c-v5-liq); }
+  .v5-contrib-bar > i.neg { background: var(--v5-bad); }
+  .v5-contrib-row > b { font-variant-numeric: tabular-nums; font-weight: 800; }
+  .v5-chart { margin-top: 9px; min-width: 0; overflow: hidden; }
+  .v5-chart svg { width: 100%; height: 140px; display: block; }
+  .v5-chart-legend i.s-c-credit-hy { background: var(--c-v5-credit-hy); }
+  .v5-chart-legend i.s-c-credit-ccc { background: var(--c-v5-credit-ccc); }
+  .v5-chart-legend i.s-c-credit-bbb { background: var(--c-v5-credit-bbb); }
+  .v5-chart-legend i.s-c-liq { background: var(--c-v5-liq); }
+  .v5-chart-legend i.s-c-real { background: var(--c-v5-real); }
+  .v5-chart-legend i.s-c-korea { background: var(--c-v5-korea); }
+  .v5-chart-legend i.s-c-currency { background: var(--c-v5-currency); }
+  .v5-chart-legend i.s-c-gsr { background: var(--c-v5-gsr); }
+  .v5-chart .sl { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .v5-chart .s-grid { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .v5-chart .s-label { fill: var(--muted); font-size: 10px; font-weight: 600; }
+  .v5-chart .s-c-credit-hy { stroke: var(--c-v5-credit-hy); }
+  .v5-chart .s-c-credit-ccc { stroke: var(--c-v5-credit-ccc); }
+  .v5-chart .s-c-credit-bbb { stroke: var(--c-v5-credit-bbb); }
+  .v5-chart .s-c-liq { stroke: var(--c-v5-liq); }
+  .v5-chart .s-c-real { stroke: var(--c-v5-real); }
+  .v5-chart .s-c-korea { stroke: var(--c-v5-korea); }
+  .v5-chart .s-c-currency { stroke: var(--c-v5-currency); }
+  .v5-chart .s-c-gsr { stroke: var(--c-v5-gsr); }
+  .v5-chart-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+  .v5-chart-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .v5-empty {
+    background: var(--panel-2); border: 1px dashed var(--line); border-radius: 10px;
+    padding: 12px 13px; font-size: 12px; color: var(--muted); font-weight: 600; line-height: 1.55;
+  }
+  .v5-chart-empty { height: 150px; display: flex; align-items: center; justify-content: center; }
+
+  /* ---------- v5 데이터 품질·스냅샷 바 ---------- */
+  .v5-quality {
+    margin-top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: var(--shadow); padding: 11px 13px; display: flex; flex-wrap: wrap; gap: 7px 16px; align-items: center;
+  }
+  .v5q-item { display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; min-width: 0; flex-wrap: wrap; }
+  .v5q-k { color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .v5q-v { font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .v5q-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    background: var(--chip); border-radius: 6px; padding: 2px 6px; word-break: break-all;
+    max-width: 100%;
+  }
+  .v5-quality .help-box { flex: 1 1 100%; }
+  .v5-quality > .help-btn { margin-left: auto; }
+
+  @media (max-width: 940px) {
+    .v5-top-grid { grid-template-columns: minmax(0, 1fr); }
+    .v5-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .v5-metric-grid { grid-template-columns: minmax(0, 1fr); }
+    .v5-insight { grid-template-columns: minmax(0, 1fr); }
+    .v5-insight-side { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .v5-rate-v, .v5-score-v { font-size: 21px; }
+    .v5-contrib-row { grid-template-columns: 76px minmax(0, 1fr) auto; }
+    .v5-top { padding: 12px 11px 11px; }
+    .v5-card { padding: 10px 10px 9px; }
+    .v5-chart svg { height: 120px; }
+    .v5-chart-empty { height: 130px; }
+  }
   /* ---------- MD 복사 ---------- */
   .icon-btn.is-copied {
     color: var(--c-target);
@@ -521,6 +761,38 @@
       <div class="chips" id="bannerChips"></div>
     </section>
 
+    <!-- ================= v5 평가 기준 · v4·v5 병행 비교 ================= -->
+    <section class="v5-top" id="v5Top" aria-labelledby="v5TopTitle">
+      <div class="v5-top-head">
+        <h2 class="v5-section-title" id="v5TopTitle">v5 평가 기준 · v4·v5 병행 비교</h2>
+        <span class="v5-status-badge" id="v5TopStatus">v5 확인 중…</span>
+      </div>
+      <div class="v5-notice" id="v5NotLinked" hidden></div>
+      <div class="v5-top-grid">
+        <div class="v5-card" id="v5Rates">
+          <div class="v5-card-head">
+            <h3 class="v5-card-title">평가 환율 vs 최신 환율</h3>
+            <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-rates" data-help="v5-rates" title="도움말">?</button>
+          </div>
+          <div class="help-box" id="help-v5-rates" hidden></div>
+          <div class="v5-rates-grid" id="v5RatesBody"></div>
+          <p class="v5-note" id="v5RatesNote"></p>
+        </div>
+        <div class="v5-card" id="v5Compare">
+          <div class="v5-card-head">
+            <h3 class="v5-card-title">v4 운영 점수 vs v5 후보</h3>
+            <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-compare" data-help="v5-compare" title="도움말">?</button>
+          </div>
+          <div class="help-box" id="help-v5-compare" hidden></div>
+          <div class="v5-score-grid" id="v5CompareBody"></div>
+          <div class="v5-cmp-rows" id="v5CompareRows"></div>
+          <div class="v5-dsub-caption" id="v5DsubCaption"></div>
+          <div class="v5-dsub-rows" id="v5DsubRows"></div>
+          <p class="v5-note" id="v5CompareNote"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="kpi-grid" id="kpiGrid"></section>
 
     <section class="charts-grid">
@@ -540,6 +812,8 @@
             <button type="button" data-range="3Y">3Y</button>
           </div>
         </div>
+        <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-panel-fx" data-help="panel-fx" title="도움말">?</button>
+        <div class="help-box" id="help-panel-fx" hidden></div>
         <div class="chart-box">
           <canvas id="chartFx" aria-label="원·달러 환율 차트" role="img"></canvas>
           <div class="chart-empty" data-empty="chartFx" hidden></div>
@@ -563,6 +837,8 @@
             <button type="button" data-range="3Y">3Y</button>
           </div>
         </div>
+        <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-panel-macro" data-help="panel-macro" title="도움말">?</button>
+        <div class="help-box" id="help-panel-macro" hidden></div>
         <div class="chart-box">
           <canvas id="chartMacro" aria-label="VIX와 외국인 순매수 차트" role="img"></canvas>
           <div class="chart-empty" data-empty="chartMacro" hidden></div>
@@ -589,6 +865,8 @@
             <button type="button" data-range="3Y">3Y</button>
           </div>
         </div>
+        <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-panel-gold" data-help="panel-gold" title="도움말">?</button>
+        <div class="help-box" id="help-panel-gold" hidden></div>
         <div class="chart-box">
           <canvas id="chartGold" aria-label="국내 금과 김치 프리미엄 차트" role="img"></canvas>
           <div class="chart-empty" data-empty="chartGold" hidden></div>
@@ -612,6 +890,8 @@
             <button type="button" data-range="3Y">3Y</button>
           </div>
         </div>
+        <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-panel-etf" data-help="panel-etf" title="도움말">?</button>
+        <div class="help-box" id="help-panel-etf" hidden></div>
         <div class="chart-box">
           <canvas id="chartEtf" aria-label="금·은·IAU·SLV 1g 비교 차트" role="img"></canvas>
           <div class="chart-empty" data-empty="chartEtf" hidden></div>
@@ -634,6 +914,8 @@
             <button type="button" data-range="ALL">ALL</button>
           </div>
         </div>
+        <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-panel-m2" data-help="panel-m2" title="도움말">?</button>
+        <div class="help-box" id="help-panel-m2" hidden></div>
         <div class="chart-box" style="height:320px">
           <canvas id="chartM2" aria-label="한·미 M2 전년비 증가율과 Gap 차트" role="img"></canvas>
           <div class="chart-empty" data-empty="chartM2" hidden></div>
@@ -668,6 +950,8 @@
               <button type="button" data-range="ALL">ALL</button>
             </div>
           </div>
+          <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-panel-real" data-help="panel-real" title="도움말">?</button>
+          <div class="help-box" id="help-panel-real" hidden></div>
           <div class="chart-box">
             <canvas id="chartReal" aria-label="실질금리·기대인플레·한미 단기금리차 차트" role="img"></canvas>
             <div class="chart-empty" data-empty="chartReal" hidden></div>
@@ -688,6 +972,8 @@
               <button type="button" data-range="ALL">ALL</button>
             </div>
           </div>
+          <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-panel-credit" data-help="panel-credit" title="도움말">?</button>
+          <div class="help-box" id="help-panel-credit" hidden></div>
           <div class="chart-box">
             <canvas id="chartCredit" aria-label="미국 하이일드·CCC 유효수익률과 스프레드·연체율 차트" role="img"></canvas>
             <div class="chart-empty" data-empty="chartCredit" hidden></div>
@@ -697,6 +983,134 @@
       </div>
     </section>
 
+
+    <!-- ================= v5 통합 인사이트 (MACRO-01~10) ================= -->
+    <section class="v5-section" id="v5Insights" aria-labelledby="v5InsightsTitle">
+      <div class="v5-section-head">
+        <div>
+          <h2 class="v5-section-title" id="v5InsightsTitle">통합 인사이트 (MACRO-01~10)</h2>
+          <p class="v5-section-sub" id="v5InsightsSub">v5 거시 규칙 엔진 · 규칙별 상태와 근거·관측일·한계</p>
+        </div>
+        <span class="v5-status-badge" id="v5InsightsCoverage">—</span>
+        <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-insights" data-help="v5-insights" title="도움말">?</button>
+      </div>
+      <div class="help-box" id="help-v5-insights" hidden></div>
+      <div class="v5-insight-list" id="v5InsightList"></div>
+    </section>
+
+    <!-- ================= v5 거시 패널 6종 ================= -->
+    <section class="v5-section" id="v5Macro" aria-labelledby="v5MacroTitle">
+      <div class="v5-section-head">
+        <div>
+          <h2 class="v5-section-title" id="v5MacroTitle">v5 거시 패널</h2>
+          <p class="v5-section-sub">신용 OAS 3년 백분위 · 순유동성 수요일 일치·4주 기여도 · 실물 Sahm·실업수당·PMI 불가 · 한국 경상수지/GDP·반도체 기여도·단기외채 · 글로벌 통화 아시아 바스켓(CNY 대체)·원화 상대강도 · 금은비 10Y·20Y 일별 이력부족 분리</p>
+        </div>
+      </div>
+
+      <div class="v5-grid">
+        <!-- V5-1 신용 OAS -->
+        <div class="panel v5-panel" id="v5Credit" data-v5-panel="credit">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">1. 신용 OAS 3년 백분위</h3>
+              <p class="panel-sub">ICE BofA 미국 HY·CCC·BBB OAS · 가용 3년 기준 백분위(10년 목표 이력 미달)</p>
+            </div>
+            <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-credit" data-help="v5-credit" title="도움말">?</button>
+          </div>
+          <div class="help-box" id="help-v5-credit" hidden></div>
+          <div class="v5-panel-body" id="v5CreditBody"></div>
+          <div class="v5-chart" id="v5CreditChart"></div>
+          <div class="v5-chart-legend" id="v5CreditLegend"></div>
+          <div class="panel-foot" id="v5CreditFoot"></div>
+        </div>
+
+        <!-- V5-2 순유동성 -->
+        <div class="panel v5-panel" id="v5Liquidity" data-v5-panel="liquidity">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">2. 순유동성 — 수요일 시점 일치 · 4주 기여도</h3>
+              <p class="panel-sub">NetLiquidity = FedAssets − TGA(수요일) − ON RRP(수요일) · 같은 수요일만 짝지음 · WTREGEN 주간 평균 미사용</p>
+            </div>
+            <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-liquidity" data-help="v5-liquidity" title="도움말">?</button>
+          </div>
+          <div class="help-box" id="help-v5-liquidity" hidden></div>
+          <div class="v5-panel-body" id="v5LiquidityBody"></div>
+          <div class="v5-contrib" id="v5LiquidityContrib"></div>
+          <div class="v5-chart" id="v5LiquidityChart"></div>
+          <div class="panel-foot" id="v5LiquidityFoot"></div>
+        </div>
+
+        <!-- V5-3 실물경제 -->
+        <div class="panel v5-panel" id="v5Real" data-v5-panel="real">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">3. 실물경제 — Sahm · 실업수당 · PMI 불가</h3>
+              <p class="panel-sub">Sahm Rule(실업률 직접 산출) · 신규 실업수당 4주 평균 · ISM PMI 4종 NOT_EVALUABLE</p>
+            </div>
+            <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-real" data-help="v5-real" title="도움말">?</button>
+          </div>
+          <div class="help-box" id="help-v5-real" hidden></div>
+          <div class="v5-panel-body" id="v5RealBody"></div>
+          <div class="v5-chart" id="v5RealChart"></div>
+          <div class="panel-foot" id="v5RealFoot"></div>
+        </div>
+
+        <!-- V5-4 한국 펀더멘털 -->
+        <div class="panel v5-panel" id="v5Korea" data-v5-panel="korea">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">4. 한국 펀더멘털 — 경상수지/GDP · 반도체 기여도 · 단기외채</h3>
+              <p class="panel-sub">4분기 경상수지 ÷ 명목 GDP(USD) · 반도체 수출 기여도(%p) · 단기외채 ÷ 외환보유액</p>
+            </div>
+            <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-korea" data-help="v5-korea" title="도움말">?</button>
+          </div>
+          <div class="help-box" id="help-v5-korea" hidden></div>
+          <div class="v5-panel-body" id="v5KoreaBody"></div>
+          <div class="v5-chart" id="v5KoreaChart"></div>
+          <div class="panel-foot" id="v5KoreaFoot"></div>
+        </div>
+
+        <!-- V5-5 글로벌 통화 -->
+        <div class="panel v5-panel" id="v5Currency" data-v5-panel="currency">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">5. 글로벌 통화 — 아시아 바스켓(CNY 대체) · 원화 상대강도</h3>
+              <p class="panel-sub">아시아 FX 바스켓(CNY 대체·JPY·TWD 동일가중 기하평균, 100=2005-01-03) · 원화 상대강도(로그%p)</p>
+            </div>
+            <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-currency" data-help="v5-currency" title="도움말">?</button>
+          </div>
+          <div class="help-box" id="help-v5-currency" hidden></div>
+          <div class="v5-panel-body" id="v5CurrencyBody"></div>
+          <div class="v5-chart" id="v5CurrencyChart"></div>
+          <div class="panel-foot" id="v5CurrencyFoot"></div>
+        </div>
+
+        <!-- V5-6 금은비 -->
+        <div class="panel v5-panel" id="v5Gsr" data-v5-panel="gsr">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">6. 금은비 — 10Y 통계 · 20Y 일별 이력부족 분리</h3>
+              <p class="panel-sub">Gold/Silver (USD/oz ÷ USD/oz) · 일별 10Y 통계와 월평균 20Y 참고값을 분리</p>
+            </div>
+            <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-gsr" data-help="v5-gsr" title="도움말">?</button>
+          </div>
+          <div class="help-box" id="help-v5-gsr" hidden></div>
+          <div class="v5-panel-body" id="v5GsrBody"></div>
+          <div class="v5-chart" id="v5GsrChart"></div>
+          <div class="panel-foot" id="v5GsrFoot"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= v5 데이터 품질 · 스냅샷 ID 바 ================= -->
+    <section class="v5-quality" id="v5QualityBar" aria-label="v5 데이터 품질과 스냅샷 ID">
+      <div class="v5q-item"><span class="v5q-k">데이터 품질</span><span class="v5q-v" id="v5qQuality">—</span></div>
+      <div class="v5q-item"><span class="v5q-k">파생 지표</span><span class="v5q-v" id="v5qCounts">—</span></div>
+      <div class="v5q-item"><span class="v5q-k">평가 기준일</span><span class="v5q-v" id="v5qEvalDate">—</span></div>
+      <div class="v5q-item"><span class="v5q-k">스냅샷 ID</span><code class="v5q-id" id="v5qSnapshot">—</code></div>
+      <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-quality" data-help="v5-quality" title="도움말">?</button>
+      <div class="help-box" id="help-v5-quality" hidden></div>
+    </section>
     <footer class="foot">
       <div id="footerMeta">—</div>
       <div>
@@ -771,6 +1185,11 @@
     series: {},
     missing: [],
     mc: { loaded: false, loading: false, errors: [] },
+    v5: {
+      loaded: false, loading: false, linked: false, mode: 'none', errors: [],
+      payload: null, meta: null, snapshotId: null, insights: [], latest: {}, history: {},
+      collection: [], defs: {}, raw: {}, rawLatest: {}, usdkrw: []
+    },
     range: { fx: '1Y', macro: '1Y', gold: '1Y', etf: '1Y', m2: '5Y', real: '5Y', credit: '3Y' },
     charts: {},
     copyTimer: null,
@@ -889,6 +1308,203 @@
     return c;
   }
 
+  // ------------------------------------------------------------ 도움말(?)
+  // 모든 주요 KPI 카드·차트 패널의 ? 버튼이 여는 설명 박스의 내용을 한 곳에서 관리한다.
+  // 각 항목은 지표 설명 · 해석 기준 · 출처·한계 세 부분으로 구성한다.
+  var HELP = {
+    'fx': {
+      title: '원·달러 환율',
+      what: '서울 외환시장 고시회차 기준 원·달러 환율입니다. 일별 고시환율과 전일 대비 변화율, 1Y·2Y·3Y 평균 대비 괴리율을 함께 표시합니다.',
+      how: '환율이 기간 평균보다 낮으면(괴리율 음수) 달러를 싸게 사는 구간, 높으면 비싼 구간입니다. 점수가 아니라 가격 위치를 보는 값입니다.',
+      source: '출처: Naver Finance 시장지표(하나은행 고시회차), Supabase observations·rolling_windows. 한계: 고시 시각 차이로 하루 어긋날 수 있고 장중 값은 잠정치입니다.'
+    },
+    'score': {
+      title: '달러 확보 매력도',
+      what: 'v4 운영 기준(CRITERIA_V4)의 100점 만점 가중 점수입니다. A 기간평균 대비(25) · B 적정환율 대비(25) · C REER 위치(20) · D 펀더멘털(15) · E 백테스트(15)의 합입니다.',
+      how: '점수가 높을수록 현재 환율이 달러 확보에 유리한 가격대라는 뜻입니다. 투자 성공 확률이 아니며 추세 확인 필터가 없습니다. 평가하지 못한 항목은 0점이 아니라 미평가이며 포괄률에 반영됩니다.',
+      source: '출처: Supabase reports.payload_json(v4 보고서). 한계: v5 후보 점수는 운영 점수에 반영하지 않으며(운영 미전환·승인 대기) 별도 비교 카드에서만 봅니다.'
+    },
+    'gold': {
+      title: '국내 금 (KRX 99.99) · 김치 프리미엄',
+      what: 'KRX 금시장 99.99% 순금의 1g 가격과, 국제 금을 원/g으로 환산한 값 대비 프리미엄(국내−국제 %)입니다.',
+      how: '김치 프리미엄이 양수면 국내 금이 국제 금보다 비쌉니다. 1M·1Y 평균과 비교해 최근 프리미엄이 평소보다 높은지 낮은지 봅니다.',
+      source: '출처: KRX·국제 금 현물 시세(observations, reports.payload_json). 한계: 거래 시각 차이로 하루 어긋날 수 있고 국내 유동성·세금·인출 조건은 반영하지 않습니다.'
+    },
+    'vix': {
+      title: '시장 심리 (VIX · 외국인 수급)',
+      what: 'VIX는 S&P 500 옵션 내재변동성 지수(공포 지수)이고, 외국인 63일 누적은 유가증권시장 외국인 순매수를 시가총액 대비 %로 본 값입니다.',
+      how: 'VIX가 낮으면 안정·위험선호, 높으면 불안·위험회피입니다. VIX 5단계 구간(<15 매우 안정 / 15~20 평온 / 20~25 경계 / 25~30 불안 / 30+ 공포·패닉)으로 해석하며 구간 경계는 고정 기준입니다. 외국인 순매도는 실제 외화 유출과 같지 않습니다.',
+      source: '출처: FRED VIXCLS, KRX 외국인 수급(요약 보고서). 한계: VIX 구간은 경험적 기준이고, 수급은 63일 누적이라 방향 전환을 늦게 보여 줍니다.'
+    },
+    'm2': {
+      title: '한·미 M2 상승률 (YoY) · Gap',
+      what: '한국은행과 연준의 계절조정 월평균 잔액의 전년동월비(%)와 Gap(한국−미국, %p)입니다. Gap 10Y 백분위와 전월 대비 Gap 변화를 함께 봅니다.',
+      how: 'Gap이 양수면 한국 통화량 증가가 미국보다 빠릅니다. 백분위가 높을수록 최근 10년 사이 Gap이 큰 편입니다. 통화량은 배경 지표이며 매력도 점수에는 직접 반영되지 않습니다(v5 후보 D5에서도 참고값).',
+      source: '출처: 한국은행 ECOS, 연준 H.6(observations, reports.payload_json). 한계: 월간 지표라 발표 지연이 있고 기준 월이 한·미 서로 다를 수 있습니다.'
+    },
+    'panel-fx': {
+      title: '원·달러 환율과 이동평균',
+      what: '일별 원·달러 고시환율에 MA20(1개월)·MA60(3개월)·MA120(6개월) 이동평균, 1년 평균선, 1차 매수 목표선을 겹친 차트입니다.',
+      how: '1M~3Y 버튼으로 기간을 바꿔 봅니다. 환율이 이동평균 아래면 단기 약세, 위면 강세 흐름입니다. 차트에 마우스를 올리면 세로 크로스헤어와 툴팁으로 같은 날짜 값을 봅니다.',
+      source: '출처: Supabase observations(USDKRW)·rolling_windows. 한계: 이동평균은 후행 지표이며 매수·매도 신호가 아닙니다.'
+    },
+    'panel-macro': {
+      title: '거시 심리와 매력도 5요인',
+      what: '위 차트는 VIX(좌축)와 외국인 63일 누적 수급의 시가총액 대비 비율(우축)입니다. 아래 차트는 매력도 5요인 A~E의 배점과 실제 득점을 비교한 막대 차트입니다.',
+      how: '득점이 배점에 가까울수록 해당 요인이 달러 확보에 유리하게 작용하고 있다는 뜻입니다. 요인별 배점·득점과 상태(평가/미평가)를 함께 봅니다.',
+      source: '출처: Supabase observations·reports.payload_json(score.categories). 한계: 각 요인 가중치는 v4 운영 기준(CRITERIA_V4)이며 기준 변경 시 달라집니다.'
+    },
+    'panel-gold': {
+      title: '국내 금과 김치 프리미엄',
+      what: 'KRX 금 99.99 원/g, 국제 금을 원/g으로 환산한 값, 두 값의 차이인 프리미엄(%)을 한 차트에 표시합니다.',
+      how: '프리미엄이 0보다 높으면 국내 가격이 국제보다 비쌉니다. 최근 프리미엄이 1Y 범위의 어디에 있는지 패널 하단 요약으로 확인합니다.',
+      source: '출처: KRX·국제 금 시세(observations). 한계: 환율 환산 시점 차이와 국내 수급·세금을 반영하지 않습니다.'
+    },
+    'panel-etf': {
+      title: '금·은과 IAU·SLV 1g 비교',
+      what: '국제 금·은, IAU(금 ETF)·SLV(은 ETF)를 모두 1g당 USD로 환산해 기간 시작=100으로 지수화한 차트입니다. IAU−SLV 1g 스프레드는 우축입니다.',
+      how: '기간 평균 칩은 선택한 기간의 1g당 평균 가격입니다. 금/은 비율 칩으로 두 금속의 상대 가격을 봅니다. 스프레드는 두 ETF의 1g 가격 차이입니다.',
+      source: '출처: 국제 금·은 현물, IAU·SLV 시세(observations, reports.payload_json). 한계: ETF 가격에는 운용보수·괴리율이 섞이며 1g 환산은 트로이온스(31.1034768g) 기준입니다.'
+    },
+    'panel-m2': {
+      title: '한·미 M2 전년비 증가율 & Gap',
+      what: '한국과 미국의 계절조정 월평균 잔액 전년동월비(%)와 Gap(한국−미국, %p, 우축 음영)입니다. 1Y·3Y·5Y·10Y·ALL 구간을 볼 수 있습니다.',
+      how: 'Gap이 양수면 한국 통화량 증가가 더 빠릅니다. 하단 요약 칩에서 현재 Gap, 10Y 백분위, 전월 대비 변화를 확인합니다.',
+      source: '출처: 한국은행·연준 M2(observations, reports.payload_json). 한계: 월간·발표 지연 지표이고 기준 월이 다를 수 있습니다.'
+    },
+    'panel-real': {
+      title: '실질금리(TIPS 10Y) · 기대인플레(BEI) · 한·미 단기금리차',
+      what: '미국 10년 TIPS 실질금리, 10년 기대인플레(BEI), 한국 CD 91일−미국 SOFR 단기금리차(%p, 우축)를 그립니다.',
+      how: '실질금리가 높으면 달러 보유 보상이 크고, 단기금리차가 플러스면 원화 단기금리가 미국보다 높습니다. 모두 매력도 점수에 반영되지 않는 배경 지표입니다.',
+      source: '출처: FRED TIPS·BEI, 한국은행 CD·콜금리, SOFR. 한계: CD 91일과 SOFR 익일물은 만기가 달라 기간 프리미엄이 섞입니다.'
+    },
+    'panel-credit': {
+      title: '미국 신용 금리 · CCC−HY 스프레드 · 연체율',
+      what: '미국 하이일드(HY)·CCC 이하 유효수익률(좌축 %), CCC−HY 스프레드(%p, 우축), 분기 기업대출 연체율(우외축 %)입니다.',
+      how: '신용 스프레드가 벌어지면 저신용 기업의 조달 부담이 커진 것입니다. 연체율은 분기·은행 대출 기준이라 발표 지연이 있습니다.',
+      source: '출처: ICE BofA 지수(FRED), 연준 기업대출 연체율. 한계: HY·CCC 유효수익률은 2023-12-15 이후만 제공되어 백분위 구간이 약 37개월입니다.'
+    },
+    'mc-tips': {
+      title: '미국 10Y TIPS 실질금리',
+      what: '물가연동국채(TIPS) 10년 실질금리와 기대인플레(BEI 10Y)입니다. 10년 경험적 백분위와 1Y 변화를 함께 봅니다.',
+      how: '실질금리가 높을수록 달러 자산의 실질 보상이 큽니다. 백분위가 높으면 최근 10년 중 높은 구간입니다.',
+      source: '출처: FRED DFII10·T10YIE. 한계: 시장가격 기반 기대값이며 실제 인플레이션과 다릅니다.'
+    },
+    'mc-spread': {
+      title: '한·미 단기금리차 (CD 91일 − SOFR)',
+      what: '한국 CD 91일 금리에서 미국 SOFR(익일물)를 뺀 단기금리차(%p)입니다. SOFR·CD·콜금리와 1Y 변화를 함께 표시합니다.',
+      how: '플러스면 원화 단기금리가 미국보다 높습니다. 다만 두 금리의 만기(91일 vs 익일)가 달라 기간 프리미엄이 섞입니다.',
+      source: '출처: 한국은행 ECOS, FRED SOFR. 한계: 만기 불일치·신용등급 차이를 조정하지 않습니다.'
+    },
+    'mc-ccc': {
+      title: '미국 CCC−HY 스프레드',
+      what: 'CCC 이하 유효수익률에서 하이일드(HY) 유효수익률을 뺀 스프레드(%p)입니다. HY·CCC 수익률과 연체율을 함께 봅니다.',
+      how: '스프레드가 커지면 저신용 구간의 위험 프리미엄이 확대된 것입니다. 백분위 창은 두 지표의 가용 기간(약 3년)에 맞춰 줄어듭니다.',
+      source: '출처: ICE BofA 미국 HY·CCC 지수(FRED). 한계: 2023-12-15 이후만 제공되어 장기 백분위가 아닙니다.'
+    },
+    'v5-rates': {
+      title: '평가 환율 vs 최신 환율 (기준일 분리)',
+      what: '평가 환율은 평가 기준일의 확정(validated) 관측값이고, 최신 환율은 스냅샷 생성 시점의 최신 관측값(장중 잠정 포함)입니다.',
+      how: '두 환율을 섞지 않습니다. 점수·기간 평균·목표 변화율은 평가 환율 기준으로, 화면의 현재 환율 표시는 최신 환율 기준으로 각각 계산합니다.',
+      source: '출처: Supabase observations(USDKRW quality_status) · evaluation_snapshots.evaluation. 한계: 최신 환율이 장중 잠정치이면 확정 고시와 다를 수 있습니다.'
+    },
+    'v5-compare': {
+      title: 'v4 운영 점수 vs v5 후보 (병행 비교)',
+      what: 'v4 운영 점수(CRITERIA_V4)와 v5 후보 점수를 A~E 및 D1~D5 항목별로 나란히 비교합니다. v5 후보는 별도 모델(v5-phase5-1.0)이며 운영 점수에는 반영하지 않습니다.',
+      how: '차이(Δ)는 v5−v4입니다. v5 후보는 평가 환율·기간 평균 기준일 통일, D1~D5 펀더멘털 백분위 등 입력·산식·배점이 달라 점수를 직접 더할 수 없고 항목별로 비교합니다.',
+      source: '출처: evaluation_snapshots payload(score·v5_candidate). 한계: 운영 전환은 사용자 승인 뒤에만 하며, 결측은 0점이 아니라 미평가입니다. 투자 성공 확률이 아닙니다.'
+    },
+    'v5-insights': {
+      title: '통합 인사이트 (MACRO-01~10)',
+      what: 'v5 거시 규칙 엔진이 평가 기준일 시점의 관측값으로 판정한 10개 규칙의 결과입니다. 상태는 TRIGGERED(조건 충족) · NOT_TRIGGERED(미충족) · NOT_EVALUABLE(평가 불가) 중 하나입니다.',
+      how: '각 카드의 근거(지표값·변화·관측일·임계값)와 한계를 함께 읽습니다. ISM PMI 4종은 무료·자동·허가 수집이 불가(BLOCKED)해 PMI가 필요한 조건은 NOT_EVALUABLE로 남깁니다(임의 대체 없음). 조건 충족은 인과관계의 증명이 아닙니다.',
+      source: '출처: Supabase insight_results(MACRO-01~10) · evaluation_snapshots. 한계: 방향 임계값은 미검증 초기 설정값(config/thresholds.json)이고, 지표별 관측일이 서로 다릅니다.'
+    },
+    'v5-credit': {
+      title: '신용 OAS 3년 백분위',
+      what: '미국 하이일드(HY)·CCC 이하·BBB 회사채의 옵션조정스프레드(OAS)와 HY OAS의 가용 기간 백분위입니다. 3년 추이 차트를 함께 봅니다.',
+      how: 'OAS가 높거나 백분위가 높을수록 신용 위험이 크게 가격에 반영된 것입니다. HY 3년 백분위는 실제 가용 기간(2023-12-18~, 약 3년) 안에서만 계산하며 10년 목표 이력에 못 미쳐 INSUFFICIENT_HISTORY로 표시합니다.',
+      source: '출처: ICE BofA 미국 HY·CCC·BBB OAS(FRED fredgraph). 한계: OAS는 신용 위험의 대용 지표이며 순수 부도 확률이 아닙니다. 5단계 상태 경계는 초기 설정값이고 장기 백분위로 해석하지 않습니다.'
+    },
+    'v5-liquidity': {
+      title: '순유동성 — 수요일 시점 일치 · 4주 기여도',
+      what: '순유동성 = 연준 총자산(WALCL) − 재무부 일반계정 수요일 잔액(WDTGAL) − 역repo(RRPONTSYD)입니다. 같은 수요일 값만 짝지어 계산하고, 4주 변화에 대한 Fed·TGA·RRP 기여도를 분해합니다.',
+      how: '4주 기여도에서 플러스는 유동성 증가, 마이너스는 감소 요인입니다(예: TGA 감소는 유동성 증가). 지급준비금과 13주·4주 변화율을 함께 봅니다.',
+      source: '출처: FRED WALCL·WDTGAL·RRPONTSYD·WRESBAL, 재무부 DTS. 한계: 순유동성은 연준 공식 지표가 아닌 대용 지표이고, 주간 평균 WTREGEN은 시점 정의가 달라 쓰지 않습니다(보간 없음).'
+    },
+    'v5-real': {
+      title: '실물경제 — Sahm · 실업수당 · PMI 불가',
+      what: 'Sahm Rule(실업률 3개월 평균 − 직전 12개월 최저 3개월 평균), 신규 실업수당 4주 평균과 전년 대비, 실업률을 표시합니다. ISM PMI 4종은 BLOCKED로 NOT_EVALUABLE입니다.',
+      how: 'Sahm이 0.30%p 이상이면 고용 악화 후보, 0.50%p 이상이면 공식 발동 구간입니다. 실업수당 4주 평균이 전년 대비 +15% 이상이면 고용 악화 후보입니다. PMI 미확보로 국면 판정은 고용·신용 축만의 잠정값입니다.',
+      source: '출처: FRED UNRATE·ICSA·CCSA, BLS. 한계: Sahm 직접 산출은 사후 수정된 실업률을 쓰므로 실시간 발표값과 다를 수 있고, ISM PMI는 라이선스·무료 자동 수집 불가로 값이 없습니다(임의 대체 없음).'
+    },
+    'v5-korea': {
+      title: '한국 펀더멘털 — 경상수지/GDP · 반도체 기여도 · 단기외채',
+      what: '4분기 경상수지 ÷ 4분기 명목 GDP(USD 환산) × 100, 전체 수출 증가율에 대한 반도체 기여도(%p), 단기외채 ÷ 외환보유액(%), 외환보유액 3개월 변화율입니다.',
+      how: '경상수지/GDP가 높을수록 대외 여유가 크고, 단기외채/보유액이 낮을수록 단기 외화 유동성 부담이 작습니다. 반도체 기여도는 전체 수출 증가율 중 반도체가 차지하는 몫입니다.',
+      source: '출처: 한국은행 ECOS, 관세청 무역통계(HS 8541+8542), 명목 GDP. 한계: 분기·월간 발표 지연이 있고 외환보유액은 평가손익으로도 변합니다. 반도체 의존도가 높아 산업 편중 위험이 있습니다.'
+    },
+    'v5-currency': {
+      title: '글로벌 통화 — 아시아 바스켓(CNY 대체) · 원화 상대강도',
+      what: '아시아 FX 바스켓은 위안(CNY 대체)·엔(JPY)·대만달러(TWD)의 대미달러 환율을 2005-01-03=100으로 동일가중 기하평균한 지수입니다. 원화 상대강도는 아시아 바스켓 대비 원화의 상대 변화(로그%p)입니다.',
+      how: '바스켓 상승은 아시아 통화 약세(달러 강세), 하락은 강세입니다. 원화 상대강도가 양수면 아시아 통화보다 원화가 상대적으로 강합니다. 20D·60D·120D·252D를 봅니다.',
+      source: '출처: FRED H.10, USDCNY·USDJPY·FX_USD_TWD, DXY·광의 달러. 한계: FX_USD_CNH는 BLOCKED(무료·허가 출처 없음)로 역내 CNY로 대체했으며 CNH와 CNY는 같지 않습니다. 광의 달러지수에는 원화가 포함될 수 있습니다.'
+    },
+    'v5-gsr': {
+      title: '금은비 — 10Y 통계 · 20Y 일별 이력부족 분리',
+      what: '금 가격 ÷ 은 가격(같은 날·같은 단위, USD/oz) 비율입니다. 일별 10Y 통계(평균·중앙값·백분위·Z-score)와 일별 20Y 통계, 월평균 20Y 참고값을 분리해 보여 줍니다.',
+      how: '금은비가 높으면 금이 은보다 상대적으로 비쌉니다. 일별 공통 관측 이력(2007-04-05~, 약 19.7년)이 20년에 못 미쳐 일별 20Y 통계는 만들지 않고 INSUFFICIENT_HISTORY로 표시합니다. 월평균 20Y 값은 별도 참고이며 일별 통계와 섞지 않습니다.',
+      source: '출처: 국제 금·은 현물(USD/oz), World Bank Pink Sheet 월평균. 한계: 백분위·Z-score는 평균 회귀를 보장하지 않으며 자동 매매에 쓰지 않습니다.'
+    },
+    'v5-quality': {
+      title: '데이터 품질 · 스냅샷 ID',
+      what: 'v5 보고서가 고정한 평가 스냅샷 ID와 기준일, 원천 지표의 VALID/NOT_EVALUABLE 집계, 파생 지표 미생성 사유를 표시합니다.',
+      how: '같은 스냅샷 ID의 값은 생성 시점의 DB를 다시 읽지 않고 그대로 재현됩니다. NOT_EVALUABLE(ISM PMI 4종 등)과 INSUFFICIENT_HISTORY(일별 20Y 금은비 등)는 값을 지어내지 않고 사유를 남긴 항목입니다.',
+      source: '출처: Supabase evaluation_snapshots·collection_state·insight_results. 테이블이 아직 없으면(RM-011 대기) v5 영역은 미연동 안내만 표시하고 기존 v4 데이터는 그대로 렌더링합니다.'
+    }
+  };
+
+  function helpButtonHtml(key, boxId) {
+    var h = HELP[key];
+    if (!h) return '';
+    return '<button class="help-btn" type="button" aria-expanded="false" aria-controls="' + esc(boxId) +
+      '" data-help="' + esc(key) + '" title="도움말: ' + esc(h.title) + '">?</button>';
+  }
+  function helpBoxHtml(key) {
+    var h = HELP[key];
+    if (!h) return '';
+    return '<div class="help-title">' + esc(h.title) + '</div>' +
+      '<b>지표 설명</b><p>' + esc(h.what) + '</p>' +
+      '<b>해석 기준</b><p>' + esc(h.how) + '</p>' +
+      '<b>출처·한계</b><p>' + esc(h.source) + '</p>';
+  }
+  // 정적 HTML 패널의 빈 .help-box 를 짝이 되는 버튼(data-help)의 설명으로 채운다.
+  function initHelpBoxes() {
+    $all('.help-box[id]').forEach(function (box) {
+      if (box.innerHTML.trim()) return;
+      var btn = document.querySelector('.help-btn[aria-controls="' + box.id + '"]');
+      if (!btn) return;
+      box.innerHTML = helpBoxHtml(btn.getAttribute('data-help'));
+    });
+  }
+  function toggleHelp(btn) {
+    var box = document.getElementById(btn.getAttribute('aria-controls') || '');
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    var next = !open;
+    btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+    btn.classList.toggle('is-open', next);
+    if (box) box.hidden = !next;
+    return next;
+  }
+  function bindHelpEvents() {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var btn = (t && t.closest) ? t.closest('.help-btn') : null;
+      if (!btn) return;
+      ev.preventDefault();
+      toggleHelp(btn);
+    });
+  }
   // ------------------------------------------------------------ 순수 계산부
   function movingAvg(rows, n) {
     var out = new Array(rows.length).fill(null);
@@ -1029,6 +1645,7 @@
     state.missing = [];
     state.mc.loaded = false;
     state.mc.errors = [];
+    resetV5State();
     try {
       var rep = await state.sb.from('reports')
         .select('report_id,as_of_date,generated_at,one_line_conclusion,score,grade,verification_status,payload_json')
@@ -1093,6 +1710,9 @@
 
       // 첫 화면(배너·KPI·기존 차트)을 먼저 그린 뒤 실질금리·신용·단기자금 구간을 이어서 받는다.
       await loadMacroCredit();
+      // v5 확장 테이블은 아직 없을 수 있다 — 실패해도 오류 없이 미연동 안내만 표시하고 v4 화면은 유지한다.
+      setLoading(true, 'v5 거시지표를 불러오는 중… (선택 테이블)');
+      await loadV5();
     } catch (err) {
       state.loaded = false;
       var msg = (err && (err.message || err.details || err.hint)) || String(err);
@@ -1168,6 +1788,297 @@
     }
   }
 
+  // ------------------------------------------------------------ v5 데이터 로딩
+  // v5 확장 Supabase 테이블(RM-011: evaluation_snapshots · insight_results · derived_observations ·
+  // collection_state · metric_definitions)이 아직 없어도 오류 없이 넘어가고, 있으면 실데이터를 읽는다.
+  // 기존 v4 테이블(reports · rolling_windows · observations)만으로 화면은 항상 정상 렌더링된다.
+  var V5_MACRO_IDS = ['MACRO-01', 'MACRO-02', 'MACRO-03', 'MACRO-04', 'MACRO-05',
+    'MACRO-06', 'MACRO-07', 'MACRO-08', 'MACRO-09', 'MACRO-10'];
+  var V5_DERIVED_DAILY = [
+    'US_HY_OAS_PERCENTILE', 'US_HY_OAS_STATE', 'US_CCC_OAS_STATE', 'US_BBB_OAS_STATE',
+    'US_HY_OAS_DELTA_20D', 'US_CCC_OAS_DELTA_60D',
+    'US_HY_BBB_OAS_GAP', 'US_CCC_HY_OAS_GAP', 'US_CCC_BBB_OAS_GAP',
+    'KRW_REL_STRENGTH_20D', 'KRW_REL_STRENGTH_60D', 'KRW_REL_STRENGTH_120D', 'KRW_REL_STRENGTH_252D',
+    'DXY_BROAD_RETURN_GAP',
+    'GSR_PERCENTILE_10Y', 'GSR_MEAN_10Y', 'GSR_MEDIAN_10Y', 'GSR_STDEV_10Y',
+    'GSR_ZSCORE_10Y', 'GSR_ZSCORE_LEVEL_10Y', 'GSR_THRESHOLD_SIGNAL',
+    'US_TGA_20D_CHANGE', 'US_RRP_20D_CHANGE',
+    'ASIA_FX_INDEX', 'GOLD_SILVER_RATIO'
+  ];
+  var V5_DERIVED_WEEKLY = [
+    'US_NET_LIQUIDITY', 'US_NET_LIQUIDITY_4W_CHANGE', 'US_NET_LIQUIDITY_13W_CHANGE',
+    'US_NET_LIQUIDITY_4W_CONTRIB_FED', 'US_NET_LIQUIDITY_4W_CONTRIB_TGA',
+    'US_NET_LIQUIDITY_4W_CONTRIB_RRP', 'US_NET_LIQUIDITY_4W_CONTRIB_TOTAL',
+    'US_NET_LIQUIDITY_YOY', 'US_RESERVES_4W_CHANGE', 'US_RESERVES_ASSET_RATIO',
+    'US_INITIAL_CLAIMS_MA4', 'US_INITIAL_CLAIMS_YOY', 'US_CONTINUED_CLAIMS_MA4'
+  ];
+  var V5_DERIVED_SLOW = [
+    'US_SAHM_RULE', 'US_SAHM_RULE_BAND',
+    'KR_CA_GDP_RATIO', 'KR_CA_TTM', 'KR_CA_TTM_CHANGE',
+    'KR_EXPORTS_YOY', 'KR_EXPORTS_3M_YOY', 'KR_SEMICON_EXPORTS_YOY',
+    'KR_SEMICON_CONTRIBUTION', 'KR_SEMICON_EXPORT_SHARE',
+    'KR_EXT_DEBT_RESERVES_RATIO', 'KR_FX_RESERVES_3M_CHANGE', 'KR_FX_RESERVES_YOY',
+    'GSR_MONTHLY_20Y_PERCENTILE', 'GSR_MONTHLY_20Y_MEAN'
+  ];
+  var V5_HISTORY_IDS = ['GOLD_SILVER_RATIO', 'US_NET_LIQUIDITY', 'US_SAHM_RULE',
+    'KR_CA_GDP_RATIO', 'KR_EXT_DEBT_RESERVES_RATIO', 'ASIA_FX_INDEX'];
+  var V5_RAW_3Y = ['US_HY_OAS', 'US_CCC_OAS', 'US_BBB_OAS'];
+  // v5 지표 ID가 기존 v4 observations 계열 ID로 매핑되는 원천(예: FX_USD_CNY→USDCNY)
+  var V5_RAW_LATEST = ['USDCNY', 'USDJPY', 'FX_USD_TWD', 'DTWEXBGS', 'DXY_RECON',
+    'US_FED_ASSETS', 'US_TGA_WEDNESDAY', 'US_ON_RRP', 'US_BANK_RESERVES'];
+  var V5_PMI_IDS = ['US_PMI_MFG', 'US_PMI_SERVICES', 'US_PMI_MFG_NEW_ORDERS', 'US_PMI_SERVICES_NEW_ORDERS'];
+
+  function parseJsonMaybe(v) {
+    if (typeof v === 'string') {
+      try { return JSON.parse(v); } catch (e) { return null; }
+    }
+    return v;
+  }
+  function v5LatestRow(r) {
+    if (!r) return null;
+    return {
+      d: r.observation_date, v: Number(r.value), unit: r.unit || null,
+      inputs: parseJsonMaybe(r.inputs_json) || null, status: r.status || null, note: r.note || null
+    };
+  }
+  function resetV5State() {
+    var v5 = state.v5;
+    v5.loaded = false;
+    v5.loading = false;
+    v5.linked = false;
+    v5.mode = 'none';
+    v5.errors = [];
+    v5.payload = null;
+    v5.meta = null;
+    v5.snapshotId = null;
+    v5.insights = [];
+    v5.latest = {};
+    v5.history = {};
+    v5.collection = [];
+    v5.defs = {};
+    v5.raw = {};
+    v5.rawLatest = {};
+    v5.usdkrw = [];
+  }
+
+  async function loadV5() {
+    var v5 = state.v5;
+    if (v5.loading) return;
+    resetV5State();
+    v5.loading = true;
+    var asOf = (state.report && state.report.as_of_date) || todayStr();
+    try {
+      var jobs = [];
+
+      // 1) v5 평가 스냅샷 — 평가·최신 환율 분리, v4·v5 후보 비교, 데이터 품질의 원천
+      jobs.push((async function () {
+        try {
+          var res = await state.sb.from('evaluation_snapshots')
+            .select('snapshot_id,evaluation_date,evaluation_rate,evaluation_rate_date,latest_rate,latest_rate_date,model_version,payload_json,created_at')
+            .order('evaluation_date', { ascending: false })
+            .order('created_at', { ascending: false })
+            .limit(1);
+          if (res.error) throw res.error;
+          var row = (res.data || [])[0] || null;
+          if (!row) return;
+          v5.meta = {
+            snapshot_id: row.snapshot_id || null,
+            evaluation_date: row.evaluation_date || null,
+            evaluation_rate: row.evaluation_rate,
+            evaluation_rate_date: row.evaluation_rate_date || null,
+            latest_rate: row.latest_rate,
+            latest_rate_date: row.latest_rate_date || null,
+            model_version: row.model_version || null,
+            created_at: row.created_at || null
+          };
+          v5.snapshotId = row.snapshot_id || null;
+          var pl = parseJsonMaybe(row.payload_json);
+          if (pl && typeof pl === 'object') v5.payload = pl;
+        } catch (e) { v5.errors.push('evaluation_snapshots'); }
+      })());
+
+      // 2) 통합 인사이트 MACRO-01~10 — 규칙별 최신 평가일 1건
+      jobs.push((async function () {
+        try {
+          var res = await state.sb.from('insight_results')
+            .select('id,rule_id,rule_version,evaluation_date,status,severity,statement_type,title,evidence_json,coverage,limitations_json,snapshot_id,created_at')
+            .in('rule_id', V5_MACRO_IDS)
+            .order('evaluation_date', { ascending: false })
+            .order('id', { ascending: false })
+            .limit(100);
+          if (res.error) throw res.error;
+          var seen = {};
+          (res.data || []).forEach(function (r) {
+            if (seen[r.rule_id]) return;
+            seen[r.rule_id] = true;
+            v5.insights.push({
+              ruleId: r.rule_id, ruleVersion: r.rule_version, evaluationDate: r.evaluation_date,
+              status: r.status, severity: r.severity, statementType: r.statement_type,
+              title: r.title, coverage: r.coverage,
+              evidence: parseJsonMaybe(r.evidence_json) || [],
+              limitations: parseJsonMaybe(r.limitations_json) || [],
+              snapshotId: r.snapshot_id || null, createdAt: r.created_at || null
+            });
+          });
+          v5.insights.sort(function (a, b) { return String(a.ruleId).localeCompare(String(b.ruleId)); });
+          if (!v5.snapshotId) {
+            for (var i = 0; i < v5.insights.length; i++) {
+              if (v5.insights[i].snapshotId) { v5.snapshotId = v5.insights[i].snapshotId; break; }
+            }
+          }
+        } catch (e) { v5.errors.push('insight_results'); }
+      })());
+
+      // 3) 파생 지표 최신값 — 주기별 창(일 45일 · 주 60일 · 월/분기 400일) 안의 관측을 최신순으로 받아
+      //    지표별 첫 행을 최신값으로 쓴다. 창 밖의 오래된 최신값(분기 등)도 400일 창 안에 들어온다.
+      function derivedGroup(ids, since, label) {
+        return (async function () {
+          try {
+            var res = await state.sb.from('derived_observations')
+              .select('metric_id,observation_date,value,unit,inputs_json,status,note')
+              .in('metric_id', ids)
+              .gte('observation_date', since)
+              .order('observation_date', { ascending: false })
+              .limit(1000);
+            if (res.error) throw res.error;
+            (res.data || []).forEach(function (r) {
+              if (!v5.latest[r.metric_id]) v5.latest[r.metric_id] = v5LatestRow(r);
+            });
+          } catch (e) { v5.errors.push('derived:' + label); }
+        })();
+      }
+      jobs.push(derivedGroup(V5_DERIVED_DAILY, shiftDays(asOf, -45), 'daily'));
+      jobs.push(derivedGroup(V5_DERIVED_WEEKLY, shiftDays(asOf, -60), 'weekly'));
+      jobs.push(derivedGroup(V5_DERIVED_SLOW, shiftDays(asOf, -400), 'slow'));
+
+      // 4) 차트용 파생 지표 이력 (1,000행 단위 페이지네이션)
+      V5_HISTORY_IDS.forEach(function (id) {
+        jobs.push((async function () {
+          try {
+            var rows = [];
+            var from = 0;
+            for (var g = 0; g < 40; g++) {
+              var res = await state.sb.from('derived_observations')
+                .select('metric_id,observation_date,value')
+                .eq('metric_id', id)
+                .order('observation_date', { ascending: true })
+                .range(from, from + PAGE - 1);
+              if (res.error) throw res.error;
+              var data = res.data || [];
+              for (var i = 0; i < data.length; i++) {
+                var val = Number(data[i].value);
+                if (isFinite(val)) rows.push({ d: data[i].observation_date, v: val });
+              }
+              if (data.length < PAGE) break;
+              from += PAGE;
+            }
+            v5.history[id] = rows;
+          } catch (e) { v5.errors.push('derived-history:' + id); }
+        })());
+      });
+
+      // 5) 수집 상태 · 지표 정의
+      jobs.push((async function () {
+        try {
+          var res = await state.sb.from('collection_state')
+            .select('metric_id,frequency,status,last_observation_date,observation_count,message')
+            .order('metric_id', { ascending: true })
+            .limit(200);
+          if (res.error) throw res.error;
+          v5.collection = res.data || [];
+        } catch (e) { v5.errors.push('collection_state'); }
+      })());
+      jobs.push((async function () {
+        try {
+          var res = await state.sb.from('metric_definitions')
+            .select('metric_id,name_ko,area,provider,frequency,catalog_status,substitute_for,cny_substitute,limitation')
+            .order('metric_id', { ascending: true })
+            .limit(200);
+          if (res.error) throw res.error;
+          (res.data || []).forEach(function (r) { v5.defs[r.metric_id] = r; });
+        } catch (e) { v5.errors.push('metric_definitions'); }
+      })());
+
+      // 6) USDKRW 최근 관측의 품질 상태 — 평가 환율(validated)과 최신 환율(장중 잠정 포함) 분리
+      jobs.push((async function () {
+        try {
+          var res = await state.sb.from('observations')
+            .select('observation_date,value,quality_status')
+            .eq('series_id', 'USDKRW')
+            .order('observation_date', { ascending: false })
+            .limit(8);
+          if (res.error) throw res.error;
+          v5.usdkrw = res.data || [];
+        } catch (e) { v5.errors.push('usdkrw-quality'); }
+      })());
+
+      // 7) v5 원천 관측값 — 신용 OAS 3년 추이, 통화·유동성 구성값, 실업률 최근 4개월
+      V5_RAW_3Y.forEach(function (sid) {
+        jobs.push((async function () {
+          try {
+            var rows = [];
+            var from = 0;
+            var since = shiftDays(asOf, -1100);
+            for (var g = 0; g < 10; g++) {
+              var res = await state.sb.from('observations')
+                .select('observation_date,value')
+                .eq('series_id', sid)
+                .gte('observation_date', since)
+                .order('observation_date', { ascending: true })
+                .range(from, from + PAGE - 1);
+              if (res.error) throw res.error;
+              var data = res.data || [];
+              for (var i = 0; i < data.length; i++) {
+                var val = Number(data[i].value);
+                if (isFinite(val)) rows.push({ d: data[i].observation_date, v: val });
+              }
+              if (data.length < PAGE) break;
+              from += PAGE;
+            }
+            v5.raw[sid] = rows;
+          } catch (e) { v5.errors.push('obs:' + sid); }
+        })());
+      });
+      V5_RAW_LATEST.forEach(function (sid) {
+        jobs.push((async function () {
+          try {
+            var res = await state.sb.from('observations')
+              .select('observation_date,value')
+              .eq('series_id', sid)
+              .order('observation_date', { ascending: false })
+              .limit(1);
+            if (res.error) throw res.error;
+            var row = (res.data || [])[0];
+            if (row && isFinite(Number(row.value))) v5.rawLatest[sid] = { d: row.observation_date, v: Number(row.value) };
+          } catch (e) { v5.errors.push('obs-latest:' + sid); }
+        })());
+      });
+      jobs.push((async function () {
+        try {
+          var res = await state.sb.from('observations')
+            .select('observation_date,value')
+            .eq('series_id', 'US_UNEMPLOYMENT')
+            .order('observation_date', { ascending: false })
+            .limit(4);
+          if (res.error) throw res.error;
+          v5.raw.US_UNEMPLOYMENT = (res.data || []).map(function (r) {
+            return { d: r.observation_date, v: Number(r.value) };
+          }).filter(function (r) { return isFinite(r.v); });
+        } catch (e) { v5.errors.push('obs:US_UNEMPLOYMENT'); }
+      })());
+
+      await Promise.all(jobs);
+      var hasData = Object.keys(v5.latest).length > 0 || v5.insights.length > 0 || v5.collection.length > 0;
+      v5.linked = !!(v5.payload || hasData);
+      v5.mode = v5.payload ? 'snapshot' : (hasData ? 'tables' : 'none');
+    } catch (e) {
+      v5.errors.push('v5-load');
+    } finally {
+      v5.loaded = true;
+      v5.loading = false;
+      try { renderV5(); } catch (e2) { v5.errors.push('v5-render'); }
+    }
+  }
   // ------------------------------------------------------------------ 렌더
   function renderAll() {
     renderBanner();
@@ -1180,6 +2091,7 @@
     buildM2Chart();
     renderMacroCredit();
     renderFooter();
+    renderV5();
   }
 
   function firstTranche() {
@@ -1296,8 +2208,10 @@
     }).join('');
   }
 
-  function kpiCard(label, valueHtml, subHtml, rows, badgeHtml, meterPct, extraHtml) {
-    var html = '<div class="kpi"><div class="kpi-label">' + esc(label) + '</div>' +
+  function kpiCard(label, valueHtml, subHtml, rows, badgeHtml, meterPct, extraHtml, helpKey) {
+    var helpBtn = helpKey ? helpButtonHtml(helpKey, 'help-' + helpKey) : '';
+    var helpBox = helpKey ? '<div class="help-box" id="help-' + helpKey + '" hidden>' + helpBoxHtml(helpKey) + '</div>' : '';
+    var html = '<div class="kpi">' + helpBtn + '<div class="kpi-label">' + esc(label) + '</div>' +
       '<div class="kpi-value">' + valueHtml + '</div>';
     if (subHtml) html += '<div class="kpi-sub">' + subHtml + '</div>';
     if (badgeHtml) html += '<div style="margin-top:8px">' + badgeHtml + '</div>';
@@ -1308,7 +2222,7 @@
       }).join('') + '</div>';
     }
     if (extraHtml) html += extraHtml;
-    return html + '</div>';
+    return html + helpBox + '</div>';
   }
 
   function renderKpis() {
@@ -1332,7 +2246,7 @@
     out.push(kpiCard('원·달러 환율',
       (last ? nf2.format(last.v) : '—') + '<span class="unit">원</span>',
       last ? (last.d + ' 고시' + (chg != null ? ' · 전일 ' + signedPct(chg) : '')) : '관측값 없음',
-      rows1));
+      rows1, null, null, null, 'fx'));
 
     // 2. 매력도 점수
     var sc = p.score || {};
@@ -1346,7 +2260,7 @@
       '5요인 가중 점수 · 포괄률 ' + (sc.coverage_pct != null ? num(sc.coverage_pct, 0) + '%' : (state.report && state.report.coverage_pct != null ? num(state.report.coverage_pct, 0) + '%' : '—')),
       [['1차 매수 목표', tgt ? nf2.format(tgt) + '원' : '—'],
        ['현재가와 목표 차이', dist != null ? signedPct(dist) : '—', dist != null && dist > 0 ? 'neg' : '']],
-      badge, total != null ? total : null));
+      badge, total != null ? total : null, null, 'score'));
 
     // 3. 금
     var m = p.metals || {};
@@ -1357,7 +2271,7 @@
       dg.date ? dg.date + ' 종가' + (dg.change_pct != null ? ' · 전일 ' + signedPct(dg.change_pct) : '') : '시세 없음',
       [['김치 프리미엄', pm.pct != null ? signedPct(pm.pct) : '—', toneClass(pm.pct)],
        ['1M 평균', pm.avg_1m != null ? signedPct(pm.avg_1m) : '—', toneClass(pm.avg_1m)],
-       ['1Y 평균', pm.avg_1y != null ? signedPct(pm.avg_1y) : '—', toneClass(pm.avg_1y)]]));
+       ['1Y 평균', pm.avg_1y != null ? signedPct(pm.avg_1y) : '—', toneClass(pm.avg_1y)]], null, null, null, 'gold'));
 
     // 4. 심리 (VIX · 수급) + VIX 5단계 구간
     var vixRows = state.series.VIXCLS || [];
@@ -1390,7 +2304,7 @@
       [['VIX 10년 백분위', vixCheck && vixCheck.data.vix_percentile_10y != null ? num(vixCheck.data.vix_percentile_10y, 0) + '%' : '—'],
        ['외국인 63일 누적', flowVal != null ? (flowVal > 0 ? '+' : '') + nfInt.format(Math.round(flowVal)) + '억원' : '—', toneClass(flowVal)],
        ['시가총액 대비', flowRatio != null ? signedPct(flowRatio) : '—', toneClass(flowRatio)]],
-      null, null, vixGuide));
+      null, null, vixGuide, 'vix'));
     // 5. 한·미 M2 (YoY) — 한국·미국·Gap 세 지표를 함께
     var m2 = m2Metrics();
     var m2Pair = '<span class="kpi-pair">' +
@@ -1404,7 +2318,7 @@
       m2Pair, m2sub,
       [['Gap (한−미)', signedPp(m2.gap), toneClass(m2.gap)],
        ['Gap 10Y 백분위', m2.pct10y != null ? num(m2.pct10y, 0) + '%' : '—'],
-       ['전월 대비 Gap', signedPp(m2.gapChange), toneClass(m2.gapChange)]]));
+       ['전월 대비 Gap', signedPp(m2.gapChange), toneClass(m2.gapChange)]], null, null, null, 'm2'));
 
     $('#kpiGrid').innerHTML = out.join('');
   }
@@ -2105,7 +3019,9 @@
   }
 
   function mcCardHtml(opts) {
-    var html = '<div class="mc-card" style="--mc-accent:' + (opts.accent || 'var(--accent)') + '">' +
+    var helpBtn = opts.helpKey ? helpButtonHtml(opts.helpKey, 'help-' + opts.helpKey) : '';
+    var helpBox = opts.helpKey ? '<div class="help-box" id="help-' + opts.helpKey + '" hidden>' + helpBoxHtml(opts.helpKey) + '</div>' : '';
+    var html = '<div class="mc-card" style="--mc-accent:' + (opts.accent || 'var(--accent)') + '">' + helpBtn +
       '<div class="mc-label">' + esc(opts.label) + '</div>' +
       '<div class="mc-big">' + opts.big + '</div>';
     if (opts.sub) html += '<div class="mc-sub2">' + opts.sub + '</div>';
@@ -2114,7 +3030,7 @@
         return '<div class="mc-row"><span>' + esc(r[0]) + '</span><span class="' + (r[2] || '') + '">' + r[1] + '</span></div>';
       }).join('') + '</div>';
     }
-    return html + '</div>';
+    return html + helpBox + '</div>';
   }
 
   function renderMacroCredit() {
@@ -2124,6 +3040,7 @@
     // 카드 1: 미국 실질금리(TIPS 10Y) · 기대인플레(BEI)
     cards.push(mcCardHtml({
       accent: 'var(--c-tips)',
+      helpKey: 'mc-tips',
       label: '미국 10Y TIPS 실질금리',
       big: m.tips.value != null ? num(m.tips.value, 2) + '<span class="unit">%</span>' : '—',
       sub: m.tips.value != null ? esc(m.tips.date || '') + ' · ' + esc(mcPctText(m.tips)) : '관측값 없음',
@@ -2137,6 +3054,7 @@
     // 카드 2: 한·미 단기자금
     cards.push(mcCardHtml({
       accent: 'var(--c-fund)',
+      helpKey: 'mc-spread',
       label: '한·미 단기금리차 (CD 91일 − SOFR)',
       big: m.spread.value != null ? signedPp(m.spread.value, 2) : '—',
       sub: m.spread.value != null ? esc(m.spread.date || '') + ' · ' + esc(mcPctText(m.spread)) : '관측값 없음',
@@ -2151,6 +3069,7 @@
     var hyPct = (m.hy.pct != null) ? ' <i class="mc-pct">' + pctWindowLabel(m.hy).replace(' 백분위', '') + ' ' + num(m.hy.pct, 1) + '%</i>' : '';
     cards.push(mcCardHtml({
       accent: 'var(--c-ccc)',
+      helpKey: 'mc-ccc',
       label: '미국 CCC−HY 스프레드',
       big: m.cccSpread.value != null ? signedPp(m.cccSpread.value, 2) : '—',
       sub: m.cccSpread.value != null ? esc(m.cccSpread.date || '') + ' · ' + esc(mcPctText(m.cccSpread)) : '관측값 없음',
@@ -2355,6 +3274,1089 @@
   }
 
 
+  // ------------------------------------------------------------ v5 렌더
+  // v5 데이터가 있으면(스냅샷 또는 v5 테이블) 실데이터를 그리고, 없으면(라이브 RM-011 전)
+  // v4 화면은 그대로 두고 v5 영역에만 미연동 안내를 표시한다.
+  function v5NumOrNull(v) {
+    if (v == null || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function v5Signed(v, d) {
+    if (v == null || !isFinite(v)) return '—';
+    var dd = d == null ? 2 : d;
+    return (v > 0 ? '+' : '') + num(v, dd);
+  }
+  function v5QualityLabel(q) {
+    if (q === 'validated') return '확정(validated)';
+    if (q === 'provisional_intraday') return '장중 잠정(provisional_intraday)';
+    if (q == null || q === '') return '품질 상태 미표시';
+    return String(q);
+  }
+  function v5LastRow(rows) {
+    var out = null;
+    (rows || []).forEach(function (r) { if (r && r.v != null && isFinite(r.v)) out = r; });
+    return out;
+  }
+  function v5SliceMonths(rows, months) {
+    if (!rows || !rows.length) return [];
+    var last = rows[rows.length - 1].d || '';
+    if (!last) return rows;
+    var start = shiftMonths(last.slice(0, 10), -months);
+    return rows.filter(function (r) { return r.d >= start; });
+  }
+  function v5StateClass(state) {
+    if (state === '안정') return '0';
+    if (state === '정상') return '1';
+    if (state === '경계') return '2';
+    if (state === '위험') return '3';
+    if (state === '심각') return '4';
+    return '1';
+  }
+  function v5Chip(label, value) {
+    return '<span class="stat-chip"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></span>';
+  }
+  function v5EmptyBox(html) {
+    return '<div class="v5-empty">' + html + '</div>';
+  }
+  var V5_PMI_IDS_LOCAL = ['US_PMI_MFG', 'US_PMI_SERVICES', 'US_PMI_MFG_NEW_ORDERS', 'US_PMI_SERVICES_NEW_ORDERS'];
+
+  // ------------------------------------------------------------ v5 모델
+  function v5Model() {
+    var v5 = state.v5;
+    var snap = v5.payload || null;
+    var rep = state.payload || {};
+    var sec = (snap && snap.sections) || null;
+    var m = {
+      linked: !!v5.linked, mode: v5.mode, snapshotId: v5.snapshotId || (v5.meta && v5.meta.snapshot_id) || null,
+      evaluationDate: null, evaluation: null, v4: null, v5cand: null,
+      insights: [], insightCoverage: null,
+      credit: null, liquidity: null, real: null, korea: null, currency: null, gsr: null, quality: null
+    };
+
+    // --- 평가 환율 vs 최신 환율
+    if (snap && snap.evaluation) {
+      var e0 = snap.evaluation;
+      m.evaluation = {
+        evalRate: v5NumOrNull(e0.evaluation_rate), evalDate: e0.evaluation_rate_date || e0.evaluation_date || null,
+        evalQuality: e0.evaluation_rate_quality || null,
+        latestRate: v5NumOrNull(e0.latest_rate), latestDate: e0.latest_rate_date || null,
+        latestQuality: e0.latest_rate_quality || null,
+        note: e0.rates_separated_note || null
+      };
+      m.evaluationDate = e0.evaluation_date || e0.evaluation_rate_date || null;
+    } else if (v5.usdkrw && v5.usdkrw.length) {
+      var rows = v5.usdkrw;
+      var latest = rows[0];
+      var validated = null;
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].quality_status === 'validated') { validated = rows[i]; break; }
+      }
+      if (!validated) validated = latest;
+      m.evaluation = {
+        evalRate: v5NumOrNull(validated.value), evalDate: validated.observation_date,
+        evalQuality: validated.quality_status || null,
+        latestRate: v5NumOrNull(latest.value), latestDate: latest.observation_date,
+        latestQuality: latest.quality_status || null,
+        note: '평가 환율(평가 기준일의 확정 관측값)과 최신 환율(스냅샷 생성 시점의 최신 관측값, 장중 잠정 포함)을 섞지 않습니다. 목표 변화율은 두 기준으로 각각 계산합니다.'
+      };
+      m.evaluationDate = validated.observation_date || null;
+    } else if (v5.meta && v5.meta.evaluation_date) {
+      m.evaluationDate = v5.meta.evaluation_date;
+    }
+
+    // --- v4 운영 점수 vs v5 후보
+    var scoreSrc = (snap && snap.score) ? snap.score : (rep.score || null);
+    if (scoreSrc) {
+      var v4Total = scoreSrc.total != null ? scoreSrc.total : (state.report && state.report.score);
+      m.v4 = {
+        total: v5NumOrNull(v4Total), coverage: v5NumOrNull(scoreSrc.coverage_pct),
+        grade: scoreSrc.grade || (state.report && state.report.grade) || null,
+        gradeAction: scoreSrc.grade_action || null, criteriaVersion: scoreSrc.criteria_version || null
+      };
+    }
+    if (snap && snap.v5_candidate) {
+      var vc = snap.v5_candidate;
+      var cmp = vc.comparison_v4 || {};
+      m.v5cand = {
+        total: v5NumOrNull(vc.total), coverage: v5NumOrNull(vc.coverage_pct),
+        grade: vc.grade || null, gradeAction: vc.grade_action || null,
+        status: vc.operating_status || '운영 미전환(승인 대기)',
+        reflected: !!vc.operating_score_reflected,
+        basisNote: vc.basis_note || (snap.score && snap.score.v5_score_note) || '',
+        rows: cmp.rows || [], dsub: cmp.d_sub_rows || vc.d_sub_items || [],
+        limitations: vc.limitations || []
+      };
+    }
+
+    // --- 통합 인사이트
+    var ins = (sec && sec.insights) ? sec.insights : v5.insights;
+    if (ins && ins.length) {
+      m.insights = ins.slice().sort(function (a, b) { return String(a.ruleId).localeCompare(String(b.ruleId)); });
+    }
+    if (snap && snap.coverage && snap.coverage.insight) m.insightCoverage = snap.coverage.insight;
+
+    // --- 1) 신용 OAS
+    if (sec && sec.credit && sec.credit.available !== false) {
+      var cr = sec.credit;
+      m.credit = {
+        hy: { pct: cr.hy.value_pct, bp: cr.hy.bp, date: cr.hy.date, state: cr.hy.state, chg: cr.hy.change_20d_bp, chgBase: cr.hy.change_20d_base_date, chgLabel: '20관측일' },
+        ccc: { pct: cr.ccc.value_pct, bp: cr.ccc.bp, date: cr.ccc.date, state: cr.ccc.state, chg: cr.ccc.change_20d_bp, chgBase: cr.ccc.change_20d_base_date, chgLabel: '20관측일' },
+        bbb: { pct: cr.bbb.value_pct, bp: cr.bbb.bp, date: cr.bbb.date, state: cr.bbb.state, chg: cr.bbb.change_20d_bp, chgBase: cr.bbb.change_20d_base_date, chgLabel: '20관측일' },
+        percentile: {
+          value: cr.hy_percentile && cr.hy_percentile.value,
+          note: (cr.hy_percentile && cr.hy_percentile.note) || null,
+          inputs: (cr.hy_percentile && cr.hy_percentile.inputs) || null,
+          date: cr.hy_percentile && cr.hy_percentile.date
+        },
+        gaps: {
+          ccc_hy: cr.gaps_bp && cr.gaps_bp.CCC_HY ? cr.gaps_bp.CCC_HY.bp : null,
+          hy_bbb: cr.gaps_bp && cr.gaps_bp.HY_BBB ? cr.gaps_bp.HY_BBB.bp : null,
+          ccc_bbb: cr.gaps_bp && cr.gaps_bp.CCC_BBB ? cr.gaps_bp.CCC_BBB.bp : null
+        },
+        note: cr.note || null
+      };
+    } else if (Object.keys(v5.latest).length) {
+      var L = v5.latest;
+      function stState(id) {
+        var r = L[id];
+        if (!r) return null;
+        var inp = r.inputs || {};
+        return {
+          pct: v5NumOrNull(inp.oas_pct != null ? inp.oas_pct : null),
+          bp: v5NumOrNull(inp.oas_bp != null ? inp.oas_bp : null),
+          date: r.d, state: inp.state || null
+        };
+      }
+      var hyS = stState('US_HY_OAS_STATE') || {};
+      var cccS = stState('US_CCC_OAS_STATE') || {};
+      var bbbS = stState('US_BBB_OAS_STATE') || {};
+      var hyD = L.US_HY_OAS_DELTA_20D, cccD = L.US_CCC_OAS_DELTA_60D;
+      var hyRaw = v5LastRow(v5.raw.US_HY_OAS), cccRaw = v5LastRow(v5.raw.US_CCC_OAS), bbbRaw = v5LastRow(v5.raw.US_BBB_OAS);
+      if (hyS.pct == null && hyRaw) { hyS.pct = hyRaw.v; hyS.bp = hyRaw.v * 100; hyS.date = hyRaw.d; }
+      if (cccS.pct == null && cccRaw) { cccS.pct = cccRaw.v; cccS.bp = cccRaw.v * 100; cccS.date = cccRaw.d; }
+      if (bbbS.pct == null && bbbRaw) { bbbS.pct = bbbRaw.v; bbbS.bp = bbbRaw.v * 100; bbbS.date = bbbRaw.d; }
+      m.credit = {
+        hy: { pct: hyS.pct, bp: hyS.bp, date: hyS.date, state: hyS.state, chg: hyD ? hyD.v : null, chgBase: hyD && hyD.inputs ? hyD.inputs.base_date : null, chgLabel: '20관측일' },
+        ccc: { pct: cccS.pct, bp: cccS.bp, date: cccS.date, state: cccS.state, chg: cccD ? cccD.v : null, chgBase: cccD && cccD.inputs ? cccD.inputs.base_date : null, chgLabel: '60관측일' },
+        bbb: { pct: bbbS.pct, bp: bbbS.bp, date: bbbS.date, state: bbbS.state, chg: null, chgBase: null, chgLabel: '20관측일' },
+        percentile: {
+          value: L.US_HY_OAS_PERCENTILE ? L.US_HY_OAS_PERCENTILE.v : null,
+          note: L.US_HY_OAS_PERCENTILE ? L.US_HY_OAS_PERCENTILE.note : null,
+          inputs: L.US_HY_OAS_PERCENTILE ? L.US_HY_OAS_PERCENTILE.inputs : null,
+          date: L.US_HY_OAS_PERCENTILE ? L.US_HY_OAS_PERCENTILE.d : null
+        },
+        gaps: {
+          ccc_hy: L.US_CCC_HY_OAS_GAP ? L.US_CCC_HY_OAS_GAP.v : null,
+          hy_bbb: L.US_HY_BBB_OAS_GAP ? L.US_HY_BBB_OAS_GAP.v : null,
+          ccc_bbb: L.US_CCC_BBB_OAS_GAP ? L.US_CCC_BBB_OAS_GAP.v : null
+        },
+        note: 'OAS는 신용 위험의 대용 지표이며 순수 부도 확률이 아니다. 5단계 상태 경계는 초기 설정값이다.'
+      };
+    }
+
+    // --- 2) 순유동성
+    if (sec && sec.liquidity && sec.liquidity.available !== false) {
+      var lq = sec.liquidity;
+      m.liquidity = {
+        net: { usd: lq.net_liquidity.usd, billion: lq.net_liquidity.billion_usd, date: lq.net_liquidity.date },
+        change4w: { delta: lq.change_4w.delta, pct: lq.change_4w.pct, baseDate: lq.change_4w.base_date, date: lq.change_4w.date },
+        change13w: { delta: lq.change_13w.delta, pct: lq.change_13w.pct, baseDate: lq.change_13w.base_date },
+        yoy: lq.yoy_pct,
+        contrib: {
+          fed: lq.contribution_4w.fed_usd, tga: lq.contribution_4w.tga_usd,
+          rrp: lq.contribution_4w.rrp_usd, total: lq.contribution_4w.total_usd,
+          baseDate: lq.contribution_4w.base_date, date: lq.contribution_4w.date
+        },
+        components: {
+          fedAssets: lq.components.fed_assets && lq.components.fed_assets.usd,
+          tgaWed: lq.components.tga_wednesday && lq.components.tga_wednesday.usd,
+          onRrp: lq.components.on_rrp && lq.components.on_rrp.usd,
+          reserves: lq.components.bank_reserves && lq.components.bank_reserves.usd
+        },
+        reserves: lq.reserves || null,
+        reservesRatio: lq.reserves_asset_ratio && lq.reserves_asset_ratio.value,
+        alignment: lq.alignment || null,
+        note: lq.note || null
+      };
+    } else if (Object.keys(v5.latest).length) {
+      var Lw = v5.latest;
+      var nlHist = v5.history.US_NET_LIQUIDITY || [];
+      var nlLast = v5LastRow(nlHist) || (Lw.US_NET_LIQUIDITY ? { d: Lw.US_NET_LIQUIDITY.d, v: Lw.US_NET_LIQUIDITY.v } : null);
+      var c4 = Lw.US_NET_LIQUIDITY_4W_CHANGE, c13 = Lw.US_NET_LIQUIDITY_13W_CHANGE;
+      var cFed = Lw.US_NET_LIQUIDITY_4W_CONTRIB_FED, cTga = Lw.US_NET_LIQUIDITY_4W_CONTRIB_TGA;
+      var cRrp = Lw.US_NET_LIQUIDITY_4W_CONTRIB_RRP, cTot = Lw.US_NET_LIQUIDITY_4W_CONTRIB_TOTAL;
+      if (nlLast) {
+        m.liquidity = {
+          net: { usd: nlLast.v, billion: nlLast.v / 1e9, date: nlLast.d },
+          change4w: { delta: c4 ? c4.v : null, pct: c4 && c4.inputs ? c4.inputs.change_rate_pct : null, baseDate: c4 && c4.inputs ? c4.inputs.base_date : null, date: nlLast.d },
+          change13w: { delta: c13 ? c13.v : null, pct: c13 && c13.inputs ? c13.inputs.change_rate_pct : null, baseDate: c13 && c13.inputs ? c13.inputs.base_date : null },
+          yoy: Lw.US_NET_LIQUIDITY_YOY ? Lw.US_NET_LIQUIDITY_YOY.v : null,
+          contrib: {
+            fed: cFed ? cFed.v : null, tga: cTga ? cTga.v : null, rrp: cRrp ? cRrp.v : null,
+            total: cTot ? cTot.v : null,
+            baseDate: c4 && c4.inputs ? c4.inputs.base_date : null, date: nlLast.d
+          },
+          components: (function () {
+            // US_NET_LIQUIDITY inputs의 같은 수요일 정렬값(fed_assets_usd · tga_wednesday_usd · rrp_usd)을 우선한다.
+            var nli = (Lw.US_NET_LIQUIDITY && Lw.US_NET_LIQUIDITY.inputs) || {};
+            return {
+              fedAssets: nli.fed_assets_usd != null ? nli.fed_assets_usd : (v5.rawLatest.US_FED_ASSETS ? v5.rawLatest.US_FED_ASSETS.v : null),
+              tgaWed: nli.tga_wednesday_usd != null ? nli.tga_wednesday_usd : (v5.rawLatest.US_TGA_WEDNESDAY ? v5.rawLatest.US_TGA_WEDNESDAY.v : null),
+              onRrp: nli.rrp_usd != null ? nli.rrp_usd : (v5.rawLatest.US_ON_RRP ? v5.rawLatest.US_ON_RRP.v : null),
+              reserves: v5.rawLatest.US_BANK_RESERVES ? v5.rawLatest.US_BANK_RESERVES.v : null
+            };
+          })(),
+          reserves: { usd: v5.rawLatest.US_BANK_RESERVES ? v5.rawLatest.US_BANK_RESERVES.v : null, change_4w_delta_usd: Lw.US_RESERVES_4W_CHANGE ? Lw.US_RESERVES_4W_CHANGE.v : null, change_4w_rate_pct: Lw.US_RESERVES_4W_CHANGE && Lw.US_RESERVES_4W_CHANGE.inputs ? Lw.US_RESERVES_4W_CHANGE.inputs.change_rate_pct : null },
+          reservesRatio: Lw.US_RESERVES_ASSET_RATIO ? Lw.US_RESERVES_ASSET_RATIO.v : null,
+          alignment: { end: nlLast.d, note: '같은 수요일 WALCL·WDTGAL·RRPONTSYD만 짝짓는다(보간 없음, WTREGEN 주간 평균 미사용).' },
+          note: 'NetLiquidity = FedAssets − TGA − RRP는 연준 공식 지표가 아닌 대용 지표다.'
+        };
+      }
+    }
+
+    // --- 3) 실물경제
+    if (sec && sec.real_economy && sec.real_economy.available !== false) {
+      var re = sec.real_economy;
+      m.real = {
+        sahm: { value: re.sahm_rule.value, date: re.sahm_rule.date, band: re.sahm_rule.band, note: re.sahm_rule.note },
+        initial: {
+          ma4: re.initial_claims.ma4 ? re.initial_claims.ma4.value : null,
+          ma4Date: re.initial_claims.ma4 ? re.initial_claims.ma4.date : null,
+          yoy: re.initial_claims.ma4_yoy_pct ? re.initial_claims.ma4_yoy_pct.value : null,
+          yoyBaseDate: re.initial_claims.ma4_yoy_pct ? re.initial_claims.ma4_yoy_pct.base_date : null,
+          value: re.initial_claims.value, date: re.initial_claims.date
+        },
+        continued: { ma4: re.continued_claims.ma4 ? re.continued_claims.ma4.value : null, date: re.continued_claims.ma4 ? re.continued_claims.ma4.date : null },
+        unemployment: { value: re.unemployment.value, date: re.unemployment.date, chg3m: re.unemployment.change_3m_pp },
+        pmi: re.pmi || [], regime: re.provisional_regime || null,
+        regimeInputs: re.provisional_regime_inputs || null, note: re.note || null
+      };
+    } else if (Object.keys(v5.latest).length) {
+      var Lr = v5.latest;
+      var sahmR = Lr.US_SAHM_RULE, bandR = Lr.US_SAHM_RULE_BAND;
+      var ma4R = Lr.US_INITIAL_CLAIMS_MA4, yoyR = Lr.US_INITIAL_CLAIMS_YOY, contR = Lr.US_CONTINUED_CLAIMS_MA4;
+      var unemp = v5.raw.US_UNEMPLOYMENT || [];
+      var u0 = unemp[0] || null, u3 = unemp[3] || null;
+      var pmiRows = (v5.collection || []).filter(function (r) { return V5_PMI_IDS_LOCAL.indexOf(r.metric_id) >= 0; }).map(function (r) {
+        return { metricId: r.metric_id, catalog_status: 'BLOCKED', status: r.status, value: null, reason: r.message || 'ISM PMI 미확보' };
+      });
+      var sahmVal = sahmR ? sahmR.v : null;
+      var yoyVal = yoyR ? yoyR.v : null;
+      var hyPct = m.credit && m.credit.hy ? m.credit.hy.pct : null;
+      var hyChg = m.credit && m.credit.hy ? m.credit.hy.chg : null;
+      var empBad = (sahmVal != null && sahmVal >= 0.30) || (yoyVal != null && yoyVal >= 15);
+      var crBad = (hyPct != null && hyPct >= 4.0) && (hyChg != null && hyChg >= 25);
+      m.real = {
+        sahm: {
+          value: sahmVal, date: sahmR ? sahmR.d : null,
+          band: (bandR && bandR.inputs && bandR.inputs.band) || (sahmVal == null ? null : (sahmVal < 0.20 ? '안정' : (sahmVal < 0.30 ? '관찰' : (sahmVal < 0.50 ? '경계' : '발동')))),
+          note: sahmR ? sahmR.note : null
+        },
+        initial: {
+          ma4: ma4R ? ma4R.v : null, ma4Date: ma4R ? ma4R.d : null,
+          yoy: yoyVal, yoyBaseDate: yoyR && yoyR.inputs ? yoyR.inputs.base_date : null, value: null, date: null
+        },
+        continued: { ma4: contR ? contR.v : null, date: contR ? contR.d : null },
+        unemployment: { value: u0 ? u0.v : null, date: u0 ? u0.d : null, chg3m: (u0 && u3) ? (u0.v - u3.v) : null },
+        pmi: pmiRows,
+        regime: (empBad || crBad ? '둔화·경계 가능성' : '확장 가능성') + '(' + (empBad ? '고용 악화 신호' : '고용 안정') + '·' + (crBad ? '신용 위험 확대' : '신용 안정') + ', PMI 미확인)',
+        regimeInputs: { criteria: '고용 악화 = Sahm>=0.30%p 또는 실업수당 MA4 YoY>=15%, 신용 위험 확대 = HY OAS>=400bp 및 20관측일 상승>=+25bp', hy_oas_pct: hyPct, hy_oas_20d_bp: hyChg },
+        note: 'PMI 4종이 BLOCKED여서 국면은 고용·신용 두 축만으로 판정한 잠정값이다.'
+      };
+    }
+
+    // --- 4) 한국 펀더멘털
+    if (sec && sec.korea && sec.korea.available !== false) {
+      var ko = sec.korea;
+      m.korea = {
+        caGdp: { value: ko.current_account.ca_gdp_ratio.value, date: ko.current_account.ca_gdp_ratio.date },
+        caTtm: { value: ko.current_account.ca_ttm.value, date: ko.current_account.ca_ttm.date },
+        caTtmChg: { value: ko.current_account.ca_ttm_change.value, changePct: ko.current_account.ca_ttm_change.inputs && ko.current_account.ca_ttm_change.inputs.change_pct, date: ko.current_account.ca_ttm_change.date },
+        exportsYoy: { value: ko.exports.exports_yoy.value, date: ko.exports.exports_yoy.date },
+        exports3m: { value: ko.exports.exports_3m_yoy.value },
+        semiconContrib: { value: ko.exports.semicon_contribution.value, date: ko.exports.semicon_contribution.date },
+        semiconYoy: { value: ko.exports.semicon_exports_yoy.value },
+        semiconShare: { value: ko.exports.semicon_export_share.value },
+        extDebt: { value: ko.external.ext_debt_reserves_ratio.value, date: ko.external.ext_debt_reserves_ratio.date, changeQoq: ko.external.ext_debt_reserves_ratio.change_qoq_pp },
+        fxRes3m: { value: ko.external.fx_reserves_3m_change.value },
+        fxResYoy: { value: ko.external.fx_reserves_yoy.value },
+        importCover: { value: ko.external.import_coverage_months.value }
+      };
+    } else if (Object.keys(v5.latest).length) {
+      var Lk = v5.latest;
+      var extHist = v5.history.KR_EXT_DEBT_RESERVES_RATIO || [];
+      var extLast = extHist[extHist.length - 1], extPrev = extHist[extHist.length - 2];
+      var caGdpR = Lk.KR_CA_GDP_RATIO, caTtmR = Lk.KR_CA_TTM, caChgR = Lk.KR_CA_TTM_CHANGE;
+      m.korea = {
+        caGdp: { value: caGdpR ? caGdpR.v : null, date: caGdpR ? caGdpR.d : null },
+        caTtm: { value: caTtmR ? caTtmR.v : null, date: caTtmR ? caTtmR.d : null },
+        caTtmChg: { value: caChgR ? caChgR.v : null, changePct: caChgR && caChgR.inputs ? caChgR.inputs.change_pct : null, date: caChgR ? caChgR.d : null },
+        exportsYoy: { value: Lk.KR_EXPORTS_YOY ? Lk.KR_EXPORTS_YOY.v : null, date: Lk.KR_EXPORTS_YOY ? Lk.KR_EXPORTS_YOY.d : null },
+        exports3m: { value: Lk.KR_EXPORTS_3M_YOY ? Lk.KR_EXPORTS_3M_YOY.v : null },
+        semiconContrib: { value: Lk.KR_SEMICON_CONTRIBUTION ? Lk.KR_SEMICON_CONTRIBUTION.v : null, date: Lk.KR_SEMICON_CONTRIBUTION ? Lk.KR_SEMICON_CONTRIBUTION.d : null },
+        semiconYoy: { value: Lk.KR_SEMICON_EXPORTS_YOY ? Lk.KR_SEMICON_EXPORTS_YOY.v : null },
+        semiconShare: { value: Lk.KR_SEMICON_EXPORT_SHARE ? Lk.KR_SEMICON_EXPORT_SHARE.v : null },
+        extDebt: {
+          value: Lk.KR_EXT_DEBT_RESERVES_RATIO ? Lk.KR_EXT_DEBT_RESERVES_RATIO.v : null,
+          date: Lk.KR_EXT_DEBT_RESERVES_RATIO ? Lk.KR_EXT_DEBT_RESERVES_RATIO.d : null,
+          changeQoq: (extLast && extPrev) ? (extLast.v - extPrev.v) : null
+        },
+        fxRes3m: { value: Lk.KR_FX_RESERVES_3M_CHANGE ? Lk.KR_FX_RESERVES_3M_CHANGE.v : null },
+        fxResYoy: { value: Lk.KR_FX_RESERVES_YOY ? Lk.KR_FX_RESERVES_YOY.v : null },
+        importCover: { value: Lk.KR_IMPORT_COVERAGE_MONTHS ? Lk.KR_IMPORT_COVERAGE_MONTHS.v : null }
+      };
+    }
+
+    // --- 5) 글로벌 통화
+    if (sec && sec.currency && sec.currency.available !== false) {
+      var cu = sec.currency;
+      var rel = cu.krw_rel_strength || {};
+      m.currency = {
+        index: {
+          value: cu.asia_fx_index.value, date: cu.asia_fx_index.date, change20: cu.asia_fx_index.change_20d_pct,
+          baseDate: cu.asia_fx_index.base_date, baseValues: cu.asia_fx_index.base_values,
+          normalized: cu.asia_fx_index.normalized_components, note: cu.asia_fx_index.note
+        },
+        rel: {
+          d20: rel.KRW_REL_STRENGTH_20D ? rel.KRW_REL_STRENGTH_20D.value : null,
+          d60: rel.KRW_REL_STRENGTH_60D ? rel.KRW_REL_STRENGTH_60D.value : null,
+          d120: rel.KRW_REL_STRENGTH_120D ? rel.KRW_REL_STRENGTH_120D.value : null,
+          d252: rel.KRW_REL_STRENGTH_252D ? rel.KRW_REL_STRENGTH_252D.value : null,
+          date: rel.KRW_REL_STRENGTH_20D ? rel.KRW_REL_STRENGTH_20D.date : null
+        },
+        cnyNote: cu.cny_substitute_note || null,
+        dxy: cu.dxy || null, broad: cu.broad_dollar || null,
+        gap: cu.dxy_broad_return_gap_20d ? cu.dxy_broad_return_gap_20d.value : null,
+        gapInputs: cu.dxy_broad_return_gap_20d ? cu.dxy_broad_return_gap_20d.inputs : null,
+        note: cu.note || null
+      };
+    } else if (Object.keys(v5.latest).length) {
+      var Lc = v5.latest;
+      var idxR = Lc.ASIA_FX_INDEX;
+      var idxHist = v5.history.ASIA_FX_INDEX || [];
+      var idxInputs = (idxR && idxR.inputs) || {};
+      var baseVals = idxInputs.base_values || { CNY: 8.2765, JPY: 102.83, TWD: 31.71 };
+      var baseDate = idxInputs.base_date || '2005-01-03';
+      var norm = {};
+      if (v5.rawLatest.USDCNY) norm.CNY = 100 * v5.rawLatest.USDCNY.v / baseVals.CNY;
+      if (v5.rawLatest.USDJPY) norm.JPY = 100 * v5.rawLatest.USDJPY.v / baseVals.JPY;
+      if (v5.rawLatest.FX_USD_TWD) norm.TWD = 100 * v5.rawLatest.FX_USD_TWD.v / baseVals.TWD;
+      var chg20 = null;
+      if (idxHist.length > 20) chg20 = (idxHist[idxHist.length - 1].v / idxHist[idxHist.length - 21].v - 1) * 100;
+      var gapR = Lc.DXY_BROAD_RETURN_GAP;
+      var defCnh = v5.defs && v5.defs.FX_USD_CNH;
+      m.currency = {
+        index: {
+          value: idxR ? idxR.v : null, date: idxR ? idxR.d : null, change20: chg20,
+          baseDate: baseDate, baseValues: baseVals, normalized: norm,
+          note: idxR ? idxR.note : null
+        },
+        rel: {
+          d20: Lc.KRW_REL_STRENGTH_20D ? Lc.KRW_REL_STRENGTH_20D.v : null,
+          d60: Lc.KRW_REL_STRENGTH_60D ? Lc.KRW_REL_STRENGTH_60D.v : null,
+          d120: Lc.KRW_REL_STRENGTH_120D ? Lc.KRW_REL_STRENGTH_120D.v : null,
+          d252: Lc.KRW_REL_STRENGTH_252D ? Lc.KRW_REL_STRENGTH_252D.v : null,
+          date: Lc.KRW_REL_STRENGTH_20D ? Lc.KRW_REL_STRENGTH_20D.d : null
+        },
+        cnyNote: 'FX_USD_CNH는 BLOCKED(무료·허가 출처 없음)로 역내 CNY(FX_USD_CNY)를 위안 축에 쓴다. CNH와 CNY는 같지 않다.' + (defCnh && defCnh.limitation ? ' ' + defCnh.limitation : ''),
+        dxy: null, broad: null,
+        gap: gapR ? gapR.v : null,
+        gapInputs: gapR ? gapR.inputs : null,
+        note: '광의 달러지수(DTWEXBGS)에는 원화가 포함될 수 있어 기계적 상관에 유의한다.'
+      };
+    }
+
+    // --- 6) 금은비
+    if (sec && sec.precious_metal && sec.precious_metal.available !== false) {
+      var pm = sec.precious_metal;
+      m.gsr = {
+        value: pm.gsr.value, date: pm.gsr.date, change20: pm.gsr.change_20d_pct, change20Base: pm.gsr.change_20d_base_date,
+        gold: pm.gold ? pm.gold.usd : null, silver: pm.silver ? pm.silver.usd : null,
+        stats10: (pm.period_stats && pm.period_stats['10Y']) || null,
+        daily20: pm.daily_20y || null,
+        monthly20: pm.monthly_20y_reference || null,
+        threshold: pm.threshold_signal || null,
+        note: pm.note || null
+      };
+    } else if (Object.keys(v5.latest).length) {
+      var Lg = v5.latest;
+      var gsrHist = v5.history.GOLD_SILVER_RATIO || [];
+      var gsrLast = v5LastRow(gsrHist);
+      var gsrR = Lg.GOLD_SILVER_RATIO;
+      var gsrChg20 = null;
+      if (gsrHist.length > 20) gsrChg20 = (gsrHist[gsrHist.length - 1].v / gsrHist[gsrHist.length - 21].v - 1) * 100;
+      function inp(id) { return Lg[id] && Lg[id].inputs ? Lg[id].inputs : {}; }
+      var s10 = {
+        mean: Lg.GSR_MEAN_10Y ? Lg.GSR_MEAN_10Y.v : null,
+        median: Lg.GSR_MEDIAN_10Y ? Lg.GSR_MEDIAN_10Y.v : null,
+        percentile: Lg.GSR_PERCENTILE_10Y ? Lg.GSR_PERCENTILE_10Y.v : null,
+        stdev: Lg.GSR_STDEV_10Y ? Lg.GSR_STDEV_10Y.v : null,
+        zscore: Lg.GSR_ZSCORE_10Y ? Lg.GSR_ZSCORE_10Y.v : null,
+        zlabel: inp('GSR_ZSCORE_10Y').zlabel || (Lg.GSR_ZSCORE_LEVEL_10Y && Lg.GSR_ZSCORE_LEVEL_10Y.note) || null,
+        window_start: inp('GSR_PERCENTILE_10Y').window_start || inp('GSR_MEAN_10Y').window_start || null,
+        n: inp('GSR_PERCENTILE_10Y').n || inp('GSR_MEAN_10Y').n || null,
+        date: Lg.GSR_PERCENTILE_10Y ? Lg.GSR_PERCENTILE_10Y.d : null
+      };
+      var d20 = null;
+      if (gsrHist.length) {
+        var first = gsrHist[0], last = gsrHist[gsrHist.length - 1];
+        var years = (Date.parse(last.d + 'T00:00:00Z') - Date.parse(first.d + 'T00:00:00Z')) / (365.25 * 86400000);
+        d20 = {
+          status: years < 20 ? 'INSUFFICIENT_HISTORY' : 'VALID',
+          start: first.d, end: last.d, observations: gsrHist.length,
+          actual_years: Math.round(years * 10) / 10,
+          note: years < 20 ? ('일별 공통 관측 이력 ' + first.d + '~ (' + (Math.round(years * 10) / 10) + '년, ' + nfInt.format(gsrHist.length) + '관측) < 20년 — 일별 20년 통계를 만들지 않는다(INSUFFICIENT_HISTORY).') : null
+        };
+      }
+      var m20p = Lg.GSR_MONTHLY_20Y_PERCENTILE, m20m = Lg.GSR_MONTHLY_20Y_MEAN;
+      var gsrInputs = gsrR && gsrR.inputs ? gsrR.inputs : {};
+      m.gsr = {
+        value: gsrLast ? gsrLast.v : null, date: gsrLast ? gsrLast.d : null, change20: gsrChg20,
+        gold: v5NumOrNull(gsrInputs.gold_usd), silver: v5NumOrNull(gsrInputs.silver_usd),
+        stats10: s10, daily20: d20,
+        monthly20: { percentile: m20p ? { value: m20p.v, date: m20p.d } : null, mean: m20m ? { value: m20m.v, date: m20m.d } : null },
+        threshold: Lg.GSR_THRESHOLD_SIGNAL ? { zone: Lg.GSR_THRESHOLD_SIGNAL.note, percentile_10y: Lg.GSR_THRESHOLD_SIGNAL.inputs ? Lg.GSR_THRESHOLD_SIGNAL.inputs.percentile_10y : null } : null,
+        note: 'Z-score·백분위는 평균 회귀를 보장하지 않으며 자동 매매에 쓰지 않는다. 기간 평균은 일별 GSR의 산술평균이다.'
+      };
+    }
+
+    // --- 데이터 품질
+    if (snap && snap.data_quality) {
+      var dq = snap.data_quality;
+      var derived = dq.derived_status || [];
+      var dNa = 0, dHist = 0;
+      derived.forEach(function (d) {
+        if (d.status === 'NOT_EVALUABLE') dNa += 1;
+        else if (d.status === 'INSUFFICIENT_HISTORY') dHist += 1;
+      });
+      m.quality = {
+        mode: 'snapshot',
+        counts: dq.counts || null, totalMetrics: (dq.metrics || []).length,
+        derivedTotal: derived.length, derivedNa: dNa, derivedHist: dHist,
+        note: dq.note || null
+      };
+    } else if (v5.collection && v5.collection.length) {
+      var cnt = { valid: 0, insufficient: 0, notEval: 0, other: 0 };
+      v5.collection.forEach(function (r) {
+        if (r.status === 'VALID') cnt.valid += 1;
+        else if (r.status === 'INSUFFICIENT_HISTORY') cnt.insufficient += 1;
+        else if (r.status === 'NOT_EVALUABLE') cnt.notEval += 1;
+        else cnt.other += 1;
+      });
+      m.quality = {
+        mode: 'tables', counts: cnt, totalMetrics: v5.collection.length,
+        note: '원천 지표 수집 상태(collection_state) 기준 집계입니다.'
+      };
+    }
+
+    return m;
+  }
+
+  // ------------------------------------------------------------ SVG 미니 차트
+  // v5 패널 차트는 <canvas>를 쓰지 않는다(기존 Chart.js 캔버스 8개 계약을 그대로 유지). 가벼운 SVG 선 그래프.
+  function svgLineChart(el, seriesList, opts) {
+    if (!el) return;
+    opts = opts || {};
+    var W = 600, H = 140, padL = 6, padR = 6, padT = 8, padB = 8;
+    var all = [];
+    seriesList.forEach(function (s) {
+      (s.rows || []).forEach(function (r) {
+        var v = r.v * (s.scale == null ? 1 : s.scale);
+        if (r.v != null && isFinite(v)) all.push({ d: r.d, v: v });
+      });
+    });
+    if (!all.length) {
+      el.innerHTML = '<div class="v5-empty v5-chart-empty">' + esc(opts.empty || '관측값이 없습니다.') + '</div>';
+      return;
+    }
+    var minD = all[0].d, maxD = all[0].d, ymin = Infinity, ymax = -Infinity;
+    all.forEach(function (r) {
+      if (r.d < minD) minD = r.d;
+      if (r.d > maxD) maxD = r.d;
+      if (r.v < ymin) ymin = r.v;
+      if (r.v > ymax) ymax = r.v;
+    });
+    var xmin = Date.parse(minD + 'T00:00:00Z'), xmax = Date.parse(maxD + 'T00:00:00Z');
+    if (!isFinite(xmin) || !isFinite(xmax)) { xmin = 0; xmax = all.length; }
+    if (ymin === ymax) { ymin -= 1; ymax += 1; }
+    var pad = (ymax - ymin) * 0.08;
+    ymin -= pad; ymax += pad;
+    function X(d, idx) {
+      var t = Date.parse(d + 'T00:00:00Z');
+      if (!isFinite(t)) t = idx;
+      if (xmax === xmin) return (padL + W - padR) / 2;
+      return padL + (t - xmin) / (xmax - xmin) * (W - padL - padR);
+    }
+    function Y(v) { return padT + (1 - (v - ymin) / (ymax - ymin)) * (H - padT - padB); }
+    var grid = '';
+    for (var g = 0; g < 3; g++) {
+      var gy = padT + (H - padT - padB) * g / 2;
+      grid += '<line class="s-grid" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '"/>';
+    }
+    var lines = '';
+    seriesList.forEach(function (s) {
+      var rows = (s.rows || []).filter(function (r) { return r.v != null && isFinite(r.v * (s.scale == null ? 1 : s.scale)); });
+      if (!rows.length) return;
+      var step = Math.max(1, Math.ceil(rows.length / 400));
+      var pts = [];
+      for (var i = 0; i < rows.length; i += step) {
+        pts.push(X(rows[i].d, i).toFixed(1) + ',' + Y(rows[i].v * (s.scale == null ? 1 : s.scale)).toFixed(1));
+      }
+      var last = rows[rows.length - 1];
+      if (step > 1) pts.push(X(last.d, rows.length - 1).toFixed(1) + ',' + Y(last.v * (s.scale == null ? 1 : s.scale)).toFixed(1));
+      lines += '<path class="sl ' + esc(s.cls || '') + '" d="M' + pts.join(' L') + '"/>';
+    });
+    var legend = (seriesList || []).filter(function (s) { return s.rows && s.rows.length; }).map(function (s) {
+      return '<span><i class="' + esc(s.cls || '') + '"></i>' + esc(s.label || '') + '</span>';
+    }).join('');
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' +
+      esc(opts.label || '추이 차트') + '">' + grid + lines + '</svg>' +
+      '<div class="v5-chart-legend">' + legend +
+      '<span>' + esc(minD) + ' ~ ' + esc(maxD) + '</span>' +
+      '<span>최소 ' + esc(num(ymin, 1)) + ' · 최대 ' + esc(num(ymax, 1)) + '</span></div>';
+  }
+
+  // ------------------------------------------------------------ v5 상단 비교
+  function renderV5Top(m) {
+    var st = $('#v5TopStatus');
+    var notice = $('#v5NotLinked');
+    if (m.mode === 'snapshot' || m.mode === 'tables') {
+      st.textContent = m.mode === 'snapshot'
+        ? ('v5 연동됨 · 스냅샷 ' + (m.snapshotId ? String(m.snapshotId).slice(0, 8) + '…' : '') + (m.evaluationDate ? ' · 평가 기준일 ' + m.evaluationDate : ''))
+        : ('v5 연동됨(평가 스냅샷 없음) · 평가 기준일 ' + (m.evaluationDate || '—'));
+      st.className = 'v5-status-badge is-linked';
+      notice.hidden = true;
+      notice.textContent = '';
+    } else {
+      st.textContent = 'v5 미연동 (RM-011 대기)';
+      st.className = 'v5-status-badge is-off';
+      notice.hidden = false;
+      notice.innerHTML = '<b>v5 미연동</b> — Supabase에 v5 확장 DDL(<code>RM-011</code>)이 아직 적용되지 않아 ' +
+        '<code>evaluation_snapshots</code>·<code>insight_results</code>·<code>derived_observations</code>·<code>collection_state</code>·<code>metric_definitions</code>를 읽지 못했습니다. ' +
+        '기존 v4 데이터(<code>reports</code>·<code>rolling_windows</code>·<code>observations</code>)는 그대로 표시하며, v5 테이블이 생기면 이 영역에 v5 후보 점수·통합 인사이트·거시 패널이 자동으로 표시됩니다.';
+    }
+
+    var ev = m.evaluation;
+    var ratesHtml;
+    if (ev && (ev.evalRate != null || ev.latestRate != null)) {
+      ratesHtml =
+        '<div class="v5-rate-cell"><div class="v5-rate-k">평가 환율 (Evaluation FX)</div>' +
+        '<div class="v5-rate-v">' + (ev.evalRate != null ? nf2.format(ev.evalRate) : '—') + '<span class="unit">원</span></div>' +
+        '<div class="v5-rate-d">' + esc(ev.evalDate || '—') + ' · ' + esc(v5QualityLabel(ev.evalQuality)) + '</div></div>' +
+        '<div class="v5-vs">vs</div>' +
+        '<div class="v5-rate-cell"><div class="v5-rate-k">최신 환율 (Latest FX)</div>' +
+        '<div class="v5-rate-v">' + (ev.latestRate != null ? nf2.format(ev.latestRate) : '—') + '<span class="unit">원</span></div>' +
+        '<div class="v5-rate-d">' + esc(ev.latestDate || '—') + ' · ' + esc(v5QualityLabel(ev.latestQuality)) + '</div></div>';
+    } else {
+      ratesHtml = v5EmptyBox('평가·최신 환율 관측값을 읽지 못했습니다.');
+    }
+    $('#v5RatesBody').innerHTML = ratesHtml;
+    $('#v5RatesNote').textContent = (ev && ev.note) ||
+      '평가 환율(평가 기준일의 확정 관측값)과 최신 환율(스냅샷 생성 시점의 최신 관측값, 장중 잠정 포함)을 섞지 않습니다.';
+
+    var v4 = m.v4, vc = m.v5cand;
+    var cmp = '';
+    if (v4) {
+      cmp += '<div class="v5-score-cell"><div class="v5-score-k">v4 운영 점수 <span class="v5-chip">CRITERIA_V4</span></div>' +
+        '<div class="v5-score-v v4">' + (v4.total != null ? nf2.format(v4.total) : '—') + '<span class="unit">/ 100</span></div>' +
+        '<div class="v5-score-sub">포괄률 ' + (v4.coverage != null ? num(v4.coverage, 0) + '%' : '—') +
+        (v4.grade ? ' · ' + esc(v4.grade) : '') + (v4.gradeAction ? ' · ' + esc(v4.gradeAction) : '') + '</div></div>';
+    } else {
+      cmp += '<div class="v5-score-cell"><div class="v5-score-k">v4 운영 점수</div><div class="v5-score-v v4">—</div><div class="v5-score-sub">보고서 점수 없음</div></div>';
+    }
+    cmp += '<div class="v5-vs">vs</div>';
+    if (vc) {
+      cmp += '<div class="v5-score-cell"><div class="v5-score-k">v5 후보 <span class="v5-chip warn">' + esc(vc.status) + '</span></div>' +
+        '<div class="v5-score-v v5">' + (vc.total != null ? nf2.format(vc.total) : '—') + '<span class="unit">/ 100</span></div>' +
+        '<div class="v5-score-sub">포괄률 ' + (vc.coverage != null ? num(vc.coverage, 0) + '%' : '—') +
+        (vc.grade ? ' · ' + esc(vc.grade) : '') + (vc.gradeAction ? ' · ' + esc(vc.gradeAction) : '') + '</div></div>';
+    } else {
+      cmp += '<div class="v5-score-cell"><div class="v5-score-k">v5 후보</div><div class="v5-score-v v5">—</div>' +
+        '<div class="v5-score-sub">미연동 — 평가 스냅샷(evaluation_snapshots) 연동 후 표시</div></div>';
+    }
+    $('#v5CompareBody').innerHTML = cmp;
+
+    var rowsHtml = '';
+    if (vc && vc.rows && vc.rows.length) {
+      rowsHtml = vc.rows.map(function (r) {
+        var d = r.delta != null ? ((r.delta > 0 ? '+' : '') + num(r.delta, 2)) : '—';
+        return '<div class="v5-cmp-row" data-code="' + esc(r.code) + '">' +
+          '<span class="v5-cmp-code">' + esc(r.code) + '</span>' +
+          '<span class="v5-cmp-name">' + esc(CAT_SHORT[r.code] || r.name || '') + '</span>' +
+          '<span class="v5-cmp-delta">Δ ' + esc(d) + '</span>' +
+          '<span class="v5-cmp-vals">v4 ' + num(r.v4_score, 2) + ' / ' + num(r.v4_evaluable_points, 0) +
+          ' → v5 ' + num(r.v5_score, 2) + ' / ' + num(r.v5_evaluable_points, 0) + '</span></div>';
+      }).join('');
+    } else if (m.linked) {
+      rowsHtml = v5EmptyBox('v5 후보 항목별 비교는 평가 스냅샷(evaluation_snapshots) 연동 후 표시됩니다.');
+    }
+    $('#v5CompareRows').innerHTML = rowsHtml;
+
+    var dsubHtml = '';
+    var dsubCap = $('#v5DsubCaption');
+    if (vc && vc.dsub && vc.dsub.length) {
+      dsubCap.textContent = 'D 후보 D1~D5 (10년 후보 창 백분위 P)';
+      dsubHtml = vc.dsub.map(function (r) {
+        var meta = [];
+        if (r.v5_percentile_pct != null) meta.push('P ' + num(r.v5_percentile_pct, 1) + '%');
+        if (r.v5_formula) meta.push(r.v5_formula);
+        if (r.v5_points != null) meta.push(num(r.v5_points, 2) + ' / ' + num(r.v5_weight, 0) + '점');
+        return '<div class="v5-dsub-row" data-code="' + esc(r.code) + '">' +
+          '<span class="v5-dsub-code">' + esc(r.code) + '</span>' +
+          '<span class="v5-dsub-name">' + esc(r.name || '') + '</span>' +
+          '<span class="v5-dsub-meta">' + esc(meta.join(' · ')) + '</span></div>';
+      }).join('');
+    } else {
+      dsubCap.textContent = '';
+    }
+    $('#v5DsubRows').innerHTML = dsubHtml;
+
+    var noteEl = $('#v5CompareNote');
+    if (vc) {
+      noteEl.textContent = 'Δ = v5 − v4. ' + (vc.basisNote || 'v5 후보 점수는 운영 점수(CRITERIA_V4)에 반영하지 않습니다.') +
+        ' · 운영 상태: ' + vc.status;
+    } else if (m.linked) {
+      noteEl.textContent = 'v5 후보 비교는 평가 스냅샷(evaluation_snapshots) 연동 후 표시됩니다.';
+    } else {
+      noteEl.textContent = 'v5 후보 점수는 평가 스냅샷(evaluation_snapshots) 연동 후 표시됩니다. 표시되는 v4 운영 점수는 기존 reports 기준입니다.';
+    }
+  }
+
+  // ------------------------------------------------------------ v5 통합 인사이트
+  function v5EvValue(e) {
+    var v = e.value;
+    if (v == null) return '';
+    var unit = String(e.unit || '');
+    if (unit === 'USD') {
+      if (Math.abs(v) >= 1e9) return num(v / 1e9, 1) + '십억 USD';
+      return nfInt.format(Math.round(v)) + ' USD';
+    }
+    if (unit === 'percent') return num(v, 2) + '%';
+    if (unit === 'percent point') return num(v, 2) + '%p';
+    if (unit === 'percentile (0-100)') return num(v, 1) + '%';
+    return num(v, 2) + (unit ? ' ' + unit : '');
+  }
+  function v5EvidenceHtml(e) {
+    var head = '<span class="ev-m">' + esc(e.metricId || '') + '</span> ';
+    if (e.direction === 'NOT_EVALUABLE') {
+      return '<li>' + head + '<span class="ev-na">NOT_EVALUABLE</span> ' +
+        '<span class="ev-d">' + esc(e.note || '평가 불가') + '</span></li>';
+    }
+    var parts = [];
+    if (e.value != null) parts.push('<span class="ev-v">' + esc(v5EvValue(e)) + '</span>');
+    if (e.direction) parts.push(esc(e.direction));
+    if (e.change != null) {
+      parts.push((e.change > 0 ? '+' : '') + num(e.change, 2) + (e.changeUnit ? ' ' + esc(e.changeUnit) : ''));
+    }
+    var date = e.observationDate
+      ? '<span class="ev-date v5-ev-date">관측일 ' + esc(e.observationDate) + '</span>'
+      : '<span class="ev-date v5-ev-date">관측일 —</span>';
+    var unitShort = { 'percent': '%', 'percent point': '%p', 'point': 'pt', 'percentile': '%', 'bp': 'bp' };
+    var thUnit = e.unit ? (unitShort[e.unit] || e.unit) : '';
+    var th = e.threshold != null
+      ? ' · 임계 ±' + num(e.threshold, 2) + (thUnit ? ' ' + esc(thUnit) : '')
+      : '';
+    return '<li>' + head + parts.join(' · ') + ' · ' + date + th +
+      (e.note ? '<div class="ev-d">' + esc(e.note) + '</div>' : '') + '</li>';
+  }
+  function v5InsightCardHtml(ins) {
+    var st = String(ins.status || '').toLowerCase();
+    var ev = (ins.evidence || []).map(v5EvidenceHtml).join('');
+    var lim = (ins.limitations || []).map(function (x) { return '• ' + x; }).join(' ');
+    return '<article class="v5-insight" data-rule="' + esc(ins.ruleId) + '" data-status="' + esc(ins.status) + '">' +
+      '<div class="v5-insight-side"><span class="v5-insight-id">' + esc(ins.ruleId) + '</span>' +
+      '<span class="v5-status status-' + esc(st) + '">' + esc(ins.status) + '</span>' +
+      '<span class="v5-sev">' + esc(ins.severity || '') + '</span></div>' +
+      '<div class="v5-insight-main"><h3 class="v5-insight-title">' + esc(ins.title || '') + '</h3>' +
+      '<div class="v5-insight-meta">평가일 ' + esc(ins.evaluationDate || '—') + ' · 규칙 v' + esc(ins.ruleVersion || '—') +
+      ' · 유형 ' + esc(ins.statementType || '—') + ' · 포괄률 ' + (ins.coverage != null ? num(ins.coverage, 1) + '%' : '—') + '</div>' +
+      (ev ? '<ul class="v5-evidence">' + ev + '</ul>' : '') +
+      (lim ? '<div class="v5-limits"><b>한계</b><span>' + esc(lim) + '</span></div>' : '') +
+      '</div></article>';
+  }
+  function renderV5Insights(m) {
+    var list = $('#v5InsightList');
+    var cov = $('#v5InsightsCoverage');
+    var sub = $('#v5InsightsSub');
+    if (!list) return;
+    if (!m.insights.length) {
+      list.innerHTML = v5EmptyBox(m.linked
+        ? 'insight_results에 MACRO-01~10 평가 결과가 없습니다.'
+        : 'v5 미연동 — 통합 인사이트(MACRO-01~10)는 Supabase v5 확장 DDL(RM-011) 연동 후 표시됩니다.');
+      cov.textContent = '—';
+      sub.textContent = 'v5 거시 규칙 엔진 · 규칙별 상태와 근거·관측일·한계';
+      return;
+    }
+    var c = m.insightCoverage;
+    var subParts = [];
+    if (m.evaluationDate) subParts.push('평가 기준일 ' + m.evaluationDate);
+    if (c) {
+      cov.textContent = '조건 포괄률 ' + num(c.condition_coverage_pct, 1) + '% (' + c.conditions_evaluable + '/' + c.conditions_total + ') · 규칙 ' + c.rules_evaluable + '/' + c.rules_total;
+      subParts.push('조건 포괄률 ' + num(c.condition_coverage_pct, 1) + '% (' + c.conditions_evaluable + '/' + c.conditions_total + ')');
+      subParts.push('규칙 평가 가능 ' + c.rules_evaluable + '/' + c.rules_total);
+    } else {
+      var te = 0, tr = 0, na = 0;
+      m.insights.forEach(function (x) {
+        if (x.status === 'TRIGGERED') tr += 1;
+        else if (x.status === 'NOT_TRIGGERED') te += 1;
+        else na += 1;
+      });
+      cov.textContent = 'TRIGGERED ' + tr + ' · NOT_TRIGGERED ' + te + ' · NOT_EVALUABLE ' + na;
+    }
+    subParts.push('ISM PMI 미확보로 PMI 필요 조건은 NOT_EVALUABLE');
+    sub.textContent = subParts.join(' · ');
+    list.innerHTML = m.insights.map(v5InsightCardHtml).join('');
+  }
+
+  // ------------------------------------------------------------ v5 거시 패널 6종
+  function renderV5Credit(m) {
+    var body = $('#v5CreditBody'), chartEl = $('#v5CreditChart'), foot = $('#v5CreditFoot'), legend = $('#v5CreditLegend');
+    if (legend) legend.innerHTML = '';
+    var c = m.credit;
+    if (!c) {
+      body.innerHTML = v5EmptyBox('신용 OAS 지표를 읽지 못했습니다.');
+      chartEl.innerHTML = '';
+      foot.textContent = '';
+      return;
+    }
+    function metric(o, label) {
+      if (!o) return '';
+      var st = v5StateClass(o.state);
+      return '<div class="v5-metric"><div class="v5-metric-k">' + esc(label) +
+        (o.state ? ' <span class="v5-state state-' + st + '">' + esc(o.state) + '</span>' : '') + '</div>' +
+        '<div class="v5-metric-v">' + (o.bp != null ? nfInt.format(Math.round(o.bp)) : '—') + '<span class="unit">bp</span></div>' +
+        '<div class="v5-metric-s">' + (o.pct != null ? num(o.pct, 2) + '%p' : '—') + (o.date ? ' · ' + esc(o.date) : '') +
+        (o.chg != null ? ' · ' + esc(o.chgLabel || '20관측일') + ' ' + (o.chg > 0 ? '+' : '') + num(o.chg, 0) + 'bp' : '') + '</div></div>';
+    }
+    var pct = c.percentile ? c.percentile.value : null;
+    var pin = (c.percentile && c.percentile.inputs) || {};
+    var basis = '';
+    if (pin.basis_years != null) {
+      basis = '가용 ' + num(pin.basis_years, 2) + '년(' + (pin.history_start || '—') + '~, ' + (pin.n != null ? nfInt.format(pin.n) : '—') + '관측) 기준';
+    } else if (pin.n != null) {
+      basis = (pin.history_start || '—') + '~ (' + nfInt.format(pin.n) + '관측) 기준';
+    }
+    var html = '<div class="v5-metric-grid">' +
+      metric(c.hy, 'HY (High Yield)') + metric(c.ccc, 'CCC 이하') + metric(c.bbb, 'BBB') +
+      '<div class="v5-metric v5-metric-accent"><div class="v5-metric-k">HY OAS 3년 백분위</div>' +
+      '<div class="v5-metric-v">' + (pct != null ? num(pct, 1) + '<span class="unit">%</span>' : '—') + '</div>' +
+      '<div class="v5-metric-s">' + esc(basis || '가용 3년 기준 백분위') + '</div></div></div>';
+    var chips = [];
+    if (c.gaps && c.gaps.ccc_hy != null) chips.push(v5Chip('CCC−HY', nfInt.format(Math.round(c.gaps.ccc_hy)) + 'bp'));
+    if (c.gaps && c.gaps.hy_bbb != null) chips.push(v5Chip('HY−BBB', nfInt.format(Math.round(c.gaps.hy_bbb)) + 'bp'));
+    if (c.gaps && c.gaps.ccc_bbb != null) chips.push(v5Chip('CCC−BBB', nfInt.format(Math.round(c.gaps.ccc_bbb)) + 'bp'));
+    body.innerHTML = html + (chips.length ? '<div class="v5-chips">' + chips.join('') + '</div>' : '');
+
+    var raw = state.v5.raw || {};
+    var slid = function (rows) { return v5SliceMonths(rows || [], 36); };
+    svgLineChart(chartEl, [
+      { cls: 's-c-credit-hy', label: 'HY', rows: slid(raw.US_HY_OAS), scale: 100 },
+      { cls: 's-c-credit-ccc', label: 'CCC', rows: slid(raw.US_CCC_OAS), scale: 100 },
+      { cls: 's-c-credit-bbb', label: 'BBB', rows: slid(raw.US_BBB_OAS), scale: 100 }
+    ], { label: '신용 OAS 3년 추이 (bp)', empty: '신용 OAS 3년 추이 관측값이 없습니다.' });
+
+    var pnote = (c.percentile && c.percentile.note) ||
+      '실제 가용 3년 기준 백분위 — 10년 목표 이력 미달(INSUFFICIENT_HISTORY)이라 장기 백분위로 해석하지 않습니다.';
+    foot.textContent = pnote + ' · ' + (c.note || 'OAS는 신용 위험의 대용 지표이며 순수 부도 확률이 아닙니다.');
+  }
+
+  function renderV5Liquidity(m) {
+    var body = $('#v5LiquidityBody'), contrib = $('#v5LiquidityContrib'), chartEl = $('#v5LiquidityChart'), foot = $('#v5LiquidityFoot');
+    var l = m.liquidity;
+    if (!l) {
+      body.innerHTML = v5EmptyBox('순유동성 지표를 읽지 못했습니다.');
+      contrib.innerHTML = ''; chartEl.innerHTML = ''; foot.textContent = '';
+      return;
+    }
+    var html = '<div class="v5-metric-grid">' +
+      '<div class="v5-metric"><div class="v5-metric-k">순유동성 (수요일 기준)</div>' +
+      '<div class="v5-metric-v">' + (l.net && l.net.billion != null ? num(l.net.billion, 1) : '—') + '<span class="unit">십억 USD</span></div>' +
+      '<div class="v5-metric-s">' + esc(l.net && l.net.date ? l.net.date : '—') + ' · WALCL − WDTGAL − RRPONTSYD</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">4주 변화</div>' +
+      '<div class="v5-metric-v ' + toneClass(l.change4w && l.change4w.delta) + '">' +
+      (l.change4w && l.change4w.delta != null ? exactSigned(l.change4w.delta / 1e9, 1) : '—') + '<span class="unit">십억 USD</span></div>' +
+      '<div class="v5-metric-s">' + (l.change4w && l.change4w.pct != null ? signedPct(l.change4w.pct) : '—') +
+      (l.change4w && l.change4w.baseDate ? ' · ' + esc(l.change4w.baseDate) + ' → ' + esc(l.change4w.date || '') : '') +
+      (l.change13w && l.change13w.delta != null ? ' · 13주 ' + exactSigned(l.change13w.delta / 1e9, 1) + ' (' + (l.change13w.pct != null ? signedPct(l.change13w.pct) : '—') + ')' : '') + '</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">지급준비금</div>' +
+      '<div class="v5-metric-v">' + (l.reserves && l.reserves.usd != null ? num(l.reserves.usd / 1e9, 1) : (l.components && l.components.reserves != null ? num(l.components.reserves / 1e9, 1) : '—')) + '<span class="unit">십억 USD</span></div>' +
+      '<div class="v5-metric-s">' + (l.reserves && l.reserves.change_4w_delta_usd != null ? '4주 ' + exactSigned(l.reserves.change_4w_delta_usd / 1e9, 1) + ' (' + (l.reserves.change_4w_rate_pct != null ? signedPct(l.reserves.change_4w_rate_pct) : '—') + ')' : '주간 평균') + '</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">지급준비금 / 연준 자산</div>' +
+      '<div class="v5-metric-v">' + (l.reservesRatio != null ? num(l.reservesRatio, 1) + '<span class="unit">%</span>' : '—') + '</div>' +
+      '<div class="v5-metric-s">연준 총자산 ' + (l.components && l.components.fedAssets != null ? num(l.components.fedAssets / 1e9, 1) : '—') +
+      ' · TGA(수요일) ' + (l.components && l.components.tgaWed != null ? num(l.components.tgaWed / 1e9, 1) : '—') +
+      ' · ON RRP ' + (l.components && l.components.onRrp != null ? num(l.components.onRrp / 1e9, 2) : '—') + '십억 USD</div></div></div>';
+    body.innerHTML = html;
+
+    var cf = l.contrib || {};
+    var vals = [cf.fed, cf.tga, cf.rrp].filter(function (v) { return v != null; }).map(function (v) { return Math.abs(v); });
+    var maxAbs = Math.max.apply(null, vals.concat([1]));
+    function row(label, usd) {
+      if (usd == null) return '';
+      var b = usd / 1e9;
+      var w = Math.min(100, Math.abs(b) / maxAbs * 100);
+      return '<div class="v5-contrib-row"><span>' + esc(label) + '</span>' +
+        '<div class="v5-contrib-bar"><i class="' + (b < 0 ? 'neg' : '') + '" style="width:' + w.toFixed(1) + '%"></i></div>' +
+        '<b class="' + toneClass(b) + '">' + exactSigned(b, 1) + ' 십억</b></div>';
+    }
+    var contribHtml = '<div class="v5-metric-k" style="margin-top:2px">4주 기여도 (' +
+      esc(cf.baseDate || '—') + ' → ' + esc(cf.date || '—') + ')</div>' +
+      row('Fed 자산', cf.fed) + row('TGA (−ΔTGA)', cf.tga) + row('RRP (−ΔRRP)', cf.rrp) +
+      (cf.total != null ? '<div class="v5-contrib-row"><span><b>합계</b></span><span></span><b>' + exactSigned(cf.total / 1e9, 1) + ' 십억</b></div>' : '');
+    contrib.innerHTML = contribHtml;
+
+    var hist = v5SliceMonths(state.v5.history.US_NET_LIQUIDITY || [], 36);
+    svgLineChart(chartEl, [{ cls: 's-c-liq', label: '순유동성(수요일)', rows: hist, scale: 1e-9 }],
+      { label: '순유동성 추이 (십억 USD, 수요일 기준)', empty: '순유동성 추이 이력이 없습니다.' });
+
+    var alignNote = (l.alignment && l.alignment.note) || '같은 수요일 WALCL·WDTGAL·RRPONTSYD만 짝짓는다(보간 없음, WTREGEN 주간 평균 미사용).';
+    foot.textContent = alignNote + ' ' + (l.note || 'NetLiquidity = FedAssets − TGA − RRP는 연준 공식 지표가 아닌 대용 지표입니다.');
+  }
+
+  function exactSigned(v, d) {
+    if (v == null || !isFinite(v)) return '—';
+    var dd = d == null ? 1 : d;
+    return (v > 0 ? '+' : '') + num(v, dd);
+  }
+
+  function renderV5Real(m) {
+    var body = $('#v5RealBody'), chartEl = $('#v5RealChart'), foot = $('#v5RealFoot');
+    var r = m.real;
+    if (!r) {
+      body.innerHTML = v5EmptyBox('실물경제 지표를 읽지 못했습니다.');
+      chartEl.innerHTML = ''; foot.textContent = '';
+      return;
+    }
+    var pmiNa = (r.pmi || []).filter(function (p) { return p.status === 'NOT_EVALUABLE' || (p.value == null); });
+    var pmiHasValue = (r.pmi || []).filter(function (p) { return p.value != null; });
+    var pmiText = '';
+    if (pmiHasValue.length) {
+      pmiText = pmiHasValue.map(function (p) { return p.metricId + ' ' + num(p.value, 2); }).join(' · ');
+    } else if (pmiNa.length) {
+      pmiText = 'NOT_EVALUABLE';
+    } else {
+      pmiText = '—';
+    }
+    var pmiSub = pmiNa.length
+      ? 'ISM PMI 미확보 — 무료·자동·허가 수집 불가(BLOCKED), 임의 대체 없음(' + pmiNa.map(function (p) { return p.metricId; }).join(', ') + ')'
+      : (r.note || 'PMI 상태 정보 없음');
+    var sahm = r.sahm || {};
+    var ini = r.initial || {};
+    var une = r.unemployment || {};
+    var html = '<div class="v5-metric-grid">' +
+      '<div class="v5-metric"><div class="v5-metric-k">Sahm Rule' + (sahm.band ? ' <span class="v5-chip">' + esc(sahm.band) + '</span>' : '') + '</div>' +
+      '<div class="v5-metric-v">' + (sahm.value != null ? num(sahm.value, 2) + '<span class="unit">%p</span>' : '—') + '</div>' +
+      '<div class="v5-metric-s">' + esc(sahm.date || '—') + ' · 기준 0.20 관찰 · 0.30 경계 · 0.50 발동</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">신규 실업수당 4주 평균</div>' +
+      '<div class="v5-metric-v">' + (ini.ma4 != null ? nfInt.format(Math.round(ini.ma4)) : '—') + '<span class="unit">명</span></div>' +
+      '<div class="v5-metric-s">' + esc(ini.ma4Date || '—') + (ini.yoy != null ? ' · YoY ' + num(ini.yoy, 2) + '%' : '') + '</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">실업률</div>' +
+      '<div class="v5-metric-v">' + (une.value != null ? num(une.value, 1) + '<span class="unit">%</span>' : '—') + '</div>' +
+      '<div class="v5-metric-s">' + esc(une.date || '—') + (une.chg3m != null ? ' · 3개월 ' + signedPp(une.chg3m, 2) : '') +
+      (r.continued && r.continued.ma4 != null ? ' · 계속 수급 MA4 ' + nfInt.format(Math.round(r.continued.ma4)) + '명' : '') + '</div></div>' +
+      '<div class="v5-metric v5-metric-muted"><div class="v5-metric-k">ISM PMI 4종</div>' +
+      '<div class="v5-metric-v small">' + esc(pmiText) + '</div>' +
+      '<div class="v5-metric-s">' + esc(pmiSub) + '</div></div></div>';
+    var chips = [];
+    if (r.regime) chips.push(v5Chip('잠정 국면', r.regime));
+    body.innerHTML = html + (chips.length ? '<div class="v5-chips">' + chips.join('') + '</div>' : '');
+
+    var hist = v5SliceMonths(state.v5.history.US_SAHM_RULE || [], 36);
+    svgLineChart(chartEl, [{ cls: 's-c-real', label: 'Sahm Rule(%p)', rows: hist }],
+      { label: 'Sahm Rule 추이 (%p, 월간)', empty: 'Sahm Rule 이력이 없습니다.' });
+
+    foot.textContent = 'Sahm 직접 산출 = 실업률 3개월 평균 − 직전 12개월 최저 3개월 평균(수정 UNRATE 기준, 실시간 발표값과 다를 수 있음). ' +
+      '실업수당은 신규 청구 4주 평균의 전년 동기 대비 ±15% 기준입니다. ' + (r.note || 'PMI 4종이 BLOCKED여서 국면은 고용·신용 두 축만으로 판정한 잠정값입니다.');
+  }
+
+  function renderV5Korea(m) {
+    var body = $('#v5KoreaBody'), chartEl = $('#v5KoreaChart'), foot = $('#v5KoreaFoot');
+    var k = m.korea;
+    if (!k) {
+      body.innerHTML = v5EmptyBox('한국 펀더멘털 지표를 읽지 못했습니다.');
+      chartEl.innerHTML = ''; foot.textContent = '';
+      return;
+    }
+    var html = '<div class="v5-metric-grid">' +
+      '<div class="v5-metric"><div class="v5-metric-k">경상수지 / GDP (LTM)</div>' +
+      '<div class="v5-metric-v">' + (k.caGdp.value != null ? num(k.caGdp.value, 2) + '<span class="unit">%</span>' : '—') + '</div>' +
+      '<div class="v5-metric-s">' + esc(k.caGdp.date || '—') +
+      (k.caTtm.value != null ? ' · TTM ' + num(k.caTtm.value / 1e9, 1) + '십억 USD' : '') +
+      (k.caTtmChg.changePct != null ? ' (' + signedPct(k.caTtmChg.changePct) + ')' : '') + '</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">반도체 기여도</div>' +
+      '<div class="v5-metric-v ' + toneClass(k.semiconContrib.value) + '">' + (k.semiconContrib.value != null ? exactSigned(k.semiconContrib.value, 2) + '<span class="unit">%p</span>' : '—') + '</div>' +
+      '<div class="v5-metric-s">' + esc(k.semiconContrib.date || '—') +
+      (k.semiconYoy.value != null ? ' · 반도체 수출 YoY ' + signedPct(k.semiconYoy.value) : '') +
+      (k.semiconShare.value != null ? ' · 비중 ' + num(k.semiconShare.value, 2) + '%' : '') + '</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">단기외채 / 외환보유액</div>' +
+      '<div class="v5-metric-v">' + (k.extDebt.value != null ? num(k.extDebt.value, 2) + '<span class="unit">%</span>' : '—') + '</div>' +
+      '<div class="v5-metric-s">' + esc(k.extDebt.date || '—') +
+      (k.extDebt.changeQoq != null ? ' · 전분기 대비 ' + signedPp(k.extDebt.changeQoq, 2) : '') + '</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">수출 YoY · 외환보유액</div>' +
+      '<div class="v5-metric-v small">수출 ' + (k.exportsYoy.value != null ? signedPct(k.exportsYoy.value) : '—') +
+      ' (3M ' + (k.exports3m.value != null ? signedPct(k.exports3m.value) : '—') + ')</div>' +
+      '<div class="v5-metric-s">외환보유액 3M ' + (k.fxRes3m.value != null ? signedPct(k.fxRes3m.value) : '—') +
+      ' · YoY ' + (k.fxResYoy.value != null ? signedPct(k.fxResYoy.value) : '—') +
+      (k.importCover.value != null ? ' · 수입 커버 ' + num(k.importCover.value, 2) + '개월' : '') + '</div></div></div>';
+    body.innerHTML = html;
+
+    var hist = state.v5.history.KR_CA_GDP_RATIO || [];
+    var lastD = hist.length ? hist[hist.length - 1].d : null;
+    var sl = lastD ? hist.filter(function (r) { return r.d >= shiftMonths(String(lastD).slice(0, 10), -60); }) : hist;
+    svgLineChart(chartEl, [{ cls: 's-c-korea', label: '경상수지 / GDP (%)', rows: sl }],
+      { label: '경상수지 / GDP 추이 (%, 분기)', empty: '경상수지 / GDP 이력이 없습니다.' });
+
+    foot.textContent = '경상수지/GDP는 동일 분기말 기준 4분기 경상수지 ÷ 4분기 원화 명목 GDP의 분기평균환율 USD 환산액 × 100입니다. ' +
+      '단기외채/보유액은 같은 분기말 기준이며 외환보유액은 평가손익으로도 변합니다. 반도체 기여도는 전체 수출 증가율에 대한 반도체 수출의 기여(%p)입니다.';
+  }
+
+  function renderV5Currency(m) {
+    var body = $('#v5CurrencyBody'), chartEl = $('#v5CurrencyChart'), foot = $('#v5CurrencyFoot');
+    var c = m.currency;
+    if (!c) {
+      body.innerHTML = v5EmptyBox('글로벌 통화 지표를 읽지 못했습니다.');
+      chartEl.innerHTML = ''; foot.textContent = '';
+      return;
+    }
+    var idx = c.index || {};
+    var rel = c.rel || {};
+    var nm = idx.normalized || {};
+    var html = '<div class="v5-metric-grid">' +
+      '<div class="v5-metric"><div class="v5-metric-k">아시아 FX 바스켓 (vs USD) <span class="v5-chip warn">CNY 대체</span></div>' +
+      '<div class="v5-metric-v">' + (idx.value != null ? num(idx.value, 2) : '—') + '</div>' +
+      '<div class="v5-metric-s">' + esc(idx.date || '—') +
+      (idx.change20 != null ? ' · 20D ' + signedPct(idx.change20) : '') +
+      ' · 100 = ' + esc(idx.baseDate || '2005-01-03') + ' · 상승=아시아 통화 약세</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">원화 상대강도 (20D)</div>' +
+      '<div class="v5-metric-v ' + toneClass(rel.d20) + '">' + (rel.d20 != null ? exactSigned(rel.d20, 2) + '<span class="unit">로그%p</span>' : '—') + '</div>' +
+      '<div class="v5-metric-s">' + esc(rel.date || '—') + ' · 양수=원화 상대 강세 · 60D ' + (rel.d60 != null ? exactSigned(rel.d60, 2) : '—') +
+      ' · 120D ' + (rel.d120 != null ? exactSigned(rel.d120, 2) : '—') + ' · 252D ' + (rel.d252 != null ? exactSigned(rel.d252, 2) : '—') + '</div></div></div>';
+    var chips = [];
+    if (nm.CNY != null) chips.push(v5Chip('CNY(대체) 정규화', num(nm.CNY, 2)));
+    if (nm.JPY != null) chips.push(v5Chip('JPY 정규화', num(nm.JPY, 2)));
+    if (nm.TWD != null) chips.push(v5Chip('TWD 정규화', num(nm.TWD, 2)));
+    var gi = c.gapInputs || {};
+    if (gi.dxy_return_pct != null) chips.push(v5Chip('DXY 20D', signedPct(gi.dxy_return_pct)));
+    if (gi.broad_return_pct != null) chips.push(v5Chip('광의 달러 20D', signedPct(gi.broad_return_pct)));
+    if (c.gap != null) chips.push(v5Chip('DXY−광의 20D', exactSigned(c.gap, 2) + '%p'));
+    body.innerHTML = html + (chips.length ? '<div class="v5-chips">' + chips.join('') + '</div>' : '');
+
+    var hist = v5SliceMonths(state.v5.history.ASIA_FX_INDEX || [], 36);
+    svgLineChart(chartEl, [{ cls: 's-c-currency', label: '아시아 FX 바스켓 (100=2005-01-03)', rows: hist }],
+      { label: '아시아 FX 바스켓 추이', empty: '아시아 FX 바스켓 이력이 없습니다.' });
+
+    var cnyNote = c.cnyNote || 'FX_USD_CNH는 BLOCKED(무료·허가 출처 없음)로 역내 CNY(FX_USD_CNY)를 위안 축에 쓴다. CNH와 CNY는 같지 않다.';
+    foot.textContent = cnyNote + (c.note ? ' ' + c.note : ' 광의 달러지수(DTWEXBGS)에는 원화가 포함될 수 있어 기계적 상관에 유의한다.');
+  }
+
+  function renderV5Gsr(m) {
+    var body = $('#v5GsrBody'), chartEl = $('#v5GsrChart'), foot = $('#v5GsrFoot');
+    var g = m.gsr;
+    if (!g) {
+      body.innerHTML = v5EmptyBox('금은비 지표를 읽지 못했습니다.');
+      chartEl.innerHTML = ''; foot.textContent = '';
+      return;
+    }
+    var s10 = g.stats10 || {};
+    var d20 = g.daily20 || {};
+    var m20 = g.monthly20 || {};
+    var isInsuff = d20.status === 'INSUFFICIENT_HISTORY';
+    var d20Years = d20.actual_years != null ? num(d20.actual_years, 1) + '년' : '—';
+    var html = '<div class="v5-metric-grid">' +
+      '<div class="v5-metric"><div class="v5-metric-k">금은비 (XAU/XAG)</div>' +
+      '<div class="v5-metric-v">' + (g.value != null ? num(g.value, 2) : '—') + '</div>' +
+      '<div class="v5-metric-s">' + esc(g.date || '—') +
+      (g.gold != null ? ' · 금 $' + nf2.format(g.gold) : '') + (g.silver != null ? ' / 은 $' + nf2.format(g.silver) : '') +
+      (g.change20 != null ? ' · 20D ' + signedPct(g.change20) : '') + '</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">10Y 통계 (일별)</div>' +
+      '<div class="v5-metric-v">' + (s10.percentile != null ? num(s10.percentile, 1) + '<span class="unit">% 백분위</span>' : '—') + '</div>' +
+      '<div class="v5-metric-s">평균 ' + (s10.mean != null ? num(s10.mean, 2) : '—') + ' · 중앙값 ' + (s10.median != null ? num(s10.median, 2) : '—') +
+      ' · Z ' + (s10.zscore != null ? num(s10.zscore, 2) : '—') + (s10.zlabel ? '(' + esc(s10.zlabel) + ')' : '') +
+      (s10.window_start ? ' · ' + esc(s10.window_start) + '~' : '') + (s10.n != null ? ' (' + nfInt.format(s10.n) + '관측)' : '') + '</div></div>' +
+      '<div class="v5-metric v5-metric-muted"><div class="v5-metric-k">20Y 통계 (일별)</div>' +
+      '<div class="v5-metric-v small">' + esc(isInsuff ? 'INSUFFICIENT_HISTORY' : (d20.status || '—')) + '</div>' +
+      '<div class="v5-metric-s">' + (isInsuff
+        ? '일별 금·은 공통 관측 이력 ' + esc((d20.start || '—') + '~') + ' (' + esc(d20Years) + (d20.observations != null ? ', ' + nfInt.format(d20.observations) + '관측' : '') + ') &lt; 20년 — 일별 20년 통계를 만들지 않음(임의 대체 없음)'
+        : '일별 공통 관측 이력으로 20년 창을 채웁니다.') + '</div></div>' +
+      '<div class="v5-metric"><div class="v5-metric-k">20Y 참고 (월평균·별도)</div>' +
+      '<div class="v5-metric-v">' + (m20.percentile && m20.percentile.value != null ? num(m20.percentile.value, 1) + '<span class="unit">% 월평균 백분위</span>' : '—') + '</div>' +
+      '<div class="v5-metric-s">' + esc(m20.percentile && m20.percentile.date ? m20.percentile.date : '—') +
+      (m20.mean && m20.mean.value != null ? ' · 월평균 평균 ' + num(m20.mean.value, 2) : '') +
+      ' · 월평균 고시가 기반 참고값 — 일별 GSR 통계와 분리</div></div></div>';
+    body.innerHTML = html;
+
+    var hist = v5SliceMonths(state.v5.history.GOLD_SILVER_RATIO || [], 36);
+    svgLineChart(chartEl, [{ cls: 's-c-gsr', label: '금은비 (Gold/Silver)', rows: hist }],
+      { label: '금은비 3년 추이', empty: '금은비 이력이 없습니다.' });
+
+    foot.textContent = (g.note || 'Z-score·백분위는 평균 회귀를 보장하지 않으며 자동 매매에 쓰지 않는다. 기간 평균은 일별 GSR의 산술평균이다.') +
+      ' 일별 20Y 통계는 공통 관측 이력 부족으로 만들지 않았고, 월평균 20Y 값은 별도 참고입니다.';
+  }
+
+  function renderV5Macro(m) {
+    var bodies = ['#v5CreditBody', '#v5LiquidityBody', '#v5RealBody', '#v5KoreaBody', '#v5CurrencyBody', '#v5GsrBody'];
+    var charts = ['#v5CreditChart', '#v5LiquidityChart', '#v5RealChart', '#v5KoreaChart', '#v5CurrencyChart', '#v5GsrChart'];
+    var foots = ['#v5CreditFoot', '#v5LiquidityFoot', '#v5RealFoot', '#v5KoreaFoot', '#v5CurrencyFoot', '#v5GsrFoot'];
+    if (!m.linked) {
+      bodies.forEach(function (sel) {
+        var el = $(sel);
+        if (el) el.innerHTML = v5EmptyBox('v5 미연동 — Supabase v5 확장 DDL(RM-011) 연동 후 이 패널의 실데이터가 표시됩니다.');
+      });
+      charts.forEach(function (sel) { var el = $(sel); if (el) el.innerHTML = ''; });
+      foots.forEach(function (sel) { var el = $(sel); if (el) el.textContent = ''; });
+      var extra = ['#v5LiquidityContrib', '#v5CreditLegend', '#v5DsubRows'];
+      extra.forEach(function (sel) { var el = $(sel); if (el) el.innerHTML = ''; });
+      return;
+    }
+    renderV5Credit(m);
+    renderV5Liquidity(m);
+    renderV5Real(m);
+    renderV5Korea(m);
+    renderV5Currency(m);
+    renderV5Gsr(m);
+  }
+
+  function renderV5Quality(m) {
+    var qEl = $('#v5qQuality'), cEl = $('#v5qCounts'), dEl = $('#v5qEvalDate'), sEl = $('#v5qSnapshot');
+    if (!qEl) return;
+    if (!m.linked) {
+      qEl.textContent = 'v5 미연동(RM-011 대기)';
+      cEl.textContent = '—';
+      dEl.textContent = '—';
+      sEl.textContent = '—';
+      return;
+    }
+    var q = m.quality;
+    if (!q) {
+      qEl.textContent = '—'; cEl.textContent = '—';
+    } else if (q.mode === 'snapshot' && q.counts) {
+      qEl.textContent = 'VALID ' + (q.counts.VALID != null ? q.counts.VALID : '—') +
+        ' · NOT_EVALUABLE ' + (q.counts.NOT_EVALUABLE != null ? q.counts.NOT_EVALUABLE : '—') +
+        (q.totalMetrics ? ' (원천 ' + q.totalMetrics + ')' : '');
+      cEl.textContent = '파생 미생성 ' + q.derivedTotal + ' (ISM PMI 파생 ' + q.derivedNa + ' · 일별 20Y 이력부족 ' + q.derivedHist + ')';
+    } else if (q.mode === 'tables' && q.counts) {
+      qEl.textContent = 'VALID ' + q.counts.valid + ' · NOT_EVALUABLE ' + q.counts.notEval +
+        ' · INSUFFICIENT_HISTORY ' + q.counts.insufficient + ' (원천 ' + q.totalMetrics + ')';
+      cEl.textContent = '평가 스냅샷 연동 시 파생 미생성 집계 표시';
+    }
+    dEl.textContent = m.evaluationDate || '—';
+    sEl.textContent = m.snapshotId || '—';
+  }
+
+  function renderV5() {
+    var v5 = state.v5;
+    if (!v5.loaded) {
+      var st = $('#v5TopStatus');
+      if (st && !state.v5.loading) st.textContent = 'v5 확인 중…';
+      return;
+    }
+    var m = v5Model();
+    renderV5Top(m);
+    renderV5Insights(m);
+    renderV5Macro(m);
+    renderV5Quality(m);
+  }
   function renderFooter() {
     var row = state.report || {};
     var p = state.payload || {};
@@ -2603,6 +4605,66 @@
     ]));
     L.push('');
 
+    // ---------------- v5 요약 (v5 테이블 연동 시 실데이터, 미연동 시 안내만)
+    var v5m = v5Model();
+    L.push('## 10. v5 거시지표·통합 인사이트');
+    L.push('');
+    if (!v5m.linked) {
+      L.push('- v5 미연동(RM-011 대기): Supabase v5 확장 테이블이 아직 없어 v5 요약은 비어 있습니다. 기존 v4 데이터는 정상 표시됩니다.');
+      L.push('');
+    } else {
+      var ev5 = v5m.evaluation || {};
+      if (ev5.evalRate != null) {
+        L.push('- 평가 환율: ' + nf2.format(ev5.evalRate) + '원 (' + (ev5.evalDate || '—') + ') · 최신 환율: ' + nf2.format(ev5.latestRate) + '원 (' + (ev5.latestDate || '—') + ') — 기준일 분리');
+      }
+      if (v5m.v4 && v5m.v5cand) {
+        L.push('- v4 운영 점수: ' + nf2.format(v5m.v4.total) + '점 / 100 (포괄률 ' + num(v5m.v4.coverage, 0) + '%) · v5 후보: ' + nf2.format(v5m.v5cand.total) + '점 / 100 (포괄률 ' + num(v5m.v5cand.coverage, 0) + '%) — ' + (v5m.v5cand.status || ''));
+      } else if (v5m.v4) {
+        L.push('- v4 운영 점수: ' + nf2.format(v5m.v4.total) + '점 / 100 (포괄률 ' + num(v5m.v4.coverage, 0) + '%) · v5 후보: 미연동(평가 스냅샷 없음)');
+      }
+      if (v5m.insights && v5m.insights.length) {
+        L.push('');
+        L = L.concat(mdTable(['규칙', '상태', '제목', '근거(관측일)', '한계'], v5m.insights.map(function (ins) {
+          var evTxt = (ins.evidence || []).map(function (e) {
+            if (e.direction === 'NOT_EVALUABLE') return (e.metricId || '') + ': NOT_EVALUABLE(' + (e.note || '평가 불가') + ')';
+            return (e.metricId || '') + ' ' + v5EvValue(e) + (e.observationDate ? '@' + e.observationDate : '');
+          }).join('; ');
+          return [ins.ruleId, ins.status, ins.title || '', evTxt, (ins.limitations || []).join(' ')];
+        })));
+      }
+      L.push('');
+      var v5Rows = [];
+      var cr5 = v5m.credit;
+      if (cr5) {
+        v5Rows.push(['신용 OAS', 'HY ' + num(cr5.hy.bp, 0) + 'bp (' + num(cr5.hy.pct, 2) + '%p, ' + (cr5.hy.state || '—') + ') · CCC ' + num(cr5.ccc.bp, 0) + 'bp · BBB ' + num(cr5.bbb.bp, 0) + 'bp', 'HY 3년 백분위 ' + num(cr5.percentile.value, 1) + '% (가용 3년, INSUFFICIENT_HISTORY)']);
+      }
+      var lq5 = v5m.liquidity;
+      if (lq5) {
+        v5Rows.push(['순유동성', num(lq5.net.billion, 1) + '십억 USD (' + (lq5.net.date || '—') + ' 수요일 기준) · 4주 ' + exactSigned(lq5.change4w.delta / 1e9, 1) + '십억 (' + signedPct(lq5.change4w.pct) + ')', '4주 기여 Fed ' + exactSigned(lq5.contrib.fed / 1e9, 1) + ' · TGA ' + exactSigned(lq5.contrib.tga / 1e9, 1) + ' · RRP ' + exactSigned(lq5.contrib.rrp / 1e9, 1) + ' · WTREGEN 미사용']);
+      }
+      var re5 = v5m.real;
+      if (re5) {
+        v5Rows.push(['실물경제', 'Sahm ' + num(re5.sahm.value, 2) + '%p (' + (re5.sahm.band || '—') + ') · 신규 실업수당 MA4 ' + num(re5.initial.ma4, 0) + '명 (YoY ' + num(re5.initial.yoy, 2) + '%)', 'ISM PMI 4종 NOT_EVALUABLE (ISM PMI 미확보) · 잠정 국면 ' + (re5.regime || '—')]);
+      }
+      var ko5 = v5m.korea;
+      if (ko5) {
+        v5Rows.push(['한국 펀더멘털', '경상수지/GDP ' + num(ko5.caGdp.value, 2) + '% · 반도체 기여도 ' + exactSigned(ko5.semiconContrib.value, 2) + '%p · 단기외채/보유액 ' + num(ko5.extDebt.value, 2) + '%', '수출 YoY ' + signedPct(ko5.exportsYoy.value) + ' · 외환보유액 3M ' + signedPct(ko5.fxRes3m.value)]);
+      }
+      var cu5 = v5m.currency;
+      if (cu5) {
+        v5Rows.push(['글로벌 통화', '아시아 FX 바스켓 ' + num(cu5.index.value, 2) + ' (CNY 대체) · 원화 상대강도 20D ' + exactSigned(cu5.rel.d20, 2) + ' 로그%p', 'FX_USD_CNH BLOCKED → CNY 대체(CNH와 CNY는 다름)']);
+      }
+      var gs5 = v5m.gsr;
+      if (gs5) {
+        v5Rows.push(['금은비', num(gs5.value, 2) + ' · 10Y 백분위 ' + num(gs5.stats10 && gs5.stats10.percentile, 1) + '% · 20D ' + signedPct(gs5.change20), '일별 20Y ' + ((gs5.daily20 && gs5.daily20.status) || '—') + ' (이력부족) · 월평균 20Y 별도 참고']);
+      }
+      v5Rows.push(['데이터 품질·스냅샷', (v5m.quality && v5m.quality.mode === 'snapshot' && v5m.quality.counts ? ('VALID ' + v5m.quality.counts.VALID + ' · NOT_EVALUABLE ' + v5m.quality.counts.NOT_EVALUABLE) : '수집 상태 집계'), '스냅샷 ID ' + (v5m.snapshotId || '—') + ' · 평가 기준일 ' + (v5m.evaluationDate || '—')]);
+      L = L.concat(mdTable(['v5 영역', '값', '해석·한계'], v5Rows));
+      L.push('');
+      L.push('- v5 후보 점수는 운영 점수(CRITERIA_V4)·등급·환전 전략에 반영하지 않습니다(운영 미전환·승인 대기). 결측 항목은 0점이 아니라 미평가이며 ISM PMI·일별 20Y 통계는 값을 지어내지 않습니다.');
+      L.push('');
+    }
+
     L.push('## 참고');
     L.push('- 이 스냅샷은 표시·참고용이며 매수·매도 신호가 아니다. 매력도 점수는 투자 성공 확률이 아니라 현재 가격대의 상대적 위치를 재는 값이다.');
     L.push('- 실질금리·기대인플레·신용·단기자금은 매력도 점수·적정환율 회귀·백테스트에 반영되지 않는 배경 지표다.');
@@ -2745,7 +4807,7 @@
   function bindEvents() {
     $('#loginForm').addEventListener('submit', handleLogin);
     $('#themeBtn').addEventListener('click', toggleTheme);
-    $('#refreshBtn').addEventListener('click', function () { state.loaded = false; state.mc.loaded = false; loadAll(); });
+    $('#refreshBtn').addEventListener('click', function () { state.loaded = false; state.mc.loaded = false; resetV5State(); loadAll(); });
     var copyBtn = $('#copyMdBtn');
     if (copyBtn) copyBtn.addEventListener('click', function () { copyMarkdown(); });
     var copyClose = $('#copyBoxClose');
@@ -2755,6 +4817,7 @@
       state.session = null;
       state.loaded = false;
       state.mc.loaded = false;
+      resetV5State();
       Object.keys(state.charts).forEach(function (k) { state.charts[k].destroy(); delete state.charts[k]; });
       hideCopyBox();
       showLogin();
@@ -2798,6 +4861,8 @@
   // ------------------------------------------------------------------ 시작
   async function start() {
     refreshThemeButton();
+    initHelpBoxes();
+    bindHelpEvents();
     if (typeof Chart !== 'undefined') {
       Chart.register(crosshairPlugin);
       Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
@@ -2826,6 +4891,9 @@
     buildMarkdown: buildMarkdown,
     copyMarkdown: copyMarkdown,
     loadMacroCredit: loadMacroCredit,
+    loadV5: loadV5,
+    v5Model: v5Model,
+    renderV5: renderV5,
     fetchSeries: fetchSeries,
     mcMetrics: mcMetrics,
     lastMarkdown: null
