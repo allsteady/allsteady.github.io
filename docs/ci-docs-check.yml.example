@@ -1,0 +1,47 @@
+# allsteady.github.io 문서 검증 — GitHub Actions 예시
+#
+# 사용법: 이 파일을 `.github/workflows/docs-check.yml` 로 복사해 커밋하면 켜집니다.
+#   (`.example` 확장자라 지금은 실행되지 않습니다. 이 저장소에는 아직 CI 설정이 없습니다.)
+#
+# 하는 일: 훅을 `git commit --no-verify`로 건너뛴 커밋도 같은 규칙으로 검사합니다.
+#   --ci 모드는 문서를 고치지 않으므로 "완료 행이 History로 옮겨지지 않음" 같은 상태를
+#   실패로 보고합니다(훅처럼 대신 고쳐 주지 않음).
+#
+# 주의: 이 워크플로는 GitHub Actions를 켜는 일이므로, 저장소 소유자가 결정한 뒤 복사합니다.
+#   대시보드는 정적 파일이라 CI가 배포에 필요하지는 않습니다(검증 전용).
+
+name: docs-check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  verify-commit-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 푸시된 커밋 검사
+        if: github.event_name == 'push'
+        run: python3 scripts/verify_commit_docs.py --ci --rev "$GITHUB_SHA"
+
+      - name: PR에 포함된 커밋 전부 검사
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -e
+          git fetch --no-tags origin "$BASE_SHA"
+          for rev in $(git rev-list --reverse "$BASE_SHA..$HEAD_SHA"); do
+            echo "== $rev $(git log -1 --format=%s "$rev")"
+            python3 scripts/verify_commit_docs.py --ci --rev "$rev" --base "${rev}^"
+          done

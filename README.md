@@ -1,0 +1,172 @@
+# allsteady.github.io
+
+`allsteady`의 GitHub Pages 사용자 사이트 저장소다. 저장소 이름이 곧 도메인(`https://allsteady.github.io/`)이고,
+`master` 브랜치의 파일이 그대로 배포된다. 빌드 단계 없이 **정적 HTML**을 서빙한다.
+
+> 이 저장소는 **공개(public)** 다. 비밀값(`sb_secret_*`, `service_role` 키, 수집 API 키, Open API 키 등)을
+> 절대 커밋하지 않는다. `fin-dashboard.html`에 들어 있는 `sb_publishable_*`는 Supabase가 공개용으로 발급하는
+> publishable 키이며, 접근은 RLS 정책으로 제한한다(`docs/Architecture.md` 3장).
+
+## 1. 무엇이 들어 있나
+
+| 경로 | 내용 |
+|---|---|
+| `fin-dashboard.html` | **달러 확보 · 금·은 대시보드**(Supabase Auth 로그인 + RLS, Chart.js). 현재 이 저장소의 주 산출물 |
+| `index.html` | GitHub Pages 기본 생성 페이지(2013년 생성 그대로) |
+| `demo_widget/`, `tour/`, `interior/`, `libs/`, `javascripts/`, `stylesheets/`, `resources/` | jQuery Mobile 예제·여행 페이지 등 예전 정적 자산 |
+| `docs/` | 작업 문서: RoadMap · Backlog · History + `Architecture.md` |
+| `schema/` | 페이지가 의존하는 Supabase 읽기 계약(`ddl_supabase.md`) |
+| `.githooks/`, `scripts/` | 커밋 전 문서 검증 훅과 검증 스크립트(아래 9장) |
+
+## 2. fin-dashboard 열기
+
+- 주소: <https://allsteady.github.io/fin-dashboard.html>
+- 이메일·비밀번호로 Supabase 계정에 로그인해야 데이터가 열린다. 로그인 전에는 수치를 내려받지 않는다.
+- 페이지는 `noindex, nofollow` 메타 태그로 검색 노출을 막고 있고, 화면에는 "읽기 전용"으로 표시된다.
+- 데이터는 Supabase 테이블 `reports` · `rolling_windows` · `observations` 에서 읽는다(쓰기 없음).
+- 구조·인증·RLS·데이터 흐름은 [docs/Architecture.md](docs/Architecture.md), 테이블·컬럼 계약은
+  [schema/ddl_supabase.md](schema/ddl_supabase.md)에 있다.
+
+## 3. 배포본은 어떻게 만들어지나
+
+`fin-dashboard.html`은 손으로 고치는 파일이 아니라 **로컬 빌드 산출물**이다. 빌드 소스는 이 저장소가 아니라
+작업 환경의 `fx-dashboard-build/`(저장소 밖)에 있다.
+
+```bash
+# 빌드 소스 폴더(fx-dashboard-build/)에서
+export SUPABASE_URL="https://<프로젝트>.supabase.co"      # 공개 URL
+export SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."      # 공개 키
+python3 build.py                    # → 이 저장소의 fin-dashboard.html
+python3 build.py --check            # 쓰지 않고 조립·검사만
+python3 verify_dashboard.py         # 계약 검증(정적 + headless 브라우저)
+```
+
+- `sections/` 51개 섹션을 `manifest.json` 순서로 이어 붙여 한 파일을 만든다.
+- `dashboard-contract.json`(21개 항목)과 `verify_dashboard.py`가 기능 유실을 검사한다.
+  브라우저 없이 빠르게 보려면 `python3 verify_dashboard.py --static-only`(2026-12-16 기준 118/118 통과).
+- 산출물에는 빌드한 소스 리비전을 나타내는 표시가 없다. 어느 소스에서 나온 파일인지 확인하려면
+  빌드를 다시 돌려 결과를 비교한다(RoadMap `RM-002`).
+- 저장소에는 **산출물만** 커밋한다. 빌드 소스·모의 데이터·검증 산출물은 커밋하지 않는다.
+
+## 4. 저장소 받기
+
+```bash
+git clone https://github.com/allsteady/allsteady.github.io.git
+cd allsteady.github.io
+chmod +x .githooks/pre-commit .githooks/commit-msg scripts/verify_commit_docs.py   # 실행 비트 복원
+git config --local core.hooksPath .githooks                                       # 훅 설치
+```
+
+## 5. 작업 문서 3종
+
+| 문서 | 역할 | ID | 상태 값 |
+|---|---|---|---|
+| [docs/fin-dashboard_RoadMap.md](docs/fin-dashboard_RoadMap.md) | 앞으로 할 일 | `RM-NNN` | `계획` · `진행` · `완료` |
+| [docs/fin-dashboard_Backlog.md](docs/fin-dashboard_Backlog.md) | 발견한 작은 개선 거리 | `BL-NNN` | `대기` · `진행` · `완료` |
+| [docs/fin-dashboard_History.md](docs/fin-dashboard_History.md) | 끝나고 검증까지 마친 변경 | `CH-YYYYMMDD-NNN` | (행 자체가 완료 기록) |
+
+표의 열 순서는 템플릿으로 고정되어 있다. 열을 바꾸면 훅이 "표 헤더가 템플릿과 다릅니다"로 중단하므로,
+바꿀 때는 `scripts/verify_commit_docs.py`의 `COLUMNS`도 함께 고친다.
+
+## 6. 커밋 메시지 메타데이터
+
+```
+Docs-Done: RM-001, BL-002        # 이번 커밋에서 완료하는 작업 ID(쉼표·공백 구분)
+Docs-Verify: verify_dashboard.py --static-only 118/118 통과   # 완료한 작업의 검증 방법·결과
+Docs-Source: 커밋 280c46a         # 완료 기록의 출처(비우면 행의 '관련 링크'로 채움)
+Docs-Date: 2026-12-16             # 완료일(비우면 훅 실행일)
+Docs-Impact: README, DDL          # 이번 변경의 영향 범위: README · Architecture · DDL
+```
+
+- `Docs-Done`의 ID는 `RM-NNN` · `BL-NNN` · `CH-YYYYMMDD-NNN` 형식이어야 한다. 형식 오류·중복·오타는 커밋 중단.
+- `Docs-Verify`는 자동 생성되는 History 행의 「검증 방법·결과」가 된다. 완료한 작업이 있는데 이 값이 없으면
+  훅은 History 행을 만들지 않고 "완료 범위를 명시할 수 없습니다"로 중단한다.
+- `Docs-Impact`에 적은 범위의 대응 파일이 **스테이징되어 있지 않으면** 중단된다:
+  `README` → `README.md`, `Architecture` → `docs/Architecture.md`, `DDL` → `schema/` 아래 파일.
+
+예시:
+
+```bash
+git commit -F - <<'MSG'
+달러 확보 대시보드: 실질금리·신용 섹션 소수 자릿수 정리
+
+Docs-Done: BL-002
+Docs-Verify: python3 verify_dashboard.py --static-only 118/118 통과
+Docs-Impact: README
+MSG
+```
+
+## 7. 훅이 하는 일 (6단계, 두 단계로 실행)
+
+검사 대상은 **스테이징 영역(`git diff --cached`)뿐**이다. 작업 디렉터리에만 있는 변경은 커밋 변경으로 보지 않는다.
+
+| 단계 | 하는 일 | 중단 조건 |
+|---|---|---|
+| Step 1 | 스테이징된 변경과 완료 선언(`Docs-Done`) 읽기, ID 형식·중복·누락·기존 History와의 충돌 검사 | 형식 오류, 같은 ID 재선언, 선언한 ID의 행이 없음, 선언했는데 상태가 `완료`가 아님 |
+| Step 2 | RoadMap·Backlog의 `완료` 행을 History 행으로 옮기고 원본 행 제거(History에 같은 ID가 있으면 중복 추가 없이 원본만 제거) | 완료 선언·검증 결과가 없어 완료 범위를 확정할 수 없음 → 자동 생성하지 않고 수동 수정 안내 |
+| Step 3 | 이번 커밋에 새로 들어가는 History 행의 완료일·변경 내용·검증 방법/결과 확인 | 필수 칸이 비었거나 날짜 형식이 틀림 |
+| Step 4 | 영향 범위 선언(`Docs-Impact`)과 대응 파일의 스테이징 변경 대조 | 선언한 범위의 파일이 스테이징되지 않음 |
+| Step 5 | 훅이 문서를 고쳤으면 **자동 스테이징 없이** 중단하고 확인·`git add`·재커밋 방법 출력. 스테이징된 문서와 작업 디렉터리 문서가 다르면(부분 스테이징) 덮어쓰지 않고 충돌 안내 | 문서를 고쳤거나 부분 스테이징 상태 |
+| Step 6 | 두 번째 실행에서 이동·검증이 이미 충족되면 추가 수정 없이 통과. 코드가 바뀌었는데 History 행도 완료 선언도 없으면 중단(순수 `docs/` 커밋은 예외) | 기록 없는 코드 커밋 |
+
+**왜 훅이 두 개인가**: Git은 커밋 메시지를 `commit-msg` 단계에만 넘겨 준다(`pre-commit` 단계에는 메시지가 없다).
+그래서 표 형식·부분 스테이징·History 필수 항목처럼 메시지가 필요 없는 검사는 `.githooks/pre-commit`이,
+`Docs-Done`·`Docs-Impact`·기록 없는 코드 커밋 차단처럼 메시지가 필요한 검사는 `.githooks/commit-msg`가
+**같은 검증기**(`scripts/verify_commit_docs.py`)로 수행한다.
+
+**두 번 커밋하는 흐름**(Step 5 때문에 정상):
+
+```text
+$ git commit ...                        # 1차: 훅이 docs/를 고치고 중단
+✗ 커밋 중단 — Step 5: 훅이 문서를 수정했습니다 — 자동 스테이징하지 않았습니다
+  수정된 파일: docs/fin-dashboard_Backlog.md, docs/fin-dashboard_History.md
+  확인: `git diff docs/fin-dashboard_Backlog.md docs/fin-dashboard_History.md`
+  다음 단계: `git add ...` 후 `git commit` 을 다시 실행하세요.
+$ git diff docs/                        # 옮겨진 행 확인
+$ git add docs/ && git commit ...       # 2차: 추가 수정 없이 통과
+✓ 문서 검증 통과 (스테이징 영역 (HEAD 대비))
+```
+
+## 8. 설치·사용
+
+```bash
+git config --local core.hooksPath .githooks      # 이 저장소에서 훅 사용
+chmod +x .githooks/pre-commit .githooks/commit-msg scripts/verify_commit_docs.py
+git config --local core.hooksPath                # 확인 — .githooks 가 나오면 설정됨
+```
+
+- 설정은 `.git/config`에 저장된다. 저장소를 새로 받을 때마다 한 번 실행한다.
+- 실행 비트는 `git update-index --chmod=+x` 로 Git에도 기록되어 있다(clone 시 그대로 살아난다).
+- 설정을 끄려면 `git config --local --unset core.hooksPath`.
+- 훅은 `python3`를 찾아 실행한다. 다른 경로를 쓰려면 `DOCS_PYTHON=/path/to/python3` 지정.
+
+## 9. 독립 실행(CI)과 우회 방지
+
+훅은 `git commit --no-verify`로 건너뛸 수 있으므로, 같은 규칙을 읽기 전용 모드로 따로 돌린다.
+
+```bash
+python3 scripts/verify_commit_docs.py --check                  # 스테이징 영역 검사(문서를 고치지 않음)
+python3 scripts/verify_commit_docs.py --check --msg-file msg.txt  # 커밋 메시지까지 포함해 검사
+python3 scripts/verify_commit_docs.py --ci                     # HEAD 커밋 검사(부모 대비)
+python3 scripts/verify_commit_docs.py --ci --rev <sha> --base <sha>   # 특정 커밋 범위 검사
+```
+
+- 종료 코드: `0` 통과, `1` 규칙 위반, `2` 검증 불가(문서 형식 오류·git 오류).
+- `--check`·`--ci`는 **문서를 수정하지 않는다.** "완료 행이 History로 옮겨지지 않음" 같은 상태는 실패로 보고한다.
+- **이 저장소에는 현재 CI가 없다**(`.github/workflows/` 없음). GitHub Actions 예시는
+  `docs/ci-docs-check.yml.example` 에 있고, 켜려면 `.github/workflows/docs-check.yml` 로 복사해 커밋한다.
+
+## 10. 규칙 세부
+
+- **스테이징만 본다**: `git diff --cached`. 미스테이징 변경은 검사하지 않는다.
+- **부분 스테이징 금지**: 스테이징된 문서와 작업 디렉터리의 같은 문서 내용이 다르면 훅이 어느 쪽을 고쳐야 할지
+  알 수 없으므로 덮어쓰지 않고 중단한다. `git add <문서>`(작업 트리 반영) 또는
+  `git restore --staged --worktree <문서>`(스테이징 되돌리기)로 맞춘 뒤 다시 커밋한다.
+- **순수 `docs/` 커밋 예외**: 바뀐 파일이 모두 `docs/` 아래면 History 추가를 요구하지 않는다(훅이 고친 문서를
+  커밋하는 두 번째 실행이 무한히 막히지 않게 하기 위한 규칙).
+- **기존 훅과 체인**: `core.hooksPath`를 바꾸면 Git이 `.git/hooks/pre-commit`·`.git/hooks/commit-msg`를 더 이상
+  부르지 않으므로, `.githooks/` 훅이 `$GIT_DIR/hooks/` 의 같은 이름 훅(있으면)을 먼저 실행하고 이어서
+  `.githooks/pre-commit.d/`·`.githooks/commit-msg.d/` 아래 실행 가능한 파일을 이름 순으로 실행한다.
+  기존 훅을 덮어쓰지 않는다.
+- **훅이 남긴 상태**: 문서를 고친 실행은 `.git/fin-dashboard-docs-hook-state.json`에 스테이징/작업 트리 해시를
+  남겨 다음 실행에서 "훅이 고친 문서가 아직 스테이징되지 않음"과 "부분 스테이징 충돌"을 구분한다. 통과하면 지운다.

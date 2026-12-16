@@ -1,0 +1,79 @@
+#!/bin/sh
+# allsteady.github.io(fin-dashboard) 커밋 전 훅
+#
+# 이 단계에서는 스테이징된 내용만 검사한다(표 형식·ID·부분 스테이징·History 필수 항목).
+# 커밋 메시지가 필요한 검사(완료 선언·영향 범위·기록 없는 코드 커밋)는 git이 메시지를 넘겨 주는
+# commit-msg 단계에서 같은 검증기로 마무리한다(.githooks/commit-msg).
+#
+# 실행 순서
+#   1) 기존 로컬 훅 체인: $GIT_DIR/hooks/pre-commit (다른 도구가 심어 둔 훅을 지우지 않고 먼저 실행)
+#   2) 확장 훅: .githooks/pre-commit.d/ 아래 실행 가능한 파일(이름 순)
+#   3) 문서 검증(pre-commit 범위): scripts/verify_commit_docs.py --hook
+#
+# 설치: git config --local core.hooksPath .githooks
+# 우회: git commit --no-verify (CI의 `--ci` 검사가 잡습니다)
+
+set -u
+
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+cd "$ROOT" || exit 1
+
+SELF_DIR=$(cd "$(dirname "$0")" && pwd) || exit 1
+SELF="$SELF_DIR/$(basename "$0")"
+
+run_hook() {
+	label=$1
+	hook=$2
+	[ -f "$hook" ] || return 0
+	[ -x "$hook" ] || return 0
+	# 같은 파일을 다시 부르면 무한 반복이 되므로 건너뛴다(core.hooksPath가 .git/hooks를 가리키는 경우 등)
+	hook_real=$(cd "$(dirname "$hook")" && pwd)/$(basename "$hook")
+	[ "$hook_real" = "$SELF" ] && return 0
+	echo "[pre-commit] 체인 실행: $label"
+	if ! "$hook"; then
+		echo "[pre-commit] $label 실패 — 커밋을 중단합니다." >&2
+		exit 1
+	fi
+	return 0
+}
+
+GIT_DIR_ABS=$(git rev-parse --absolute-git-dir 2>/dev/null || git rev-parse --git-dir)
+run_hook "기존 로컬 훅($GIT_DIR_ABS/hooks/pre-commit)" "$GIT_DIR_ABS/hooks/pre-commit"
+
+if [ -d "$SELF_DIR/pre-commit.d" ]; then
+	for extra in "$SELF_DIR"/pre-commit.d/*; do
+		[ -f "$extra" ] || continue
+		run_hook "확장 훅($extra)" "$extra"
+	done
+fi
+
+PY=${DOCS_PYTHON:-}
+if [ -z "$PY" ]; then
+	if command -v python3 >/dev/null 2>&1; then
+		PY=python3
+	elif command -v python >/dev/null 2>&1; then
+		PY=python
+	fi
+fi
+if [ -z "$PY" ]; then
+	echo "" >&2
+	echo "✗ 문서 검증을 실행할 python3를 찾지 못했습니다 — 커밋을 중단합니다." >&2
+	echo "  해결: python3를 설치하거나 DOCS_PYTHON에 실행 파일 경로를 지정하세요." >&2
+	echo "" >&2
+	exit 1
+fi
+
+if [ ! -f "scripts/verify_commit_docs.py" ]; then
+	echo "" >&2
+	echo "✗ scripts/verify_commit_docs.py 가 없습니다 — 커밋을 중단합니다." >&2
+	echo "  해결: 파일을 복구하거나 .githooks/pre-commit 을 제거하고 core.hooksPath 설정을 해제하세요." >&2
+	echo "" >&2
+	exit 1
+fi
+
+"$PY" scripts/verify_commit_docs.py --hook
+status=$?
+if [ "$status" -ne 0 ]; then
+	exit "$status"
+fi
+exit 0
