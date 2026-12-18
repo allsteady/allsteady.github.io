@@ -101,7 +101,7 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 단일 스크롤 페이지다. 위에서 아래로 v5 상단 비교 → 배너 → KPI 5 → 기존 차트 1~7 → 실질금리·신용 섹션 → v5 통합 인사이트 → v5 거시 패널 6종 → v5 데이터 품질 바 → 각주 순이다.
 
 - 로그인 화면(등대 SVG 엠블럼) → 앱 셸.
-- 상단: 제목·기준일·사용자(이메일 · 읽기 전용)·테마 전환·📋 MD 복사.
+- 상단: 제목·기준일·사용자(이메일 · 읽기 전용)·📋 MD 복사·새로고침·테마 전환·`ⓘ`(데이터 동기화 정보, 로그아웃 바로 왼쪽)·로그아웃.
 - v5 상단(`#v5Top`): 평가 환율(확정 `validated`) vs 최신 환율(장중 잠정 포함) 기준일 분리, v4 운영 점수 vs v5 후보
   병행 비교(`68.57점·98%` vs `70.64점·100%`, 운영 미전환 표시), A~E·D1~D5 비교 행, 미연동 안내(`#v5NotLinked`).
 - 오늘의 상태 배너 1개, KPI 카드 5개, M2 3종 표기(한·미·Gap), 실질금리·신용·단기자금 카드 3개.
@@ -118,7 +118,12 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 - 도움말(`?`): 주요 KPI 카드 5 · 차트 패널 7 · 실질금리·신용 카드 3 · v5 영역 10 = 25개 버튼. 클릭하면 설명 박스
   (지표 설명·해석 기준·출처·한계)가 열리고 다시 클릭하면 닫힌다(`aria-expanded`, `aria-controls`, `.help-box[hidden]`).
 - 보조 기능: 라이트·다크 테마(`localStorage` 키 `fin-dashboard-theme`, 첫 페인트 전 인라인 스크립트로 적용),
-  화면 내용을 마크다운으로 복사(v5 요약 `## 10. v5 거시지표·통합 인사이트` 포함), 반응형(모바일 390×844 검증 장면 존재).
+  화면 내용을 마크다운으로 복사(v5 요약 `## 10. v5 거시지표·통합 인사이트`, v5 스냅샷 생성 시각 포함), 반응형(모바일 390×844 검증 장면 존재).
+- 데이터 동기화 정보(`#syncInfoBtn` → `#syncInfoPopover`): DB 스키마 변경 없이 기존 조회 컬럼만 재사용한다 —
+  상태 배지(`정상 최신` / `일부 누락` / `v5 미연동` / `v5 일부 누락`), v4 보고서 생성 시각(`reports.generated_at`),
+  v5 스냅샷 생성 시각(`evaluation_snapshots.created_at`), 대시보드 조회 시각(`state.loadedAt`, `loadAll()` 완료 시점)을
+  KST(`YYYY-MM-DD HH:MM KST`)로 표시하고, 평가 기준일이 전일(또는 직전 영업일)인 이유를 안내한다.
+  클릭 토글, 바깥 클릭·`Escape` 닫힘, 390px·다크 모드 대응(`.sync-info-popover`, `sections/js/93-sync-info.js`).
 
 ## 7. 빌드 파이프라인(저장소 밖)
 
@@ -126,15 +131,15 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 ```
 fx-dashboard-build/
-  sections/           59개 섹션(manifest.json 순서대로 이어 붙임)
+  sections/           60개 섹션(manifest.json 순서대로 이어 붙임)
     00-doc-head.html  문서 머리말·메타·테마 선적용
     01~02 styles...   <style> 열고 닫기 + styles/*.css(75-v5.css: 도움말·v5 영역)
     html/             로그인·앱 셸·헤더·상태 바·배너·v5 상단 비교·KPI·패널 1~7·v5 인사이트·v5 거시 패널 6종·v5 품질 바·각주
-    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 88-v5-render.js)
+    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 88-v5-render.js, 93-sync-info.js)
   build.py            섹션 조립 + 자리표시자(URL·키) 치환 + 안전 점검 → fin-dashboard.html
   check_syntax.py     인라인 스크립트 구문 검사
-  dashboard-contract.json  유지해야 할 요소·동작 35개 항목(기존 21개 192건 + v5 14개 162건)
-  verify_dashboard.py 계약 검증(정적 190건 + headless Chromium 실행 164건, 장면 7개)
+  dashboard-contract.json  유지해야 할 요소·동작 36개 항목(기존 35개 354건 + header.sync-info 1개 42건 = 정적 210·실행 186)
+  verify_dashboard.py 계약 검증(정적 210건 + headless Chromium 실행 186건, 장면 7개)
   tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더(외부 네트워크 없이 검증)
   dist/               로컬 검증용 산출물(가짜 자격증명) — 저장소에 넣지 않는다
 ```

@@ -29,7 +29,11 @@
   RM-011 적용 후)이 있으면 실데이터를 읽고, 아직 없으면 v5 영역에만 "미연동(RM-011 대기)" 안내를 표시한다.
   기존 v4 화면(배너·KPI 5·차트 1~7·실질금리/신용 섹션)은 v5 테이블 없이도 그대로 렌더링되며 JS 오류는 0건이다.
 - 주요 KPI 카드·차트 패널·v5 패널의 `?` 버튼은 지표 설명·해석 기준·출처/한계 박스를 열고 닫는다(`aria-expanded` 토글).
-- 📋 MD 복사에는 v5 요약(`## 10. v5 거시지표·통합 인사이트`)이 포함된다(v4 전용 모드에서는 미연동 안내 한 줄).
+- 헤더의 `ⓘ` 버튼(테마 버튼과 로그아웃 버튼 사이)은 **데이터 동기화 정보** 팝오버를 연다. 상태 배지(`정상 최신` / `일부 누락` /
+  `v5 미연동` / `v5 일부 누락`), v4 보고서 생성 시각(`reports.generated_at`)·v5 스냅샷 생성 시각
+  (`evaluation_snapshots.created_at`)·대시보드 조회 시각(`loadAll()` 완료 시점)을 KST(`YYYY-MM-DD HH:MM KST`)로 보여 주고,
+  평가 기준일이 전일(또는 직전 영업일)로 표시되는 이유를 안내한다. 바깥 클릭·`Escape`로 닫히며 DB 스키마 변경은 없다.
+- 📋 MD 복사에는 v5 요약(`## 10. v5 거시지표·통합 인사이트`)이 포함되고, 리포트 줄 아래에 v5 스냅샷 생성 시각(KST)이 함께 적힌다(v4 전용 모드에서는 미연동 안내 한 줄).
 - 구조·인증·RLS·데이터 흐름은 [docs/Architecture.md](docs/Architecture.md), 테이블·컬럼 계약은
   [schema/ddl_supabase.md](schema/ddl_supabase.md)에 있다.
 
@@ -47,11 +51,12 @@ python3 build.py --check            # 쓰지 않고 조립·검사만
 python3 verify_dashboard.py         # 계약 검증(정적 + headless 브라우저)
 ```
 
-- `sections/` 59개 섹션을 `manifest.json` 순서로 이어 붙여 한 파일을 만든다.
-- `dashboard-contract.json`(35개 항목 = 기존 21개 192건 유지 + v5 14개 162건)과 `verify_dashboard.py`가 기능 유실을 검사한다.
-  브라우저 없이 빠르게 보려면 `python3 verify_dashboard.py --static-only`(2026-12-16 v5 기준 190/190 통과).
-- 전체 검증(정적 190 + headless Chromium 실행 164 = 354건, 2026-12-16 통과) 장면은 `login` · `app`(v5 연동) ·
+- `sections/` 60개 섹션을 `manifest.json` 순서로 이어 붙여 한 파일을 만든다.
+- `dashboard-contract.json`(36개 항목 = 기존 35개 354건 + `header.sync-info` 1개 42건)과 `verify_dashboard.py`가 기능 유실을 검사한다.
+  브라우저 없이 빠르게 보려면 `python3 verify_dashboard.py --static-only`(2026-12-18 기준 210/210 통과).
+- 전체 검증(정적 210 + headless Chromium 실행 186 = 396건) 장면은 `login` · `app`(v5 연동) ·
   `app_dark` · `mobile`(390×844) · `mobile_login` · `app_v4only`(v5 테이블 없음) · `app_v5tables`(스냅샷 없이 테이블만)이다.
+  2026-12-16 v5 기준 354/354 통과, 2026-12-18 `ⓘ` 추가 후 정적 210/210 통과(실행 186건은 Chromium이 있는 환경에서 확인한다).
 - 산출물에는 빌드한 소스 리비전을 나타내는 표시가 없다. 어느 소스에서 나온 파일인지 확인하려면
   빌드를 다시 돌려 결과를 비교한다(RoadMap `RM-002`).
 - 저장소에는 **산출물만** 커밋한다. 빌드 소스·모의 데이터·검증 산출물은 커밋하지 않는다.

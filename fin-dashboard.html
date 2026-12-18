@@ -220,7 +220,7 @@
   .wrap { max-width: 1260px; margin: 0 auto; padding: 14px 14px 40px; }
   header.topbar {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    padding: 10px 4px 14px;
+    padding: 10px 4px 14px; position: relative;
   }
   .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
   .brand-mark {
@@ -244,6 +244,55 @@
   }
   .icon-btn:active { transform: translateY(1px); }
   .icon-btn.ghost { background: transparent; }
+
+  /* ---------- ⓘ 데이터 동기화 정보 ---------- */
+  #syncInfoBtn { font-size: 17px; padding: 0 10px; }
+  #syncInfoBtn[aria-expanded="true"] {
+    border-color: var(--accent); color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  }
+  .sync-info-popover {
+    position: absolute; top: calc(100% - 4px); right: 0; z-index: 50;
+    width: min(390px, calc(100vw - 28px)); max-width: calc(100vw - 28px);
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+    padding: 12px 13px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere;
+  }
+  .sync-info-popover[hidden] { display: none; }
+  .sync-info-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sync-info-title { font-weight: 850; font-size: 13px; letter-spacing: -.01em; }
+  .sync-info-badge {
+    margin-left: auto; font-size: 10.5px; font-weight: 850; letter-spacing: .01em;
+    padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line);
+    background: var(--chip); color: var(--muted); white-space: nowrap;
+  }
+  .sync-info-badge.is-good {
+    color: var(--v5-good); border-color: color-mix(in srgb, var(--v5-good) 42%, var(--line));
+    background: color-mix(in srgb, var(--v5-good) 12%, var(--panel));
+  }
+  .sync-info-badge.is-warn {
+    color: var(--v5-warn); border-color: color-mix(in srgb, var(--v5-warn) 42%, var(--line));
+    background: color-mix(in srgb, var(--v5-warn) 12%, var(--panel));
+  }
+  .sync-info-badge.is-bad {
+    color: var(--v5-bad); border-color: color-mix(in srgb, var(--v5-bad) 42%, var(--line));
+    background: color-mix(in srgb, var(--v5-bad) 12%, var(--panel));
+  }
+  .sync-info-rows { display: grid; gap: 7px; }
+  .sync-info-row {
+    display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 1px 8px;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px;
+  }
+  .sync-info-k {
+    grid-row: 1 / span 2; align-self: center;
+    font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: .01em;
+  }
+  .sync-info-v { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .sync-info-sub { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .sync-info-notice {
+    margin: 9px 0 0; padding-top: 8px; border-top: 1px dashed var(--line);
+    font-size: 11px; line-height: 1.55; color: var(--muted);
+  }
 
   /* ---------- 배너 ---------- */
   .banner {
@@ -684,6 +733,8 @@
     .mc-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .mc-big { font-size: 21px; }
     .icon-btn { padding: 0 10px; font-size: 12.5px; }
+    .sync-info-popover { width: calc(100vw - 24px); max-width: calc(100vw - 24px); padding: 11px 11px 10px; }
+    .sync-info-row { grid-template-columns: 76px minmax(0, 1fr); padding: 6px 8px; }
   }
 </style>
 </head>
@@ -742,7 +793,32 @@
       <button class="icon-btn" id="copyMdBtn" type="button" title="현재 화면의 지표를 Markdown 스냅샷으로 복사">📋 MD 복사</button>
       <button class="icon-btn" id="refreshBtn" type="button" title="새로고침">↻ 새로고침</button>
       <button class="icon-btn" id="themeBtn" type="button" title="라이트/다크 전환">🌙</button>
+      <button class="icon-btn" id="syncInfoBtn" type="button" title="데이터 동기화 정보" aria-label="데이터 동기화 정보" aria-expanded="false" aria-controls="syncInfoPopover">ⓘ</button>
       <button class="icon-btn ghost" id="signOutBtn" type="button">로그아웃</button>
+      <div class="sync-info-popover" id="syncInfoPopover" role="dialog" aria-label="데이터 동기화 정보" hidden>
+        <div class="sync-info-head">
+          <span class="sync-info-title">데이터 동기화 정보</span>
+          <span class="sync-info-badge" id="syncInfoBadge">—</span>
+        </div>
+        <div class="sync-info-rows">
+          <div class="sync-info-row">
+            <span class="sync-info-k">v4 보고서</span>
+            <span class="sync-info-v" id="syncInfoReportTime">—</span>
+            <span class="sync-info-sub" id="syncInfoReportMeta">—</span>
+          </div>
+          <div class="sync-info-row">
+            <span class="sync-info-k">v5 스냅샷</span>
+            <span class="sync-info-v" id="syncInfoV5Time">—</span>
+            <span class="sync-info-sub" id="syncInfoV5Meta">—</span>
+          </div>
+          <div class="sync-info-row">
+            <span class="sync-info-k">대시보드 조회</span>
+            <span class="sync-info-v" id="syncInfoLoadedAt">—</span>
+            <span class="sync-info-sub">이 화면을 Supabase에서 읽은 시각 (KST)</span>
+          </div>
+        </div>
+        <p class="sync-info-notice" id="syncInfoNotice">평가 기준일이 전일(또는 직전 영업일)로 표시되는 이유는 당일 장 마감 전 가장 최근 확정 영업일 종가를 기준으로 계산하기 때문입니다.</p>
+      </div>
     </header>
 
     <div class="loading-bar hidden" id="loadingBar">
@@ -1194,7 +1270,8 @@
     charts: {},
     copyTimer: null,
     loaded: false,
-    loading: false
+    loading: false,
+    loadedAt: null
   };
 
   // ------------------------------------------------------------------ 유틸
@@ -1584,6 +1661,7 @@
       if (event === 'SIGNED_OUT' || !session2) {
         state.session = null;
         state.loaded = false;
+        setSyncInfoOpen(false);
         Object.keys(state.charts).forEach(function (k) { state.charts[k].destroy(); delete state.charts[k]; });
         showLogin();
       } else if (session2 && !state.session) {
@@ -1642,6 +1720,7 @@
     if (state.loading) return;
     showError('');
     setLoading(true, '보고서를 불러오는 중…');
+    try { renderSyncInfo(); } catch (e) {}
     state.missing = [];
     state.mc.loaded = false;
     state.mc.errors = [];
@@ -1723,7 +1802,9 @@
       }
       $('#bannerLine').textContent = '데이터를 불러오지 못했습니다.';
     } finally {
+      state.loadedAt = new Date();   // 대시보드 조회 시각(loadAll 완료 시점) — ⓘ 동기화 정보에 KST로 표시
       setLoading(false);
+      try { renderSyncInfo(); } catch (e) {}
     }
   }
 
@@ -4420,6 +4501,15 @@
     L.push('- 리포트: ' + (row.generated_at ? String(row.generated_at).replace('T', ' ').slice(0, 16) + ' 생성' : '—') +
       (row.verification_status ? ' · 검증 ' + row.verification_status : '') +
       (sc.criteria_version ? ' · 평가기준 v' + sc.criteria_version : ''));
+    var v5md = state.v5 || {};
+    var v5meta = v5md.meta || v5md.snapshot || null;
+    if (v5md.linked) {
+      L.push('- v5 스냅샷: ' + ((v5meta && v5meta.created_at)
+        ? formatKstStamp(v5meta.created_at) + ' 생성' + (v5meta.evaluation_date ? ' · 평가 기준일 ' + v5meta.evaluation_date : '')
+        : '스냅샷 없음(테이블 연동)'));
+    } else {
+      L.push('- v5 스냅샷: 미연동');
+    }
     L.push('- 스냅샷: ' + stamp + ' (Asia/Seoul) · 출처 Supabase observations·rolling_windows·reports 실시간 조회 — 화면에 표시된 값과 동일');
     L.push('');
 
@@ -4803,6 +4893,100 @@
     });
   }
 
+  // ------------------------------------------------------------ 데이터 동기화 정보(ⓘ)
+  // DB 스키마 변경 없이 기존 조회 컬럼(reports.generated_at · evaluation_snapshots.created_at)만으로
+  // v4 보고서·v5 스냅샷의 동기화(생성) 시각과 대시보드 조회 시각을 KST로 보여 준다.
+  function formatKstDate(dt) {
+    if (!dt || isNaN(dt.getTime())) return '';
+    // 한국은 서머타임이 없으므로 UTC+9 고정으로 변환한다.
+    var t = new Date(dt.getTime() + 9 * 60 * 60 * 1000);
+    return t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1) + '-' + pad2(t.getUTCDate()) +
+      ' ' + pad2(t.getUTCHours()) + ':' + pad2(t.getUTCMinutes()) + ' KST';
+  }
+  function formatKstStamp(value) {
+    if (value == null || value === '') return '';
+    if (value instanceof Date) return formatKstDate(value);
+    var s = String(value).trim();
+    if (!s) return '';
+    // 끝에 시간대 표기(Z 또는 ±HH:MM)가 있으면 UTC 기준 시각으로 보고 KST로 바꾼다.
+    if (/(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(s)) {
+      var dt = new Date(s);
+      if (!isNaN(dt.getTime())) return formatKstDate(dt);
+    }
+    // 시간대 표기가 없는 값은 저장 쪽이 Asia/Seoul 지역 시각으로 남긴 값으로 본다(report.py generated_at).
+    var m = s.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})/);
+    if (m) return m[1] + ' ' + m[2] + ':' + m[3] + ' KST';
+    var dt2 = new Date(s);
+    if (!isNaN(dt2.getTime())) return formatKstDate(dt2);
+    return s;
+  }
+  function syncInfoModel() {
+    var row = state.report || null;
+    var v5 = state.v5 || {};
+    var v5meta = v5.meta || v5.snapshot || null;
+    var missing = state.missing || [];
+    var mcErr = (state.mc && state.mc.errors) || [];
+    var v5Err = v5.errors || [];
+    var v4Ok = !!(row && !missing.length && !mcErr.length);
+    var v5Linked = !!v5.linked;
+    var badge, tone;
+    if (state.loading) {
+      badge = '불러오는 중'; tone = 'is-neutral';
+    } else if (!row) {
+      badge = '보고서 없음'; tone = 'is-bad';
+    } else if (!v4Ok) {
+      badge = '일부 누락'; tone = 'is-bad';
+    } else if (!v5Linked) {
+      badge = 'v5 미연동'; tone = 'is-warn';
+    } else if (v5Err.length) {
+      badge = 'v5 일부 누락'; tone = 'is-warn';
+    } else {
+      badge = '정상 최신'; tone = 'is-good';
+    }
+    var v5Time, v5Meta;
+    if (!v5Linked) {
+      v5Time = '미연동';
+      v5Meta = 'v5 확장 테이블 미연동';
+    } else {
+      v5Time = (v5meta && v5meta.created_at) ? formatKstStamp(v5meta.created_at) : '스냅샷 없음';
+      v5Meta = '평가 기준일 ' + ((v5meta && v5meta.evaluation_date) || '—');
+    }
+    return {
+      badge: badge, tone: tone,
+      reportTime: formatKstStamp(row && row.generated_at) || '—',
+      reportMeta: '평가 기준일 ' + ((row && row.as_of_date) || '—') +
+        ' · 검증 ' + ((row && row.verification_status) || '—'),
+      v5Linked: v5Linked, v5Time: v5Time, v5Meta: v5Meta,
+      loadedAt: state.loadedAt ? formatKstStamp(state.loadedAt) : '—',
+      missing: missing.length, mcErrors: mcErr.length, v5Errors: v5Err.length
+    };
+  }
+  function renderSyncInfo() {
+    var badge = $('#syncInfoBadge');
+    if (!badge) return;
+    var m = syncInfoModel();
+    badge.textContent = m.badge;
+    badge.className = 'sync-info-badge ' + m.tone;
+    $('#syncInfoReportTime').textContent = m.reportTime;
+    $('#syncInfoReportMeta').textContent = m.reportMeta;
+    $('#syncInfoV5Time').textContent = m.v5Time;
+    $('#syncInfoV5Meta').textContent = m.v5Meta;
+    $('#syncInfoLoadedAt').textContent = m.loadedAt;
+  }
+  function isSyncInfoOpen() {
+    var pop = $('#syncInfoPopover');
+    return !!(pop && !pop.hidden);
+  }
+  function setSyncInfoOpen(open) {
+    var pop = $('#syncInfoPopover');
+    var btn = $('#syncInfoBtn');
+    if (!pop || !btn) return;
+    if (open) renderSyncInfo();
+    pop.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.classList.toggle('is-open', open);
+  }
+  function toggleSyncInfo() { setSyncInfoOpen(!isSyncInfoOpen()); }
   // ------------------------------------------------------------------ 이벤트
   function bindEvents() {
     $('#loginForm').addEventListener('submit', handleLogin);
@@ -4810,6 +4994,21 @@
     $('#refreshBtn').addEventListener('click', function () { state.loaded = false; state.mc.loaded = false; resetV5State(); loadAll(); });
     var copyBtn = $('#copyMdBtn');
     if (copyBtn) copyBtn.addEventListener('click', function () { copyMarkdown(); });
+    var syncBtn = $('#syncInfoBtn');
+    if (syncBtn) syncBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      toggleSyncInfo();
+    });
+    document.addEventListener('click', function (ev) {
+      if (!isSyncInfoOpen()) return;
+      var pop = $('#syncInfoPopover');
+      if (pop && pop.contains(ev.target)) return;
+      if (syncBtn && syncBtn.contains(ev.target)) return;
+      setSyncInfoOpen(false);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (isSyncInfoOpen() && (ev.key === 'Escape' || ev.key === 'Esc')) setSyncInfoOpen(false);
+    });
     var copyClose = $('#copyBoxClose');
     if (copyClose) copyClose.addEventListener('click', hideCopyBox);
     $('#signOutBtn').addEventListener('click', async function () {
@@ -4818,6 +5017,7 @@
       state.loaded = false;
       state.mc.loaded = false;
       resetV5State();
+      setSyncInfoOpen(false);
       Object.keys(state.charts).forEach(function (k) { state.charts[k].destroy(); delete state.charts[k]; });
       hideCopyBox();
       showLogin();
@@ -4896,6 +5096,9 @@
     renderV5: renderV5,
     fetchSeries: fetchSeries,
     mcMetrics: mcMetrics,
+    syncInfoModel: syncInfoModel,
+    renderSyncInfo: renderSyncInfo,
+    formatKstStamp: formatKstStamp,
     lastMarkdown: null
   };
 
