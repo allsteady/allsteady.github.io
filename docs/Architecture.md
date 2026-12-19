@@ -107,6 +107,13 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 - 오늘의 상태 배너 1개, KPI 카드 5개, M2 3종 표기(한·미·Gap), 실질금리·신용·단기자금 카드 3개.
 - 차트 캔버스 8개: `chartFx`, `chartMacro`, `chartScore`, `chartGold`, `chartEtf`, `chartM2`, `chartReal`, `chartCredit`
   (패널 1~7 + 점수 서브차트). v5 패널 차트는 캔버스를 쓰지 않고 SVG(`#v5…Chart svg`)로 그린다(기존 캔버스 8개 계약 유지).
+- 차트 공통 UX(`sections/js/70-charts-base.js` `crosshairPlugin`, `sections/js/88-v5-render.js` `svgLineChart`, `sections/styles/75-v5.css`):
+  호버·터치 시 십자(+) 크로스헤어(세로·가로 점선)·활성 점·툴팁, X축 날짜 알약·Y축 값 알약(차트 단위·scale 표기, M2는 `YYYY-MM`),
+  우측 끝 최신값 상시 배지(첫 번째 보이는 계열의 마지막 값, v4는 `layout.padding` 오른쪽에 폭 확보), 범례 클릭 토글
+  (숨김은 흐림+취소선, 포인터 커서, 마지막 계열 보호, v5는 보이는 계열로 Y축 재스케일). v4는 Chart.js 플러그인 훅
+  (`beforeInit`·`beforeDatasetsDraw`·`afterDatasetsDraw`)으로 캔버스에, v5는 SVG 위 HTML 오버레이(`.v5-cx-*`)로 그리며
+  라이트·다크 테마 토큰(`--tooltip-bg`, `--tooltip-text`, `--c-crosshair`)을 따른다. 점수 배점 가로 막대(`chartScore`)는
+  범례 없음·최신값 배지 없이 십자 크로스헤어와 축 라벨만 표시한다.
 - 패널: 1 원·달러 환율·이동평균 / 2 거시 심리·5요인 배점 / 3 국내 금·김치 프리미엄 / 4 금·은·IAU·SLV /
   5 한·미 M2 / 6 실질금리·기대인플레 / 7 미국 신용.
 - v5 통합 인사이트(`#v5Insights`): `MACRO-01~10` 카드 — 상태(`TRIGGERED`/`NOT_TRIGGERED`/`NOT_EVALUABLE`),
@@ -138,8 +145,8 @@ fx-dashboard-build/
     03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 88-v5-render.js, 93-sync-info.js)
   build.py            섹션 조립 + 자리표시자(URL·키) 치환 + 안전 점검 → fin-dashboard.html
   check_syntax.py     인라인 스크립트 구문 검사
-  dashboard-contract.json  유지해야 할 요소·동작 36개 항목(기존 35개 354건 + header.sync-info 1개 42건 = 정적 210·실행 186)
-  verify_dashboard.py 계약 검증(정적 210건 + headless Chromium 실행 186건, 장면 7개)
+  dashboard-contract.json  유지해야 할 요소·동작 38개 항목(기존 36개 396건 + charts.ux-crosshair-labels 16건 + v5.chart-ux 21건 = 정적 231·실행 202)
+  verify_dashboard.py 계약 검증(정적 231건 + headless Chromium 실행 202건, 장면 7개)
   tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더(외부 네트워크 없이 검증)
   dist/               로컬 검증용 산출물(가짜 자격증명) — 저장소에 넣지 않는다
 ```
