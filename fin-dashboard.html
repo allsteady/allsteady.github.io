@@ -319,6 +319,12 @@
   }
   .chip-k { color: var(--muted); font-weight: 600; }
   .chip-v { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .chip.chip-primary {
+    background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  }
+  .chip.chip-primary .chip-k { color: var(--accent); }
+  .chip.chip-ref { background: var(--panel); border: 1px solid var(--line); }
   .pos { color: var(--up); }
   .neg { color: var(--down); }
 
@@ -541,8 +547,15 @@
   .v5-rate-k, .v5-score-k { font-size: 11px; font-weight: 750; color: var(--muted); }
   .v5-rate-v, .v5-score-v { font-size: 24px; font-weight: 850; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 2px; }
   .v5-rate-v .unit, .v5-score-v .unit { font-size: 12px; font-weight: 650; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
-  .v5-score-v.v4 { color: var(--v5-warn); }
-  .v5-score-v.v5 { color: var(--c-v5-korea); }
+  .v5-score-cell { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px 7px; background: var(--panel); }
+  .v5-score-cell.is-primary {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .v5-score-cell.is-compare { background: var(--panel); }
+  .v5-score-v.v4 { color: var(--text); }
+  .v5-score-v.v5 { color: var(--accent); }
   .v5-rate-d, .v5-score-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
   .v5-vs {
     flex: 0 0 auto; align-self: center; font-size: 11px; font-weight: 850; color: var(--muted);
@@ -553,6 +566,7 @@
     background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); vertical-align: middle;
   }
   .v5-chip.warn { background: color-mix(in srgb, var(--v5-warn) 16%, transparent); color: var(--v5-warn); }
+  .v5-chip.neutral { background: var(--chip); color: var(--muted); }
   .v5-note { margin: 7px 0 0; font-size: 11px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
   .v5-cmp-rows, .v5-dsub-rows { margin-top: 8px; display: grid; gap: 5px; }
   .v5-cmp-row {
@@ -919,7 +933,7 @@
         </div>
         <div class="v5-card" id="v5Compare">
           <div class="v5-card-head">
-            <h3 class="v5-card-title">v4 운영 점수 vs v5 후보</h3>
+            <h3 class="v5-card-title">v5 운영 기본 점수 vs v4 비교</h3>
             <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-compare" data-help="v5-compare" title="도움말">?</button>
           </div>
           <div class="help-box" id="help-v5-compare" hidden></div>
@@ -1460,9 +1474,9 @@
     },
     'score': {
       title: '달러 확보 매력도',
-      what: 'v4 운영 기준(CRITERIA_V4)의 100점 만점 가중 점수입니다. A 기간평균 대비(25) · B 적정환율 대비(25) · C REER 위치(20) · D 펀더멘털(15) · E 백테스트(15)의 합입니다.',
-      how: '점수가 높을수록 현재 환율이 달러 확보에 유리한 가격대라는 뜻입니다. 투자 성공 확률이 아니며 추세 확인 필터가 없습니다. 평가하지 못한 항목은 0점이 아니라 미평가이며 포괄률에 반영됩니다.',
-      source: '출처: Supabase reports.payload_json(v4 보고서). 한계: v5 후보 점수는 운영 점수에 반영하지 않으며(운영 미전환·승인 대기) 별도 비교 카드에서만 봅니다.'
+      what: 'v5 운영 기본 기준(CRITERIA_V5)의 100점 만점 가중 점수입니다. A 기간평균 대비(25) · B 적정환율 대비(25) · C REER 위치(20) · D 펀더멘털(15) · E 백테스트(15)의 합입니다.',
+      how: '점수가 높을수록 현재 환율이 달러 확보에 유리한 가격대라는 뜻입니다. 투자 성공 확률이 아니며 추세 확인 필터가 없습니다. 평가하지 못한 항목은 0점이 아니라 미평가이며 포괄률에 반영됩니다. v4 점수(CRITERIA_V4)는 비교·참고용으로 함께 봅니다.',
+      source: '출처: Supabase evaluation_snapshots(primary_score·v5_candidate)·reports.payload_json(v4 보고서). 한계: v5가 운영 기본 점수이고 v4는 비교·참고용이며, 평가 스냅샷이 없으면 v4 보고서 점수로 폴백합니다.'
     },
     'gold': {
       title: '국내 금 (KRX 99.99) · 김치 프리미엄',
@@ -1479,7 +1493,7 @@
     'm2': {
       title: '한·미 M2 상승률 (YoY) · Gap',
       what: '한국은행과 연준의 계절조정 월평균 잔액의 전년동월비(%)와 Gap(한국−미국, %p)입니다. Gap 10Y 백분위와 전월 대비 Gap 변화를 함께 봅니다.',
-      how: 'Gap이 양수면 한국 통화량 증가가 미국보다 빠릅니다. 백분위가 높을수록 최근 10년 사이 Gap이 큰 편입니다. 통화량은 배경 지표이며 매력도 점수에는 직접 반영되지 않습니다(v5 후보 D5에서도 참고값).',
+      how: 'Gap이 양수면 한국 통화량 증가가 미국보다 빠릅니다. 백분위가 높을수록 최근 10년 사이 Gap이 큰 편입니다. 통화량은 배경 지표이며 매력도 점수에는 직접 반영되지 않습니다(v5 D5에서도 참고값).',
       source: '출처: 한국은행 ECOS, 연준 H.6(observations, reports.payload_json). 한계: 월간 지표라 발표 지연이 있고 기준 월이 한·미 서로 다를 수 있습니다.'
     },
     'panel-fx': {
@@ -1492,7 +1506,7 @@
       title: '거시 심리와 매력도 5요인',
       what: '위 차트는 VIX(좌축)와 외국인 63일 누적 수급의 시가총액 대비 비율(우축)입니다. 아래 차트는 매력도 5요인 A~E의 배점과 실제 득점을 비교한 막대 차트입니다.',
       how: '득점이 배점에 가까울수록 해당 요인이 달러 확보에 유리하게 작용하고 있다는 뜻입니다. 요인별 배점·득점과 상태(평가/미평가)를 함께 봅니다.',
-      source: '출처: Supabase observations·reports.payload_json(score.categories). 한계: 각 요인 가중치는 v4 운영 기준(CRITERIA_V4)이며 기준 변경 시 달라집니다.'
+      source: '출처: Supabase observations·reports.payload_json(score.categories). 한계: 이 차트의 요인별 배점은 v4 비교 기준(CRITERIA_V4)이며, v5 운영 기본 기준(CRITERIA_V5)의 점수는 상단 비교 카드와 매력도 KPI에서 봅니다.'
     },
     'panel-gold': {
       title: '국내 금과 김치 프리미엄',
@@ -1549,10 +1563,10 @@
       source: '출처: Supabase observations(USDKRW quality_status) · evaluation_snapshots.evaluation. 한계: 최신 환율이 장중 잠정치이면 확정 고시와 다를 수 있습니다.'
     },
     'v5-compare': {
-      title: 'v4 운영 점수 vs v5 후보 (병행 비교)',
-      what: 'v4 운영 점수(CRITERIA_V4)와 v5 후보 점수를 A~E 및 D1~D5 항목별로 나란히 비교합니다. v5 후보는 별도 모델(v5-phase5-1.0)이며 운영 점수에는 반영하지 않습니다.',
-      how: '차이(Δ)는 v5−v4입니다. v5 후보는 평가 환율·기간 평균 기준일 통일, D1~D5 펀더멘털 백분위 등 입력·산식·배점이 달라 점수를 직접 더할 수 없고 항목별로 비교합니다.',
-      source: '출처: evaluation_snapshots payload(score·v5_candidate). 한계: 운영 전환은 사용자 승인 뒤에만 하며, 결측은 0점이 아니라 미평가입니다. 투자 성공 확률이 아닙니다.'
+      title: 'v5 운영 기본 점수 vs v4 비교',
+      what: 'v5 운영 기본 점수(CRITERIA_V5)와 v4 비교 점수(CRITERIA_V4)를 A~E 및 D1~D5 항목별로 나란히 비교합니다. v5가 운영 기본(대표) 점수이고 v4는 비교·참고용으로 유지합니다.',
+      how: '차이(Δ)는 v5−v4입니다. v5 점수는 평가 환율·기간 평균 기준일 통일, D1~D5 펀더멘털 백분위 등 v4와 입력·산식·배점이 달라 항목별로 비교합니다.',
+      source: '출처: evaluation_snapshots payload(primary_score·v5_candidate·score). 한계: 결측은 0점이 아니라 미평가입니다. 투자 성공 확률이 아닙니다.'
     },
     'v5-insights': {
       title: '통합 인사이트 (MACRO-01~10)',
@@ -2014,7 +2028,7 @@
     try {
       var jobs = [];
 
-      // 1) v5 평가 스냅샷 — 평가·최신 환율 분리, v4·v5 후보 비교, 데이터 품질의 원천
+      // 1) v5 평가 스냅샷 — 평가·최신 환율 분리, v5 기본 점수 vs v4 비교, 데이터 품질의 원천
       jobs.push((async function () {
         try {
           var res = await state.sb.from('evaluation_snapshots')
@@ -2221,6 +2235,9 @@
       v5.loaded = true;
       v5.loading = false;
       try { renderV5(); } catch (e2) { v5.errors.push('v5-render'); }
+      // v5 스냅샷이 도착하면 상단 배너·대표 KPI도 v5 기본 점수로 다시 그린다(없으면 v4로 폴백).
+      try { renderBanner(); } catch (e3) { v5.errors.push('v5-banner'); }
+      try { renderKpis(); } catch (e4) { v5.errors.push('v5-kpi'); }
     }
   }
   // ------------------------------------------------------------------ 렌더
@@ -2326,11 +2343,20 @@
     $('#bannerDate').textContent = row.as_of_date ? ('기준일 ' + row.as_of_date) : '';
 
     var chips = [];
-    var score = (p.score && p.score.total) != null ? p.score.total : row.score;
-    if (score != null) {
-      var grade = (p.score && p.score.grade) || row.grade || '';
-      var action = (p.score && p.score.grade_action) || '';
-      chips.push(['FX 매력도 (환전 유리도)', num(score, 1) + '점' + (grade ? ' · ' + grade : '') + (action ? '·' + action : '')]);
+    var sp = v5ScorePair();
+    if (sp.hasV5) {
+      // v5 운영 기본(대표) 점수를 주 칩으로, v4는 참고 칩으로 병기한다.
+      var v5s = sp.v5;
+      chips.push(['FX 매력도 (환전 유리도)', num(v5s.total, 1) + '점' + (v5s.grade ? ' · ' + v5s.grade : '') + ' (v5 기본)', '', 'chip-primary']);
+      if (sp.v4 && sp.v4.total != null) chips.push(['v4 참고', num(sp.v4.total, 1) + '점', '', 'chip-ref']);
+    } else {
+      // v5 스냅샷이 없으면 기존 v4 보고서 점수로 안전하게 폴백한다.
+      var score = (p.score && p.score.total) != null ? p.score.total : row.score;
+      if (score != null) {
+        var grade = (p.score && p.score.grade) || row.grade || '';
+        var action = (p.score && p.score.grade_action) || '';
+        chips.push(['FX 매력도 (환전 유리도)', num(score, 1) + '점' + (grade ? ' · ' + grade : '') + (action ? '·' + action : '')]);
+      }
     }
     var prem = p.metals && p.metals.premium;
     if (prem && prem.pct != null) chips.push(['김치 프리미엄', signedPct(prem.pct), toneClass(prem.pct)]);
@@ -2348,7 +2374,7 @@
     }
 
     $('#bannerChips').innerHTML = chips.map(function (c) {
-      return '<div class="chip"><span class="chip-k">' + esc(c[0]) + '</span><span class="chip-v ' + (c[2] || '') + '">' + esc(c[1]) + '</span></div>';
+      return '<div class="chip' + (c[3] ? ' ' + esc(c[3]) : '') + '"><span class="chip-k">' + esc(c[0]) + '</span><span class="chip-v ' + (c[2] || '') + '">' + esc(c[1]) + '</span></div>';
     }).join('');
   }
 
@@ -2392,19 +2418,32 @@
       last ? (last.d + ' 고시' + (chg != null ? ' · 전일 ' + signedPct(chg) : '')) : '관측값 없음',
       rows1, null, null, null, 'fx'));
 
-    // 2. 매력도 점수
+    // 2. 매력도 점수 — v5 운영 기본(대표) 점수, v5 스냅샷이 없으면 v4 보고서 점수로 폴백
     var sc = p.score || {};
-    var total = sc.total != null ? sc.total : (state.report && state.report.score);
+    var sp = v5ScorePair();
     var t0 = firstTranche();
     var tgt = t0 && t0.target_rate ? t0.target_rate : null;
     var dist = (tgt && last) ? (last.v / tgt - 1) * 100 : (t0 ? t0.distance_pct : null);
-    var badge = sc.grade ? '<span class="badge">' + esc(sc.grade) + (sc.grade_action ? ' · ' + esc(sc.grade_action) : '') + '</span>' : '';
-    out.push(kpiCard('달러 확보 매력도',
-      (total != null ? num(total, 1) : '—') + '<span class="unit">/ 100</span>',
-      '5요인 가중 점수 · 포괄률 ' + (sc.coverage_pct != null ? num(sc.coverage_pct, 0) + '%' : (state.report && state.report.coverage_pct != null ? num(state.report.coverage_pct, 0) + '%' : '—')),
-      [['1차 매수 목표', tgt ? nf2.format(tgt) + '원' : '—'],
-       ['현재가와 목표 차이', dist != null ? signedPct(dist) : '—', dist != null && dist > 0 ? 'neg' : '']],
-      badge, total != null ? total : null, null, 'score'));
+    if (sp.hasV5) {
+      var v5s = sp.v5;
+      var v5sub = (v5s.grade ? v5s.grade + ' · ' : '') + 'v5 기본 (' + (v5s.coverage != null ? num(v5s.coverage, 0) + '%' : '—') + ')' +
+        (sp.v4 && sp.v4.total != null ? ' | v4 참고 ' + num(sp.v4.total, 1) + ' (' + (sp.v4.coverage != null ? num(sp.v4.coverage, 0) + '%' : '—') + ')' : '');
+      out.push(kpiCard('달러 확보 매력도',
+        (v5s.total != null ? num(v5s.total, 2) : '—') + '<span class="unit">/ 100</span>',
+        v5sub,
+        [['1차 매수 목표', tgt ? nf2.format(tgt) + '원' : '—'],
+         ['현재가와 목표 차이', dist != null ? signedPct(dist) : '—', dist != null && dist > 0 ? 'neg' : '']],
+        null, v5s.total != null ? v5s.total : null, null, 'score'));
+    } else {
+      var total = sc.total != null ? sc.total : (state.report && state.report.score);
+      var badge = sc.grade ? '<span class="badge">' + esc(sc.grade) + (sc.grade_action ? ' · ' + esc(sc.grade_action) : '') + '</span>' : '';
+      out.push(kpiCard('달러 확보 매력도',
+        (total != null ? num(total, 1) : '—') + '<span class="unit">/ 100</span>',
+        '5요인 가중 점수 · 포괄률 ' + (sc.coverage_pct != null ? num(sc.coverage_pct, 0) + '%' : (state.report && state.report.coverage_pct != null ? num(state.report.coverage_pct, 0) + '%' : '—')),
+        [['1차 매수 목표', tgt ? nf2.format(tgt) + '원' : '—'],
+         ['현재가와 목표 차이', dist != null ? signedPct(dist) : '—', dist != null && dist > 0 ? 'neg' : '']],
+        badge, total != null ? total : null, null, 'score'));
+    }
 
     // 3. 금
     var m = p.metals || {};
@@ -3814,6 +3853,54 @@
   }
   var V5_PMI_IDS_LOCAL = ['US_PMI_MFG', 'US_PMI_SERVICES', 'US_PMI_MFG_NEW_ORDERS', 'US_PMI_SERVICES_NEW_ORDERS'];
 
+  // v5 운영 기본(대표) 점수와 v4 비교·참고 점수를 평가 스냅샷 payload에서 해석한다.
+  // 신규 스냅샷: primary_score(v5) + score(v4) · 이전 스냅샷: v5_candidate(v5) + score(v4).
+  // 스냅샷이 없으면 v5는 null(미연동)이고 v4는 기존 reports 기준으로 폴백한다.
+  function v5ScorePair() {
+    var v5 = state.v5 || {};
+    var snap = v5.payload || null;
+    var rep = state.payload || {};
+    var rsc = rep.score || null;
+    var out = { hasV5: false, v5: null, v4: null };
+    var v4Src = (snap && snap.score && snap.score.total != null) ? snap.score : null;
+    if (v4Src) {
+      out.v4 = {
+        total: v5NumOrNull(v4Src.total),
+        coverage: v5NumOrNull(v4Src.coverage_pct),
+        grade: v4Src.grade || null,
+        gradeAction: v4Src.grade_action || null,
+        criteriaVersion: v4Src.criteria_version != null ? v4Src.criteria_version : 4
+      };
+    } else {
+      var repTotal = (rsc && rsc.total != null) ? rsc.total : ((state.report && state.report.score != null) ? state.report.score : null);
+      if (repTotal != null) {
+        out.v4 = {
+          total: v5NumOrNull(repTotal),
+          coverage: v5NumOrNull(rsc && rsc.coverage_pct),
+          grade: (rsc && rsc.grade) || (state.report && state.report.grade) || null,
+          gradeAction: (rsc && rsc.grade_action) || null,
+          criteriaVersion: (rsc && rsc.criteria_version != null) ? rsc.criteria_version : 4
+        };
+      }
+    }
+    var ps = (snap && snap.primary_score && snap.primary_score.total != null) ? snap.primary_score : null;
+    var vc = (snap && snap.v5_candidate && snap.v5_candidate.total != null) ? snap.v5_candidate : null;
+    var src = ps || vc;
+    if (src) {
+      var cov = src.coverage_pct;
+      if (cov == null && snap.coverage && snap.coverage.primary_score_coverage_pct != null) cov = snap.coverage.primary_score_coverage_pct;
+      out.hasV5 = true;
+      out.v5 = {
+        total: v5NumOrNull(src.total),
+        coverage: v5NumOrNull(cov),
+        grade: src.grade || null,
+        gradeAction: src.grade_action || null,
+        modelVersion: src.model_version || null
+      };
+    }
+    return out;
+  }
+
   // ------------------------------------------------------------ v5 모델
   function v5Model() {
     var v5 = state.v5;
@@ -3858,27 +3945,18 @@
       m.evaluationDate = v5.meta.evaluation_date;
     }
 
-    // --- v4 운영 점수 vs v5 후보
-    var scoreSrc = (snap && snap.score) ? snap.score : (rep.score || null);
-    if (scoreSrc) {
-      var v4Total = scoreSrc.total != null ? scoreSrc.total : (state.report && state.report.score);
-      m.v4 = {
-        total: v5NumOrNull(v4Total), coverage: v5NumOrNull(scoreSrc.coverage_pct),
-        grade: scoreSrc.grade || (state.report && state.report.grade) || null,
-        gradeAction: scoreSrc.grade_action || null, criteriaVersion: scoreSrc.criteria_version || null
-      };
-    }
-    if (snap && snap.v5_candidate) {
-      var vc = snap.v5_candidate;
-      var cmp = vc.comparison_v4 || {};
+    // --- v5 운영 기본(대표) 점수 vs v4 비교·참고
+    var pair = v5ScorePair();
+    if (pair.v4) m.v4 = pair.v4;
+    if (pair.v5) {
+      var vcRaw = (snap && snap.v5_candidate) || {};
+      var cmp = vcRaw.comparison_v4 || {};
       m.v5cand = {
-        total: v5NumOrNull(vc.total), coverage: v5NumOrNull(vc.coverage_pct),
-        grade: vc.grade || null, gradeAction: vc.grade_action || null,
-        status: vc.operating_status || '운영 미전환(승인 대기)',
-        reflected: !!vc.operating_score_reflected,
-        basisNote: vc.basis_note || (snap.score && snap.score.v5_score_note) || '',
-        rows: cmp.rows || [], dsub: cmp.d_sub_rows || vc.d_sub_items || [],
-        limitations: vc.limitations || []
+        total: pair.v5.total, coverage: pair.v5.coverage,
+        grade: pair.v5.grade, gradeAction: pair.v5.gradeAction,
+        status: '운영 기본 · CRITERIA_V5',
+        rows: cmp.rows || [], dsub: cmp.d_sub_rows || vcRaw.d_sub_items || [],
+        limitations: vcRaw.limitations || []
       };
     }
 
@@ -4540,7 +4618,7 @@
       notice.hidden = false;
       notice.innerHTML = '<b>v5 미연동</b> — Supabase에 v5 확장 DDL(<code>RM-011</code>)이 아직 적용되지 않아 ' +
         '<code>evaluation_snapshots</code>·<code>insight_results</code>·<code>derived_observations</code>·<code>collection_state</code>·<code>metric_definitions</code>를 읽지 못했습니다. ' +
-        '기존 v4 데이터(<code>reports</code>·<code>rolling_windows</code>·<code>observations</code>)는 그대로 표시하며, v5 테이블이 생기면 이 영역에 v5 후보 점수·통합 인사이트·거시 패널이 자동으로 표시됩니다.';
+        '기존 v4 데이터(<code>reports</code>·<code>rolling_windows</code>·<code>observations</code>)는 그대로 표시하며, v5 테이블이 생기면 이 영역에 v5 점수·통합 인사이트·거시 패널이 자동으로 표시됩니다.';
     }
 
     var ev = m.evaluation;
@@ -4563,23 +4641,25 @@
 
     var v4 = m.v4, vc = m.v5cand;
     var cmp = '';
-    if (v4) {
-      cmp += '<div class="v5-score-cell"><div class="v5-score-k">v4 운영 점수 <span class="v5-chip">CRITERIA_V4</span></div>' +
-        '<div class="v5-score-v v4">' + (v4.total != null ? nf2.format(v4.total) : '—') + '<span class="unit">/ 100</span></div>' +
-        '<div class="v5-score-sub">포괄률 ' + (v4.coverage != null ? num(v4.coverage, 0) + '%' : '—') +
-        (v4.grade ? ' · ' + esc(v4.grade) : '') + (v4.gradeAction ? ' · ' + esc(v4.gradeAction) : '') + '</div></div>';
-    } else {
-      cmp += '<div class="v5-score-cell"><div class="v5-score-k">v4 운영 점수</div><div class="v5-score-v v4">—</div><div class="v5-score-sub">보고서 점수 없음</div></div>';
-    }
-    cmp += '<div class="v5-vs">vs</div>';
+    // 좌측(강조): v5 운영 기본 점수 · 우측(중립): v4 비교·참고
     if (vc) {
-      cmp += '<div class="v5-score-cell"><div class="v5-score-k">v5 후보 <span class="v5-chip warn">' + esc(vc.status) + '</span></div>' +
+      cmp += '<div class="v5-score-cell is-primary"><div class="v5-score-k">v5 기본 점수 <span class="v5-chip">운영 기본 · CRITERIA_V5</span></div>' +
         '<div class="v5-score-v v5">' + (vc.total != null ? nf2.format(vc.total) : '—') + '<span class="unit">/ 100</span></div>' +
         '<div class="v5-score-sub">포괄률 ' + (vc.coverage != null ? num(vc.coverage, 0) + '%' : '—') +
-        (vc.grade ? ' · ' + esc(vc.grade) : '') + (vc.gradeAction ? ' · ' + esc(vc.gradeAction) : '') + '</div></div>';
+        (vc.grade ? ' · ' + esc(vc.grade) : '') + '</div></div>';
     } else {
-      cmp += '<div class="v5-score-cell"><div class="v5-score-k">v5 후보</div><div class="v5-score-v v5">—</div>' +
+      cmp += '<div class="v5-score-cell is-primary"><div class="v5-score-k">v5 기본 점수 <span class="v5-chip">운영 기본 · CRITERIA_V5</span></div>' +
+        '<div class="v5-score-v v5">—</div>' +
         '<div class="v5-score-sub">미연동 — 평가 스냅샷(evaluation_snapshots) 연동 후 표시</div></div>';
+    }
+    if (v4) {
+      cmp += '<div class="v5-score-cell is-compare"><div class="v5-score-k">v4 비교 <span class="v5-chip neutral">비교·참고 · CRITERIA_V4</span></div>' +
+        '<div class="v5-score-v v4">' + (v4.total != null ? nf2.format(v4.total) : '—') + '<span class="unit">/ 100</span></div>' +
+        '<div class="v5-score-sub">포괄률 ' + (v4.coverage != null ? num(v4.coverage, 0) + '%' : '—') +
+        (v4.grade ? ' · ' + esc(v4.grade) : '') + '</div></div>';
+    } else {
+      cmp += '<div class="v5-score-cell is-compare"><div class="v5-score-k">v4 비교 <span class="v5-chip neutral">비교·참고 · CRITERIA_V4</span></div>' +
+        '<div class="v5-score-v v4">—</div><div class="v5-score-sub">보고서 점수 없음</div></div>';
     }
     $('#v5CompareBody').innerHTML = cmp;
 
@@ -4595,14 +4675,14 @@
           ' → v5 ' + num(r.v5_score, 2) + ' / ' + num(r.v5_evaluable_points, 0) + '</span></div>';
       }).join('');
     } else if (m.linked) {
-      rowsHtml = v5EmptyBox('v5 후보 항목별 비교는 평가 스냅샷(evaluation_snapshots) 연동 후 표시됩니다.');
+      rowsHtml = v5EmptyBox('v5·v4 항목별 비교는 평가 스냅샷(evaluation_snapshots) 연동 후 표시됩니다.');
     }
     $('#v5CompareRows').innerHTML = rowsHtml;
 
     var dsubHtml = '';
     var dsubCap = $('#v5DsubCaption');
     if (vc && vc.dsub && vc.dsub.length) {
-      dsubCap.textContent = 'D 후보 D1~D5 (10년 후보 창 백분위 P)';
+      dsubCap.textContent = 'D 항목 D1~D5 (10년 창 백분위 P)';
       dsubHtml = vc.dsub.map(function (r) {
         var meta = [];
         if (r.v5_percentile_pct != null) meta.push('P ' + num(r.v5_percentile_pct, 1) + '%');
@@ -4620,12 +4700,15 @@
 
     var noteEl = $('#v5CompareNote');
     if (vc) {
-      noteEl.textContent = 'Δ = v5 − v4. ' + (vc.basisNote || 'v5 후보 점수는 운영 점수(CRITERIA_V4)에 반영하지 않습니다.') +
-        ' · 운영 상태: ' + vc.status;
+      var deltaP = (vc.total != null && v4 && v4.total != null) ? (vc.total - v4.total) : null;
+      noteEl.textContent = (deltaP != null
+        ? '※ Δ = v5 − v4 (' + (deltaP >= 0 ? '+' : '') + num(deltaP, 2) + 'p) · '
+        : '※ Δ = v5 − v4 · ') +
+        'v5가 운영 기본 점수이며 v4는 비교·참고용으로 유지합니다.';
     } else if (m.linked) {
-      noteEl.textContent = 'v5 후보 비교는 평가 스냅샷(evaluation_snapshots) 연동 후 표시됩니다.';
+      noteEl.textContent = 'v5 점수 비교는 평가 스냅샷(evaluation_snapshots) 연동 후 표시됩니다.';
     } else {
-      noteEl.textContent = 'v5 후보 점수는 평가 스냅샷(evaluation_snapshots) 연동 후 표시됩니다. 표시되는 v4 운영 점수는 기존 reports 기준입니다.';
+      noteEl.textContent = 'v5 기본 점수는 평가 스냅샷(evaluation_snapshots) 연동 후 표시됩니다. 표시되는 v4 비교 점수는 기존 reports 기준입니다.';
     }
   }
 
@@ -5129,6 +5212,7 @@
     var now = new Date();
     var stamp = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
     var total = sc.total != null ? sc.total : row.score;
+    var sp = v5ScorePair();
     var L = [];
 
     L.push('# 달러 확보 · 금·은 대시보드 스냅샷');
@@ -5154,10 +5238,15 @@
     L.push('> ' + ((p.summary && p.summary.one_line) || row.one_line_conclusion || '—'));
     L.push('');
     L = L.concat(mdTable(['요약 지표', '값'], [
-      ['FX 매력도 (환전 유리도)', total != null
-        ? num(total, 1) + '점 / 100' + (sc.grade ? ' · ' + sc.grade : '') + (sc.grade_action ? ' · ' + sc.grade_action : '') +
-          (sc.coverage_pct != null ? ' (포괄률 ' + num(sc.coverage_pct, 0) + '%)' : '')
-        : '—'],
+      ['FX 매력도 (환전 유리도)', sp.hasV5
+        ? num(sp.v5.total, 1) + '점 / 100' + (sp.v5.grade ? ' · ' + sp.v5.grade : '') + ' (v5 기본' +
+            (sp.v5.coverage != null ? ' · 포괄률 ' + num(sp.v5.coverage, 0) + '%' : '') + ')' +
+            (sp.v4 && sp.v4.total != null ? ' · v4 참고 ' + num(sp.v4.total, 1) + '점' +
+              (sp.v4.coverage != null ? ' (' + num(sp.v4.coverage, 0) + '%)' : '') : '')
+        : (total != null
+          ? num(total, 1) + '점 / 100' + (sc.grade ? ' · ' + sc.grade : '') + (sc.grade_action ? ' · ' + sc.grade_action : '') +
+            (sc.coverage_pct != null ? ' (포괄률 ' + num(sc.coverage_pct, 0) + '%)' : '')
+          : '—')],
       ['김치 프리미엄', mt.premium && mt.premium.pct != null ? signedPct(mt.premium.pct) : '—'],
       ['IAU−SLV 1g', mt.etf_spread && mt.etf_spread.spread_usd_g != null
         ? '$' + nf2.format(mt.etf_spread.spread_usd_g) + (mt.etf_spread.spread_krw_g != null ? ' · ' + nfInt.format(Math.round(mt.etf_spread.spread_krw_g)) + '원' : '')
@@ -5176,8 +5265,13 @@
     L = L.concat(mdTable(['KPI', '값', '시점', '보조'], [
       ['원·달러 환율', lastUsd ? nf2.format(lastUsd.v) + '원' : '—', lastUsd ? lastUsd.d + ' 고시' : '—',
         chgUsd != null ? '전일 ' + signedPct(chgUsd) : ''],
-      ['달러 확보 매력도', total != null ? num(total, 1) + '점 / 100' : '—', row.as_of_date || '—',
-        (sc.grade || '') + (sc.grade_action ? ' · ' + sc.grade_action : '')],
+      ['달러 확보 매력도', sp.hasV5
+        ? num(sp.v5.total, 2) + '점 / 100'
+        : (total != null ? num(total, 1) + '점 / 100' : '—'), row.as_of_date || '—',
+        sp.hasV5
+          ? ((sp.v5.grade || '') + ' · v5 기본' + (sp.v5.coverage != null ? ' (' + num(sp.v5.coverage, 0) + '%)' : '') +
+              (sp.v4 && sp.v4.total != null ? ' | v4 참고 ' + num(sp.v4.total, 1) + (sp.v4.coverage != null ? ' (' + num(sp.v4.coverage, 0) + '%)' : '') : ''))
+          : ((sc.grade || '') + (sc.grade_action ? ' · ' + sc.grade_action : ''))],
       ['국내 금 (KRX 99.99)', dg.krw_per_g != null ? nfInt.format(Math.round(dg.krw_per_g)) + '원/g' : '—',
         dg.date ? dg.date + ' 종가' : '—', dg.change_pct != null ? '전일 ' + signedPct(dg.change_pct) : ''],
       ['시장 심리 (VIX)', vixVal != null ? num(vixVal, 2) : '—', vixLast ? vixLast.d + ' 종가' : '—',
@@ -5343,10 +5437,12 @@
       if (ev5.evalRate != null) {
         L.push('- 평가 환율: ' + nf2.format(ev5.evalRate) + '원 (' + (ev5.evalDate || '—') + ') · 최신 환율: ' + nf2.format(ev5.latestRate) + '원 (' + (ev5.latestDate || '—') + ') — 기준일 분리');
       }
-      if (v5m.v4 && v5m.v5cand) {
-        L.push('- v4 운영 점수: ' + nf2.format(v5m.v4.total) + '점 / 100 (포괄률 ' + num(v5m.v4.coverage, 0) + '%) · v5 후보: ' + nf2.format(v5m.v5cand.total) + '점 / 100 (포괄률 ' + num(v5m.v5cand.coverage, 0) + '%) — ' + (v5m.v5cand.status || ''));
+      if (v5m.v5cand && v5m.v4) {
+        L.push('- v5 기본 점수: ' + nf2.format(v5m.v5cand.total) + '점 / 100 (포괄률 ' + num(v5m.v5cand.coverage, 0) + '%) · v4 비교·참고: ' + nf2.format(v5m.v4.total) + '점 / 100 (포괄률 ' + num(v5m.v4.coverage, 0) + '%)');
+      } else if (v5m.v5cand) {
+        L.push('- v5 기본 점수: ' + nf2.format(v5m.v5cand.total) + '점 / 100 (포괄률 ' + num(v5m.v5cand.coverage, 0) + '%)');
       } else if (v5m.v4) {
-        L.push('- v4 운영 점수: ' + nf2.format(v5m.v4.total) + '점 / 100 (포괄률 ' + num(v5m.v4.coverage, 0) + '%) · v5 후보: 미연동(평가 스냅샷 없음)');
+        L.push('- v5 기본 점수: 미연동(평가 스냅샷 없음) · v4 비교·참고: ' + nf2.format(v5m.v4.total) + '점 / 100 (포괄률 ' + num(v5m.v4.coverage, 0) + '%)');
       }
       if (v5m.insights && v5m.insights.length) {
         L.push('');
@@ -5387,7 +5483,7 @@
       v5Rows.push(['데이터 품질·스냅샷', (v5m.quality && v5m.quality.mode === 'snapshot' && v5m.quality.counts ? ('VALID ' + v5m.quality.counts.VALID + ' · NOT_EVALUABLE ' + v5m.quality.counts.NOT_EVALUABLE) : '수집 상태 집계'), '스냅샷 ID ' + (v5m.snapshotId || '—') + ' · 평가 기준일 ' + (v5m.evaluationDate || '—')]);
       L = L.concat(mdTable(['v5 영역', '값', '해석·한계'], v5Rows));
       L.push('');
-      L.push('- v5 후보 점수는 운영 점수(CRITERIA_V4)·등급·환전 전략에 반영하지 않습니다(운영 미전환·승인 대기). 결측 항목은 0점이 아니라 미평가이며 ISM PMI·일별 20Y 통계는 값을 지어내지 않습니다.');
+      L.push('- v5가 운영 기본 점수(CRITERIA_V5)이며 v4(CRITERIA_V4)는 비교·참고용으로 유지합니다. 결측 항목은 0점이 아니라 미평가이며 ISM PMI·일별 20Y 통계는 값을 지어내지 않습니다.');
       L.push('');
     }
 

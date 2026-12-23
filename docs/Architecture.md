@@ -20,7 +20,7 @@ GitHub 저장소 allsteady/allsteady.github.io (public, master)
         ▼
 GitHub Pages 사용자 사이트  https://allsteady.github.io/   ── master 루트를 그대로 서빙
         │
-        └── /fin-dashboard.html   (약 263KB 단일 파일, 2026-12-16 263,033 bytes)
+        └── /fin-dashboard.html   (약 307KB 단일 파일, 2026-12-23 307,095 bytes)
 ```
 
 - 빌드 단계 없음: 저장소에 들어 있는 파일이 곧 배포본이다. 커밋된 `fin-dashboard.html`이 배포본과 같다.
@@ -92,7 +92,7 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 - v5 테이블이 없으면(PostgREST `PGRST205` 등) 각 조회 실패를 내부 목록에만 남기고 화면 오류로 올리지 않는다.
   이때 `state.v5.linked=false`, `mode='none'`으로 두고 상단 `#v5NotLinked`·통합 인사이트·6개 패널·품질 바에
   "v5 미연동(RM-011 대기)" 안내를 표시한다.
-- v5 테이블이 있고 `evaluation_snapshots`가 있으면 `mode='snapshot'`(상단 v4·v5 후보 비교·데이터 품질 집계까지),
+- v5 테이블이 있고 `evaluation_snapshots`가 있으면 `mode='snapshot'`(상단 v5 운영 기본 점수 vs v4 비교·데이터 품질 집계까지),
   스냅샷만 없으면 `mode='tables'`(insight_results·derived_observations·collection_state로 나머지 영역 조립)이다.
   어느 모드에서도 페이지 JS 오류는 0건이다(검증 장면 `app_v5tables`·`app_v4only`).
 
@@ -102,9 +102,15 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 - 로그인 화면(등대 SVG 엠블럼) → 앱 셸.
 - 상단: 제목·기준일·사용자(이메일 · 읽기 전용)·📋 MD 복사·새로고침·테마 전환·`ⓘ`(데이터 동기화 정보, 로그아웃 바로 왼쪽)·로그아웃.
-- v5 상단(`#v5Top`): 평가 환율(확정 `validated`) vs 최신 환율(장중 잠정 포함) 기준일 분리, v4 운영 점수 vs v5 후보
-  병행 비교(`68.57점·98%` vs `70.64점·100%`, 운영 미전환 표시), A~E·D1~D5 비교 행, 미연동 안내(`#v5NotLinked`).
+- v5 상단(`#v5Top`): 평가 환율(확정 `validated`) vs 최신 환율(장중 잠정 포함) 기준일 분리, **v5 운영 기본 점수 vs v4 비교**
+  좌측(강조) `v5 기본 점수` + 파란 배지 `운영 기본 · CRITERIA_V5`, 우측(중립) `v4 비교` + 회색 배지 `비교·참고 · CRITERIA_V4`
+  (fixture 예시 `70.64점·100%` vs `68.57점·98%`), A~E·D1~D5 비교 행, `D 항목 D1~D5 (10년 창 백분위 P)` 캡션,
+  `Δ = v5 − v4(+부호)`와 "v5가 운영 기본 점수이며 v4는 비교·참고용으로 유지합니다." 안내, 미연동 안내(`#v5NotLinked`).
+  스냅샷 payload는 신규 `primary_score`(v5) 우선·이전 `v5_candidate`(v5) 순으로 읽고 v4는 `score` 블록(없으면 reports)을 쓴다.
 - 오늘의 상태 배너 1개, KPI 카드 5개, M2 3종 표기(한·미·Gap), 실질금리·신용·단기자금 카드 3개.
+  v5 스냅샷이 있으면 배너의 `FX 매력도 (환전 유리도)` 주 칩이 v5 기본 점수(`64.8점 · 중립 (v5 기본)` 형식, 강조 테두리)이고
+  `v4 참고` 칩을 병기하며, 대표 KPI는 v5 점수(소수 2자리)와 `중립 · v5 기본 (100%) | v4 참고 62.6 (98%)` 보조줄을 보여 준다.
+  `loadV5()` 완료 뒤 `renderV5()`에 이어 `renderBanner()`·`renderKpis()`를 다시 호출해 v5 점수로 갱신하고, v5 스냅샷이 없으면 v4로 폴백한다.
 - 차트 캔버스 8개: `chartFx`, `chartMacro`, `chartScore`, `chartGold`, `chartEtf`, `chartM2`, `chartReal`, `chartCredit`
   (패널 1~7 + 점수 서브차트). v5 패널 차트는 캔버스를 쓰지 않고 SVG(`#v5…Chart svg`)로 그린다(기존 캔버스 8개 계약 유지).
 - 차트 공통 UX(`sections/js/70-charts-base.js` `crosshairPlugin`, `sections/js/88-v5-render.js` `svgLineChart`, `sections/styles/75-v5.css`):
@@ -125,7 +131,7 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 - 도움말(`?`): 주요 KPI 카드 5 · 차트 패널 7 · 실질금리·신용 카드 3 · v5 영역 10 = 25개 버튼. 클릭하면 설명 박스
   (지표 설명·해석 기준·출처·한계)가 열리고 다시 클릭하면 닫힌다(`aria-expanded`, `aria-controls`, `.help-box[hidden]`).
 - 보조 기능: 라이트·다크 테마(`localStorage` 키 `fin-dashboard-theme`, 첫 페인트 전 인라인 스크립트로 적용),
-  화면 내용을 마크다운으로 복사(v5 요약 `## 10. v5 거시지표·통합 인사이트`, v5 스냅샷 생성 시각 포함), 반응형(모바일 390×844 검증 장면 존재).
+  화면 내용을 마크다운으로 복사(요약·KPI·`## 10. v5 거시지표·통합 인사이트`에 `v5 기본 점수` → `v4 비교·참고` 순서, v5 스냅샷 생성 시각 포함), 반응형(모바일 390×844 검증 장면 존재).
 - 데이터 동기화 정보(`#syncInfoBtn` → `#syncInfoPopover`): DB 스키마 변경 없이 기존 조회 컬럼만 재사용한다 —
   상태 배지(`정상 최신` / `일부 누락` / `v5 미연동` / `v5 일부 누락`), v4 보고서 생성 시각(`reports.generated_at`),
   v5 스냅샷 생성 시각(`evaluation_snapshots.created_at`), 대시보드 조회 시각(`state.loadedAt`, `loadAll()` 완료 시점)을
@@ -145,8 +151,8 @@ fx-dashboard-build/
     03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 88-v5-render.js, 93-sync-info.js)
   build.py            섹션 조립 + 자리표시자(URL·키) 치환 + 안전 점검 → fin-dashboard.html
   check_syntax.py     인라인 스크립트 구문 검사
-  dashboard-contract.json  유지해야 할 요소·동작 38개 항목(기존 36개 396건 + charts.ux-crosshair-labels 16건 + v5.chart-ux 21건 = 정적 231·실행 202)
-  verify_dashboard.py 계약 검증(정적 231건 + headless Chromium 실행 202건, 장면 7개)
+  dashboard-contract.json  유지해야 할 요소·동작 38개 항목(정적 237건 + 실행 214건 = 451건 · v5 운영 기본 점수 전환 계약 포함)
+  verify_dashboard.py 계약 검증(정적 237건 + headless Chromium 실행 214건, 장면 7개)
   tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더(외부 네트워크 없이 검증)
   dist/               로컬 검증용 산출물(가짜 자격증명) — 저장소에 넣지 않는다
 ```
@@ -194,12 +200,12 @@ allsteady.github.io/
 
 ## 10. 알려진 한계
 
-- **단일 263KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
+- **단일 307KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
   사실상 불가능하고, 변경 이력은 커밋 메시지와 `docs/fin-dashboard_History.md`로만 남는다.
-- **v5 Supabase 미적용(RM-011)**: v5 확장 테이블(evaluation_snapshots·insight_results·derived_observations·
-  collection_state·metric_definitions)은 라이브 Supabase에 아직 없다. 그래서 현재 라이브 화면은 v4 데이터와
-  v5 미연동 안내를 보이며, v5 영역의 실데이터 렌더링은 모의 fixture(`app` 장면)로만 검증했다. v5 후보 점수는
-  운영 점수·등급·환전 전략에 반영하지 않는다(운영 미전환·승인 대기).
+- **v5 확장 테이블 의존**: evaluation_snapshots·insight_results·derived_observations·collection_state·metric_definitions이
+  없으면 v5 영역은 "v5 미연동(RM-011 대기)" 안내만 표시하고 배너·KPI는 v4 보고서 점수로 폴백한다(검증 장면 `app_v4only`·`app_v5tables`).
+  2026-12-23 fx-monitor PR #36(`cbda7ae`)으로 v5(`CRITERIA_V5`)가 운영 기본 점수이고 v4(`CRITERIA_V4`)는 비교·참고용으로 유지된다.
+  이전 형식 스냅샷(v5_candidate만 있는 경우)도 v5 점수로 해석한다.
 - **CI 없음**: `.github/workflows/` 가 없다. 커밋 전 검증은 로컬 훅에 의존하며 `--no-verify` 로 우회할 수 있다.
   `--ci` 모드와 Actions 예시는 준비되어 있으나 켜지 않았다.
 - **빌드 재현성**: 산출물에 소스 리비전 표시가 없어, 배포본이 어느 섹션 상태에서 나왔는지 저장소만으로는 알 수 없다.
