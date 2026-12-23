@@ -20,7 +20,7 @@ GitHub 저장소 allsteady/allsteady.github.io (public, master)
         ▼
 GitHub Pages 사용자 사이트  https://allsteady.github.io/   ── master 루트를 그대로 서빙
         │
-        └── /fin-dashboard.html   (약 307KB 단일 파일, 2026-12-23 307,095 bytes)
+        └── /fin-dashboard.html   (약 346KB 단일 파일, 2026-12-23 346,301 bytes)
 ```
 
 - 빌드 단계 없음: 저장소에 들어 있는 파일이 곧 배포본이다. 커밋된 `fin-dashboard.html`이 배포본과 같다.
@@ -98,7 +98,7 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 ## 6. 화면 구성
 
-단일 스크롤 페이지다. 위에서 아래로 v5 상단 비교 → 배너 → KPI 5 → 기존 차트 1~7 → 실질금리·신용 섹션 → v5 통합 인사이트 → v5 거시 패널 6종 → v5 데이터 품질 바 → 각주 순이다.
+단일 스크롤 페이지다. 위에서 아래로 배너 → 오늘의 판단 4문 4답 → v5 상단 비교 → KPI 5 → 기존 차트 1~7 → 실질금리·신용 섹션 → v5 통합 인사이트 → v5 거시 패널 6종 → v5 데이터 품질 바 → 각주 순이다.
 
 - 로그인 화면(등대 SVG 엠블럼) → 앱 셸.
 - 상단: 제목·기준일·사용자(이메일 · 읽기 전용)·📋 MD 복사·새로고침·테마 전환·`ⓘ`(데이터 동기화 정보, 로그아웃 바로 왼쪽)·로그아웃.
@@ -108,6 +108,7 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
   `Δ = v5 − v4(+부호)`와 "v5가 운영 기본 점수이며 v4는 비교·참고용으로 유지합니다." 안내, 미연동 안내(`#v5NotLinked`).
   스냅샷 payload는 신규 `primary_score`(v5) 우선·이전 `v5_candidate`(v5) 순으로 읽고 v4는 `score` 블록(없으면 reports)을 쓴다.
 - 오늘의 상태 배너 1개, KPI 카드 5개, M2 3종 표기(한·미·Gap), 실질금리·신용·단기자금 카드 3개.
+- **오늘의 판단 4문 4답 카드(`#fourqCard`, `sections/html/32-fourq.html`·`sections/js/45-fourq.js`·`sections/styles/45-fourq.css`)**: 배너 바로 아래, 기본 상태는 **접힘**(제목 + `Q1 {등급} {v5점수}`·`Q2 어제보다 {Δ}`·`Q3 {최고요인}% · {최저요인}%`·`Q4 하방 압력 {N}건` 요약 칩 4개 + `펼치기 ▼`, `aria-expanded="false"`, `#fourqBody[hidden]`). 토글은 `data-state="collapsed|expanded"`를 바꾸고 사용자가 펼친 기록은 `localStorage` 키 `fx_dash_4q_expanded === '1'`로만 복원한다(기록이 없으면 접힘). 펼치면 2×2 그리드(Q1 등급·행동·v5 점수·0~100 막대와 70점 기준선·1Y 평균 괴리·환율 10Y/1Y 백분위·v4 참고 / Q2 전일 대비 Δ점수·판정 라벨·A~E 요인별 변화 상위 3개 / Q3 A~E 득점·배점 막대 / Q4 경상수지·수출 백분위·1Y 최저 여력·MACRO 경보·외국인 63일 수급 + 반등 조건 C1~C4)와 `?` 도움말 4곳(`4q-q1`~`4q-q4`). `32-load-v5.js`가 `evaluation_snapshots`를 `limit(2)`로 읽어 `v5.prevMeta`·`v5.prevPayload`에 직전 평가일 스냅샷을 저장하고(1행뿐이면 `null` → `비교 스냅샷 1건뿐` 안내), `loadV5()` 완료 뒤 `renderFourQ()`로 다시 그린다. `50-banner.js`의 한 줄 문구는 v5 스냅샷이 있으면 `현재는 {등급} 국면입니다 — v5 XX.XX점 (어제보다 ±X.XX점 · 환율 X,XXX.XX원)`로 통일하고, `91-markdown.js`는 MD 최상단에 `## 오늘의 판단 4문 4답` 블록을 붙인다(v5 미연동 시 생략). 모바일 390px: 접힘 시 요약 칩 `repeat(2, minmax(0, 1fr))` 2×2, 펼침 시 1열 스택, `overflow-x: hidden`·`min-width: 0`으로 가로 스크롤 0px.
   v5 스냅샷이 있으면 배너의 `FX 매력도 (환전 유리도)` 주 칩이 v5 기본 점수(`64.8점 · 중립 (v5 기본)` 형식, 강조 테두리)이고
   `v4 참고` 칩을 병기하며, 대표 KPI는 v5 점수(소수 2자리)와 `중립 · v5 기본 (100%) | v4 참고 62.6 (98%)` 보조줄을 보여 준다.
   `loadV5()` 완료 뒤 `renderV5()`에 이어 `renderBanner()`·`renderKpis()`를 다시 호출해 v5 점수로 갱신하고, v5 스냅샷이 없으면 v4로 폴백한다.
@@ -128,7 +129,7 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
   ③ 실물 Sahm·실업수당·PMI 불가 ④ 한국 경상수지/GDP·반도체 기여도·단기외채 ⑤ 글로벌 통화 아시아 바스켓(CNY 대체)·원화 상대강도
   ⑥ 금은비 10Y·20Y 일별 이력부족 분리.
 - v5 데이터 품질·스냅샷 ID 바(`#v5QualityBar`): VALID/NOT_EVALUABLE 집계, 파생 미생성 사유, 평가 기준일, 스냅샷 UUID.
-- 도움말(`?`): 주요 KPI 카드 5 · 차트 패널 7 · 실질금리·신용 카드 3 · v5 영역 10 = 25개 버튼. 클릭하면 설명 박스
+- 도움말(`?`): 주요 KPI 카드 5 · 차트 패널 7 · 실질금리·신용 카드 3 · v5 영역 10 · 4문 4답 카드 4 = 29개 버튼. 클릭하면 설명 박스
   (지표 설명·해석 기준·출처·한계)가 열리고 다시 클릭하면 닫힌다(`aria-expanded`, `aria-controls`, `.help-box[hidden]`).
 - 보조 기능: 라이트·다크 테마(`localStorage` 키 `fin-dashboard-theme`, 첫 페인트 전 인라인 스크립트로 적용),
   화면 내용을 마크다운으로 복사(요약·KPI·`## 10. v5 거시지표·통합 인사이트`에 `v5 기본 점수` → `v4 비교·참고` 순서, v5 스냅샷 생성 시각 포함), 반응형(모바일 390×844 검증 장면 존재).
@@ -144,15 +145,15 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 ```
 fx-dashboard-build/
-  sections/           60개 섹션(manifest.json 순서대로 이어 붙임)
+  sections/           63개 섹션(manifest.json 순서대로 이어 붙임)
     00-doc-head.html  문서 머리말·메타·테마 선적용
-    01~02 styles...   <style> 열고 닫기 + styles/*.css(75-v5.css: 도움말·v5 영역)
-    html/             로그인·앱 셸·헤더·상태 바·배너·v5 상단 비교·KPI·패널 1~7·v5 인사이트·v5 거시 패널 6종·v5 품질 바·각주
-    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 88-v5-render.js, 93-sync-info.js)
+    01~02 styles...   <style> 열고 닫기 + styles/*.css(45-fourq.css: 4문 4답 카드, 75-v5.css: 도움말·v5 영역)
+    html/             로그인·앱 셸·헤더·상태 바·배너·4문 4답(32-fourq)·v5 상단 비교·KPI·패널 1~7·v5 인사이트·v5 거시 패널 6종·v5 품질 바·각주
+    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 45-fourq.js, 88-v5-render.js, 93-sync-info.js)
   build.py            섹션 조립 + 자리표시자(URL·키) 치환 + 안전 점검 → fin-dashboard.html
   check_syntax.py     인라인 스크립트 구문 검사
-  dashboard-contract.json  유지해야 할 요소·동작 38개 항목(정적 237건 + 실행 214건 = 451건 · v5 운영 기본 점수 전환 계약 포함)
-  verify_dashboard.py 계약 검증(정적 237건 + headless Chromium 실행 214건, 장면 7개)
+  dashboard-contract.json  유지해야 할 요소·동작 41개 항목(정적 273건 + 실행 237건 = 510건 · v5 운영 기본 점수 전환·4문 4답 카드 계약 포함)
+  verify_dashboard.py 계약 검증(정적 273건 + headless Chromium 실행 237건, 장면 7개)
   tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더(외부 네트워크 없이 검증)
   dist/               로컬 검증용 산출물(가짜 자격증명) — 저장소에 넣지 않는다
 ```
@@ -200,7 +201,7 @@ allsteady.github.io/
 
 ## 10. 알려진 한계
 
-- **단일 307KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
+- **단일 346KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
   사실상 불가능하고, 변경 이력은 커밋 메시지와 `docs/fin-dashboard_History.md`로만 남는다.
 - **v5 확장 테이블 의존**: evaluation_snapshots·insight_results·derived_observations·collection_state·metric_definitions이
   없으면 v5 영역은 "v5 미연동(RM-011 대기)" 안내만 표시하고 배너·KPI는 v4 보고서 점수로 폴백한다(검증 장면 `app_v4only`·`app_v5tables`).

@@ -328,6 +328,180 @@
   .pos { color: var(--up); }
   .neg { color: var(--down); }
 
+  /* ---------- 오늘의 판단 4문 4답 (접기/펼치기 · 기본 접힘) ---------- */
+  .fourq {
+    box-sizing: border-box; min-width: 0; max-width: 100%; overflow-x: hidden;
+    background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 13px 15px 14px; margin-bottom: 14px;
+  }
+  .fourq, .fourq * { box-sizing: border-box; }
+  .fourq-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .fourq-head-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; flex: 1 1 auto; min-width: 0; }
+  .fourq-title { font-size: 15px; font-weight: 850; margin: 0; letter-spacing: -.01em; }
+  .fourq-sub { font-size: 12px; font-weight: 650; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+  .fourq-date { font-size: 11.5px; color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fourq[data-state="collapsed"] .fourq-sub,
+  .fourq[data-state="collapsed"] .fourq-date { display: none; }
+  .fourq-toggle {
+    flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--accent);
+    background: var(--panel); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+    border-radius: 8px; padding: 5px 10px; cursor: pointer; white-space: nowrap;
+  }
+  .fourq-toggle:hover, .fourq-toggle:focus-visible { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); outline: none; }
+
+  .fourq-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; min-width: 0; }
+  .fourq-chips[hidden] { display: none; }
+  .fourq-chip {
+    display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; max-width: 100%;
+    border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 750;
+    background: var(--chip); color: var(--text); overflow-wrap: anywhere;
+  }
+  .fourq-chip b { font-size: 10.5px; letter-spacing: .02em; }
+  .fourq-chip-q1 { background: color-mix(in srgb, var(--v5-warn) 14%, var(--panel)); }
+  .fourq-chip-q1 b { color: var(--v5-warn); }
+  .fourq-chip-q2 { background: color-mix(in srgb, var(--v5-good) 13%, var(--panel)); }
+  .fourq-chip-q2 b { color: var(--v5-good); }
+  .fourq-chip-q3 { background: color-mix(in srgb, var(--accent) 11%, var(--panel)); }
+  .fourq-chip-q3 b { color: var(--accent); }
+  .fourq-chip-q4 { background: color-mix(in srgb, var(--v5-bad) 12%, var(--panel)); }
+  .fourq-chip-q4 b { color: var(--v5-bad); }
+
+  .fourq-body { margin-top: 12px; min-width: 0; }
+  .fourq-body[hidden] { display: none; }
+  .fourq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+  .fourq-card {
+    position: relative; min-width: 0; background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 13px 12px; border-left: 4px solid var(--accent);
+  }
+  .fourq-q1 { border-left-color: var(--v5-warn); }
+  .fourq-q2 { border-left-color: var(--v5-good); }
+  .fourq-q3 { border-left-color: var(--accent); }
+  .fourq-q4 { border-left-color: var(--v5-bad); }
+  .fourq-card-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .fourq-card-head .help-btn { margin-left: auto; }
+  .fourq-tag {
+    flex: 0 0 auto; font-size: 10.5px; font-weight: 850; padding: 2px 7px; border-radius: 6px;
+    background: color-mix(in srgb, var(--accent) 13%, var(--panel)); color: var(--accent);
+  }
+  .fourq-q1 .fourq-tag { background: color-mix(in srgb, var(--v5-warn) 15%, var(--panel)); color: var(--v5-warn); }
+  .fourq-q2 .fourq-tag { background: color-mix(in srgb, var(--v5-good) 14%, var(--panel)); color: var(--v5-good); }
+  .fourq-q4 .fourq-tag { background: color-mix(in srgb, var(--v5-bad) 13%, var(--panel)); color: var(--v5-bad); }
+  .fourq-qtitle { font-size: 13px; font-weight: 800; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .fourq-card-body { margin-top: 7px; min-width: 0; }
+
+  .fourq-big { font-size: 23px; font-weight: 850; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+  .fourq-q1 .fourq-big { color: var(--v5-warn); }
+  .fourq-big.is-up { color: var(--v5-good); }
+  .fourq-big.is-down { color: var(--v5-bad); }
+  .fourq-big.is-flat { color: var(--text); }
+  .fourq-q1-top, .fourq-q2-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .fourq-score-chip {
+    font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px;
+    background: color-mix(in srgb, var(--v5-warn) 14%, var(--panel)); color: var(--v5-warn);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .fourq-delta-badge {
+    font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+    background: var(--chip); color: var(--muted);
+  }
+  .fourq-delta-badge.is-up { background: color-mix(in srgb, var(--v5-good) 14%, var(--panel)); color: var(--v5-good); }
+  .fourq-delta-badge.is-down { background: color-mix(in srgb, var(--v5-bad) 13%, var(--panel)); color: var(--v5-bad); }
+
+  .fourq-meter {
+    position: relative; height: 10px; border-radius: 99px; background: var(--chip);
+    margin: 9px 0 6px; overflow: visible;
+  }
+  .fourq-meter > i {
+    display: block; height: 100%; border-radius: 99px; max-width: 100%;
+    background: var(--v5-warn);
+  }
+  .fourq-meter-thr {
+    position: absolute; top: -3px; bottom: -3px; width: 0;
+    border-left: 2px dashed var(--v5-good); transform: translateX(-1px);
+  }
+  .fourq-q1line, .fourq-q2line { margin: 0 0 4px; font-size: 11.8px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+  .fourq-mini { margin: 3px 0 0; font-size: 11px; font-weight: 600; color: var(--text); line-height: 1.5; overflow-wrap: anywhere; }
+  .fourq-mini-muted { color: var(--muted); }
+  .fourq-fallback {
+    background: var(--panel); border: 1px dashed var(--line); border-radius: 9px;
+    padding: 9px 10px; font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere;
+  }
+
+  .fourq-deltas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-width: 0; }
+  .fourq-delta-item {
+    flex: 1 1 112px; min-width: 0; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 8px; display: grid; gap: 1px;
+  }
+  .fourq-delta-item span { font-size: 10.5px; color: var(--muted); font-weight: 700; overflow-wrap: anywhere; }
+  .fourq-delta-item b { font-size: 12px; font-weight: 850; font-variant-numeric: tabular-nums; }
+  .fourq-delta-item.is-up b { color: var(--v5-good); }
+  .fourq-delta-item.is-down b { color: var(--v5-bad); }
+  .fourq-delta-item.is-flat b { color: var(--muted); }
+
+  .fourq-factors { display: grid; gap: 7px; min-width: 0; }
+  .fourq-factor {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name val" "bar bar"; gap: 3px 8px; align-items: center; min-width: 0;
+  }
+  .fourq-fname { grid-area: name; font-size: 11.5px; font-weight: 700; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+  .fourq-fval { grid-area: val; font-size: 11px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fourq-fbar { grid-area: bar; display: block; height: 8px; border-radius: 99px; background: var(--chip); overflow: hidden; min-width: 0; }
+  .fourq-fbar > i { display: block; height: 100%; border-radius: 99px; max-width: 100%; }
+  .fourq-fbar > i.is-high { background: var(--v5-good); }
+  .fourq-fbar > i.is-mid { background: var(--accent); }
+  .fourq-fbar > i.is-low { background: var(--v5-bad); }
+
+  .fourq-q4-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; margin-bottom: 6px; }
+  .fourq-risk-title { font-size: 18px; font-weight: 850; color: var(--v5-bad); letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .fourq-cbadge {
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 7px;
+    background: color-mix(in srgb, var(--v5-bad) 12%, var(--panel)); color: var(--v5-bad); white-space: nowrap;
+  }
+  .fourq-risks { display: grid; gap: 5px; min-width: 0; }
+  .fourq-risk {
+    display: flex; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; min-width: 0;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px;
+  }
+  .fourq-level { flex: 0 0 auto; font-size: 10.5px; font-weight: 850; white-space: nowrap; }
+  .fourq-level.is-high { color: var(--v5-bad); }
+  .fourq-level.is-mid { color: var(--v5-warn); }
+  .fourq-level.is-low { color: var(--v5-good); }
+  .fourq-level.is-na { color: var(--muted); }
+  .fourq-risk-main { font-size: 11.5px; font-weight: 700; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+  .fourq-risk-sub { margin-left: auto; font-size: 10.5px; font-weight: 600; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+
+  @media (min-width: 721px) {
+    .fourq-factor { grid-template-columns: 128px minmax(0, 1fr) auto; grid-template-areas: "name bar val"; }
+  }
+  @media (max-width: 720px) {
+    .fourq { padding: 11px 11px 12px; }
+    .fourq-head { flex-wrap: nowrap; align-items: center; }
+    .fourq-head-main { flex: 1 1 auto; min-width: 0; }
+    .fourq-title { font-size: 14px; }
+    .fourq-sub, .fourq-date { display: none !important; }
+    .fourq-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .fourq-chips[hidden] { display: none; }
+    .fourq-chip { width: 100%; padding: 5px 7px; font-size: 11px; gap: 4px; }
+    .fourq-chip b { font-size: 10px; }
+    .fourq-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .fourq-card { padding: 10px 10px 11px; }
+    .fourq-big { font-size: 21px; }
+    .fourq-qtitle { font-size: 12.5px; }
+    .fourq-risk-title { font-size: 16px; }
+    .fourq-risk-sub { margin-left: 0; }
+    .fourq-fval { font-size: 10.5px; }
+  }
+  @media (max-width: 480px) {
+    .fourq { padding: 10px 9px 11px; }
+    .fourq-card { padding: 9px 9px 10px; }
+    .fourq-big { font-size: 20px; }
+    .fourq-q1line, .fourq-q2line { font-size: 11.2px; }
+    .fourq-mini { font-size: 10.5px; }
+    .fourq-delta-item { flex: 1 1 100%; }
+    .fourq-risk { padding: 5px 7px; }
+  }
   /* ---------- KPI ---------- */
   .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; align-items: stretch; }
   .kpi {
@@ -914,6 +1088,59 @@
       <div class="chips" id="bannerChips"></div>
     </section>
 
+    <!-- ================= 오늘의 판단 4문 4답 (접기/펼치기, 기본 접힘) ================= -->
+    <section class="fourq" id="fourqCard" data-state="collapsed" aria-labelledby="fourqTitle">
+      <div class="fourq-head">
+        <div class="fourq-head-main">
+          <h2 class="fourq-title" id="fourqTitle">오늘의 판단 4문 4답</h2>
+          <span class="fourq-sub" id="fourqSub">—</span>
+        </div>
+        <span class="fourq-date" id="fourqDate">—</span>
+        <button class="fourq-toggle" id="fourqToggle" type="button" aria-expanded="false" aria-controls="fourqBody">펼치기 ▼</button>
+      </div>
+      <div class="fourq-chips" id="fourqChips"></div>
+      <div class="fourq-body" id="fourqBody" hidden>
+        <div class="fourq-grid">
+          <article class="fourq-card fourq-q1" id="fourqQ1">
+            <div class="fourq-card-head">
+              <span class="fourq-tag">Q1</span>
+              <h3 class="fourq-qtitle">지금 달러를 확보하기에 유리한가?</h3>
+              <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-4q-q1" data-help="4q-q1" title="도움말">?</button>
+            </div>
+            <div class="help-box" id="help-4q-q1" hidden></div>
+            <div class="fourq-card-body" id="fourqQ1Body"></div>
+          </article>
+          <article class="fourq-card fourq-q2" id="fourqQ2">
+            <div class="fourq-card-head">
+              <span class="fourq-tag">Q2</span>
+              <h3 class="fourq-qtitle">어제보다 유리해졌는가?</h3>
+              <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-4q-q2" data-help="4q-q2" title="도움말">?</button>
+            </div>
+            <div class="help-box" id="help-4q-q2" hidden></div>
+            <div class="fourq-card-body" id="fourqQ2Body"></div>
+          </article>
+          <article class="fourq-card fourq-q3" id="fourqQ3">
+            <div class="fourq-card-head">
+              <span class="fourq-tag">Q3</span>
+              <h3 class="fourq-qtitle">왜 그렇게 판단했는가?</h3>
+              <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-4q-q3" data-help="4q-q3" title="도움말">?</button>
+            </div>
+            <div class="help-box" id="help-4q-q3" hidden></div>
+            <div class="fourq-card-body" id="fourqQ3Body"></div>
+          </article>
+          <article class="fourq-card fourq-q4" id="fourqQ4">
+            <div class="fourq-card-head">
+              <span class="fourq-tag">Q4</span>
+              <h3 class="fourq-qtitle">추가 환율 하락 위험은 무엇인가?</h3>
+              <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-4q-q4" data-help="4q-q4" title="도움말">?</button>
+            </div>
+            <div class="help-box" id="help-4q-q4" hidden></div>
+            <div class="fourq-card-body" id="fourqQ4Body"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= v5 평가 기준 · v4·v5 병행 비교 ================= -->
     <section class="v5-top" id="v5Top" aria-labelledby="v5TopTitle">
       <div class="v5-top-head">
@@ -1340,7 +1567,7 @@
     mc: { loaded: false, loading: false, errors: [] },
     v5: {
       loaded: false, loading: false, linked: false, mode: 'none', errors: [],
-      payload: null, meta: null, snapshotId: null, insights: [], latest: {}, history: {},
+      payload: null, meta: null, prevMeta: null, prevPayload: null, snapshotId: null, insights: [], latest: {}, history: {},
       collection: [], defs: {}, raw: {}, rawLatest: {}, usdkrw: []
     },
     range: { fx: '1Y', macro: '1Y', gold: '1Y', etf: '1Y', m2: '5Y', real: '5Y', credit: '3Y' },
@@ -1609,6 +1836,30 @@
       what: '금 가격 ÷ 은 가격(같은 날·같은 단위, USD/oz) 비율입니다. 일별 10Y 통계(평균·중앙값·백분위·Z-score)와 일별 20Y 통계, 월평균 20Y 참고값을 분리해 보여 줍니다.',
       how: '금은비가 높으면 금이 은보다 상대적으로 비쌉니다. 일별 공통 관측 이력(2007-04-05~, 약 19.7년)이 20년에 못 미쳐 일별 20Y 통계는 만들지 않고 INSUFFICIENT_HISTORY로 표시합니다. 월평균 20Y 값은 별도 참고이며 일별 통계와 섞지 않습니다.',
       source: '출처: 국제 금·은 현물(USD/oz), World Bank Pink Sheet 월평균. 한계: 백분위·Z-score는 평균 회귀를 보장하지 않으며 자동 매매에 쓰지 않습니다.'
+    },
+    '4q-q1': {
+      title: 'Q1. 지금 달러를 확보하기에 유리한가?',
+      what: 'v5 운영 기본 점수(CRITERIA_V5) 100점 만점과 등급·행동 참고 라벨을 보여 줍니다. 0~100 진행 막대의 70점 선은 유리함 구간 진입 기준선입니다.',
+      how: '점수가 높을수록 지금 환율이 달러 확보에 유리한 가격대입니다. 유리함 진입까지 남은 점수, 1Y 평균 대비 괴리율, 원·달러 환율의 10Y·1Y 백분위, v4 참고 점수·포괄률을 함께 봅니다.',
+      source: '출처: evaluation_snapshots(primary_score·v5_candidate·score·evaluation.period_averages) · reports.payload_json(fx.percentiles). 한계: 점수는 투자 성공 확률이 아니며 평가 스냅샷이 없으면 v4 보고서 점수로 폴백합니다.'
+    },
+    '4q-q2': {
+      title: 'Q2. 어제보다 유리해졌는가?',
+      what: 'evaluation_snapshots를 최근 2행(오늘·전일) 읽어 v5 기본 점수의 전일 대비 변화(Δ)와 A~E 요인별 득점 변화 상위 3개를 보여 줍니다.',
+      how: 'Δ점수는 화면에 표시한 두 자리 점수의 차이입니다. 요인별 변화는 전일과 오늘 스냅샷의 항목 득점 차이이며, 변화가 큰 항목부터 표시합니다. 비교 스냅샷이 1건뿐이면 비교할 수 없다고 안내합니다.',
+      source: '출처: Supabase evaluation_snapshots(최근 2행, evaluation_date·created_at 내림차순). 한계: 거래일 간격이 하루가 아닐 수 있고, 같은 날짜 중복 스냅샷은 비교에서 제외합니다.'
+    },
+    '4q-q3': {
+      title: 'Q3. 왜 그렇게 판단했는가?',
+      what: 'v5 점수 A~E 5개 요인의 득점 / 배점과 득점률(%)을 막대로 보여 줍니다. A 기간평균 대비 · B 추정환율 괴리 · C 한국 REER · D 거시·외환건전 · E 금리·시장환경입니다.',
+      how: '막대 색은 득점률 기준입니다(80% 이상 초록 · 50~80% 파랑 · 50% 미만 빨강). 득점이 배점에 가까울수록 그 요인이 달러 확보에 유리하게 작용했습니다.',
+      source: '출처: evaluation_snapshots(primary_score 또는 v5_candidate.categories). 한계: 미평가는 0점이 아니며 포괄률에 반영됩니다.'
+    },
+    '4q-q4': {
+      title: 'Q4. 추가 환율 하락 위험은 무엇인가?',
+      what: '추가로 환율이 내려갈 압력을 네 줄로 점검합니다: 경상수지/GDP 10년 백분위, 수출 3M YoY 10년 백분위, 1Y 최저까지 남은 여력, MACRO 경보 발동 수와 외국인 63일 누적 순매수. 반등 조건 C1~C4 충족 수를 함께 봅니다.',
+      how: '경상수지·수출 백분위가 80% 이상이면 강함(원화 강세·달러 유입 압력)으로 분류하고, 그 수를 하방 압력 건수로 셉니다. 1Y 최저까지 3% 안이면 보통, MACRO 경보는 5건 이상 강함 · 2건 이상 보통입니다. 반등 조건(C1~C4)은 v4 전략 점검의 충족 수입니다.',
+      source: '출처: reports.payload_json(strategy.rebound_conditions·fx.high_low_1y·fundamentals.checks) · evaluation_snapshots(comparison_v4.d_sub_rows·sections.insights). 한계: 위험 분류는 표시용 참고 기준이며 투자 조언이 아닙니다.'
     },
     'v5-quality': {
       title: '데이터 품질 · 스냅샷 ID',
@@ -2008,6 +2259,8 @@
     v5.errors = [];
     v5.payload = null;
     v5.meta = null;
+    v5.prevMeta = null;
+    v5.prevPayload = null;
     v5.snapshotId = null;
     v5.insights = [];
     v5.latest = {};
@@ -2031,13 +2284,15 @@
       // 1) v5 평가 스냅샷 — 평가·최신 환율 분리, v5 기본 점수 vs v4 비교, 데이터 품질의 원천
       jobs.push((async function () {
         try {
+          // 최근 2행(오늘·직전 스냅샷)을 읽어 어제 대비 점수 변화를 계산한다. 1행뿐이면 prev는 null.
           var res = await state.sb.from('evaluation_snapshots')
             .select('snapshot_id,evaluation_date,evaluation_rate,evaluation_rate_date,latest_rate,latest_rate_date,model_version,payload_json,created_at')
             .order('evaluation_date', { ascending: false })
             .order('created_at', { ascending: false })
-            .limit(1);
+            .limit(2);
           if (res.error) throw res.error;
-          var row = (res.data || [])[0] || null;
+          var rows = res.data || [];
+          var row = rows[0] || null;
           if (!row) return;
           v5.meta = {
             snapshot_id: row.snapshot_id || null,
@@ -2052,6 +2307,25 @@
           v5.snapshotId = row.snapshot_id || null;
           var pl = parseJsonMaybe(row.payload_json);
           if (pl && typeof pl === 'object') v5.payload = pl;
+          // 직전 영업일(평가일이 더 이전인) 스냅샷만 전일 비교용으로 저장한다.
+          var prow = rows[1] || null;
+          if (prow && prow.evaluation_date && row.evaluation_date && String(prow.evaluation_date) < String(row.evaluation_date)) {
+            v5.prevMeta = {
+              snapshot_id: prow.snapshot_id || null,
+              evaluation_date: prow.evaluation_date || null,
+              evaluation_rate: prow.evaluation_rate,
+              evaluation_rate_date: prow.evaluation_rate_date || null,
+              latest_rate: prow.latest_rate,
+              latest_rate_date: prow.latest_rate_date || null,
+              model_version: prow.model_version || null,
+              created_at: prow.created_at || null
+            };
+            var ppl = parseJsonMaybe(prow.payload_json);
+            if (ppl && typeof ppl === 'object') v5.prevPayload = ppl;
+          } else {
+            v5.prevMeta = null;
+            v5.prevPayload = null;
+          }
         } catch (e) { v5.errors.push('evaluation_snapshots'); }
       })());
 
@@ -2235,6 +2509,8 @@
       v5.loaded = true;
       v5.loading = false;
       try { renderV5(); } catch (e2) { v5.errors.push('v5-render'); }
+      // 4문 4답 카드도 v5 스냅샷(오늘·전일)으로 다시 그린다.
+      try { renderFourQ(); } catch (e2b) { v5.errors.push('v5-fourq'); }
       // v5 스냅샷이 도착하면 상단 배너·대표 KPI도 v5 기본 점수로 다시 그린다(없으면 v4로 폴백).
       try { renderBanner(); } catch (e3) { v5.errors.push('v5-banner'); }
       try { renderKpis(); } catch (e4) { v5.errors.push('v5-kpi'); }
@@ -2243,6 +2519,7 @@
   // ------------------------------------------------------------------ 렌더
   function renderAll() {
     renderBanner();
+    renderFourQ();
     renderKpis();
     buildFxChart();
     buildMacroChart();
@@ -2335,15 +2612,429 @@
     return out;
   }
 
+  // ------------------------------------------------------------ 오늘의 판단 4문 4답
+  // 상단 배너 아래 접기/펼치기 가능한 2×2 카드. 기본 상태는 접힘(요약 칩 4개)이고
+  // 사용자가 펼친 기록(localStorage 'fx_dash_4q_expanded' === '1')이 있을 때만 펼쳐 복원한다.
+  // 데이터는 새 DDL 없이 evaluation_snapshots(최근 2행)·reports.payload_json·insights만으로 만든다.
+  var FOURQ_LS_KEY = 'fx_dash_4q_expanded';
+  var FOURQ_CAT_LABEL = {
+    A: '기간평균 대비', B: '추정환율 괴리', C: '한국 REER', D: '거시·외환건전', E: '금리·시장환경'
+  };
+  // 등급 구간의 행동 참고 라벨(대시보드 표시용). 스냅샷에 grade_action이 등급과 다르면 그 값을 우선한다.
+  var FOURQ_ACTION_HINT = {
+    '매우 높음': '적극 매수', '높음': '매수 우위', '중립': '관망',
+    '낮음': '관망', '매우 낮음': '매수 보류', '판단 보류': '판단 보류'
+  };
+
+  function fourqFinite(v) { return v != null && v !== '' && isFinite(Number(v)); }
+  function fourqRound2(v) { return fourqFinite(v) ? Math.round(Number(v) * 100) / 100 : null; }
+  function fourqScoreSource(payload) {
+    if (!payload || typeof payload !== 'object') return null;
+    if (payload.primary_score && payload.primary_score.total != null) return payload.primary_score;
+    if (payload.v5_candidate && payload.v5_candidate.total != null) return payload.v5_candidate;
+    return null;
+  }
+  function fourqCats(src) {
+    if (!src || !src.categories || !src.categories.length) return [];
+    var out = [];
+    src.categories.forEach(function (c) {
+      if (!c || !c.code) return;
+      var sc = fourqFinite(c.score) ? Number(c.score) : null;
+      var max = fourqFinite(c.max_points) ? Number(c.max_points) : (fourqFinite(c.evaluable_points) ? Number(c.evaluable_points) : null);
+      out.push({ code: String(c.code), name: c.name || '', score: sc, max: max });
+    });
+    return out;
+  }
+  function fourqCatPct(c) { return (c && c.score != null && c.max) ? (c.score / c.max) * 100 : null; }
+  function fourqGradeLabel(grade, action) {
+    var g = grade || '';
+    var a = action || '';
+    if (!a || a === g) a = FOURQ_ACTION_HINT[g] || '';
+    if (g && a) return g + ' · ' + a;
+    return g || a || '—';
+  }
+  function fourqTrillion(eok) {
+    if (!fourqFinite(eok)) return '—';
+    var jo = Number(eok) / 10000;
+    return (jo > 0 ? '+' : '') + jo.toFixed(1) + '조';
+  }
+
+  function fourqModel() {
+    var v5 = state.v5 || {};
+    var sp = v5ScorePair();
+    var snap = v5.payload || null;
+    var cur = fourqScoreSource(snap);
+    var prevSnap = v5.prevPayload || null;
+    var prev = fourqScoreSource(prevSnap);
+    var rep = state.payload || {};
+    var fx = rep.fx || {};
+    var curDate = (v5.meta && v5.meta.evaluation_date) ||
+      (snap && snap.evaluation && snap.evaluation.evaluation_date) ||
+      (state.report && state.report.as_of_date) || null;
+    var prevDate = (v5.prevMeta && v5.prevMeta.evaluation_date) ||
+      (prevSnap && prevSnap.evaluation && prevSnap.evaluation.evaluation_date) || null;
+    var m = {
+      hasV5: !!(sp.hasV5 && cur),
+      total: (sp.hasV5 && sp.v5) ? sp.v5.total : (sp.v4 ? sp.v4.total : null),
+      grade: (sp.hasV5 && sp.v5) ? sp.v5.grade : (sp.v4 ? sp.v4.grade : null),
+      action: (sp.hasV5 && sp.v5) ? sp.v5.gradeAction : (sp.v4 ? sp.v4.gradeAction : null),
+      coverage: (sp.hasV5 && sp.v5) ? sp.v5.coverage : (sp.v4 ? sp.v4.coverage : null),
+      v5: sp.v5 || null, v4: sp.v4 || null,
+      date: curDate, rate: null, rateDate: null, dev1y: null,
+      pct10y: null, pct1y: null, low1y: null,
+      cats: [], prev: null, q4: null
+    };
+    if (!fourqFinite(m.total)) m.total = null;
+
+    // 현재 환율: v5 평가 스냅샷의 최신 환율 → 평가 환율 → 마지막 원·달러 관측값 순
+    if (snap && snap.evaluation && fourqFinite(snap.evaluation.latest_rate)) {
+      m.rate = Number(snap.evaluation.latest_rate);
+      m.rateDate = snap.evaluation.latest_rate_date || null;
+    } else if (snap && snap.evaluation && fourqFinite(snap.evaluation.evaluation_rate)) {
+      m.rate = Number(snap.evaluation.evaluation_rate);
+      m.rateDate = snap.evaluation.evaluation_rate_date || null;
+    } else {
+      var lp = lastPoint((state.series && state.series.USDKRW) || []);
+      if (lp) { m.rate = lp.v; m.rateDate = lp.d; }
+    }
+    if (snap && snap.evaluation && snap.evaluation.period_averages) {
+      snap.evaluation.period_averages.forEach(function (pa) {
+        if (pa && pa.label === '1Y' && fourqFinite(pa.deviation_pct)) m.dev1y = Number(pa.deviation_pct);
+      });
+    }
+    if (fx.percentiles) {
+      if (fx.percentiles['10Y'] && fourqFinite(fx.percentiles['10Y'].percentile)) m.pct10y = Number(fx.percentiles['10Y'].percentile);
+      if (fx.percentiles['1Y'] && fourqFinite(fx.percentiles['1Y'].percentile)) m.pct1y = Number(fx.percentiles['1Y'].percentile);
+    }
+    if (fx.high_low_1y && fourqFinite(fx.high_low_1y.low)) m.low1y = Number(fx.high_low_1y.low);
+    m.cats = fourqCats(cur);
+
+    // Q2 — 전일 스냅샷이 서로 다른 평가일일 때만 비교한다(같은 날짜 중복 스냅샷은 비교에서 제외).
+    if (prev && prevDate && curDate && prevDate < curDate) {
+      var curTotal = fourqFinite(cur.total) ? Number(cur.total) : null;
+      var prevTotal = fourqFinite(prev.total) ? Number(prev.total) : null;
+      if (curTotal != null && prevTotal != null) {
+        var curDisp = fourqRound2(curTotal);
+        var prevDisp = fourqRound2(prevTotal);
+        var delta = fourqRound2(curDisp - prevDisp);
+        var prevBy = {};
+        fourqCats(prev).forEach(function (c) { prevBy[c.code] = c; });
+        var changes = [];
+        m.cats.forEach(function (c) {
+          var pc = prevBy[c.code];
+          if (!pc || c.score == null || pc.score == null) return;
+          var d = c.score - pc.score;
+          if (Math.abs(d) > 1e-9) changes.push({ code: c.code, label: FOURQ_CAT_LABEL[c.code] || c.name || c.code, delta: d });
+        });
+        changes.sort(function (a, b) { return b.delta - a.delta; });
+        m.prev = {
+          hasPrev: true, date: prevDate, total: prevDisp, today: curDisp,
+          delta: delta,
+          label: delta > 0.005 ? '소폭 유리해짐' : (delta < -0.005 ? '소폭 불리해짐' : '변화 없음'),
+          changes: changes.slice(0, 3)
+        };
+      }
+    }
+
+    // Q4 — 추가 환율 하락 위험 4줄
+    var q4 = {
+      reboundMet: null, reboundTotal: null, alerts: null, alertsTotal: null,
+      caPct: null, expPct: null, roomPct: null, foreign: null, rows: [], pressure: 0
+    };
+    var rc = rep.strategy && rep.strategy.rebound_conditions;
+    if (rc && rc.length) {
+      var met = 0;
+      rc.forEach(function (x) { if (x && x.met === true) met += 1; });
+      q4.reboundMet = met;
+      q4.reboundTotal = rc.length;
+    }
+    var dsub = [];
+    if (cur) {
+      if (cur.comparison_v4 && cur.comparison_v4.d_sub_rows && cur.comparison_v4.d_sub_rows.length) dsub = cur.comparison_v4.d_sub_rows;
+      else if (cur.d_sub_rows && cur.d_sub_rows.length) dsub = cur.d_sub_rows;
+      else if (cur.d_sub_items && cur.d_sub_items.length) dsub = cur.d_sub_items;
+    }
+    dsub.forEach(function (r) {
+      if (!r) return;
+      if (r.code === 'D1' && fourqFinite(r.v5_percentile_pct)) q4.caPct = Number(r.v5_percentile_pct);
+      if (r.code === 'D2' && fourqFinite(r.v5_percentile_pct)) q4.expPct = Number(r.v5_percentile_pct);
+    });
+    if (m.low1y != null && m.rate != null && m.rate > 0) q4.roomPct = (m.low1y / m.rate - 1) * 100;
+    if (v5.linked) {
+      var ins = [];
+      try { ins = (v5Model().insights || []); } catch (e) { ins = []; }
+      if (ins.length) {
+        var trig = 0;
+        ins.forEach(function (x) { if (x && x.status === 'TRIGGERED') trig += 1; });
+        q4.alerts = trig;
+        q4.alertsTotal = ins.length;
+      }
+    }
+    var flowCheck = findCheck(function (d) { return d.net_buy_3m_krw100m != null; });
+    if (flowCheck && flowCheck.data) q4.foreign = flowCheck.data.net_buy_3m_krw100m;
+
+    function pctLevel(p) { return p == null ? '' : (p >= 80 ? '강함' : (p >= 60 ? '보통' : '낮음')); }
+    var rows = [];
+    rows.push({
+      level: pctLevel(q4.caPct),
+      main: '경상수지/GDP 10Y 백분위 ' + (q4.caPct != null ? num(q4.caPct, 1) + '%' : '—'),
+      sub: '원화 강세 압력'
+    });
+    rows.push({
+      level: pctLevel(q4.expPct),
+      main: '수출 3M YoY 10Y 백분위 ' + (q4.expPct != null ? num(q4.expPct, 1) + '%' : '—'),
+      sub: '수출 달러 유입'
+    });
+    rows.push({
+      level: q4.roomPct == null ? '' : (Math.abs(q4.roomPct) <= 3 ? '보통' : '낮음'),
+      main: (m.low1y != null && q4.roomPct != null)
+        ? ('1Y 최저 ' + nfInt.format(Math.round(m.low1y)) + '원까지 ' + signedPct(q4.roomPct, 1))
+        : '1Y 최저 —',
+      sub: '하단 여력 체크'
+    });
+    rows.push({
+      level: q4.alerts == null ? '' : (q4.alerts >= 5 ? '강함' : (q4.alerts >= 2 ? '보통' : '낮음')),
+      main: q4.alerts != null ? ('MACRO 경보 발동 ' + q4.alerts + ' / ' + q4.alertsTotal) : 'MACRO 경보 발동 —',
+      sub: '외국인 63일 ' + fourqTrillion(q4.foreign)
+    });
+    q4.rows = rows;
+    q4.pressure = rows.filter(function (r) { return r.level === '강함'; }).length;
+    m.q4 = q4;
+    return m;
+  }
+
+  function fourqChipsHtml(m) {
+    var chips = [];
+    chips.push(['Q1', (m.grade || '—') + (m.total != null ? ' ' + num(m.total, 2) + '점' : ''), 'q1']);
+    chips.push(['Q2', (m.prev && m.prev.hasPrev) ? ('어제보다 ' + v5Signed(m.prev.delta, 2)) : '비교 스냅샷 없음', 'q2']);
+    var hi = null, lo = null;
+    m.cats.forEach(function (c) {
+      var p = fourqCatPct(c);
+      if (p == null) return;
+      if (!hi || p > hi.p) hi = { code: c.code, p: p };
+      if (!lo || p < lo.p) lo = { code: c.code, p: p };
+    });
+    chips.push(['Q3', hi ? (hi.code + ' ' + num(hi.p, 0) + '% · ' + lo.code + ' ' + num(lo.p, 0) + '%') : '—', 'q3']);
+    chips.push(['Q4', '하방 압력 ' + m.q4.pressure + '건', 'q4']);
+    return chips.map(function (c) {
+      return '<span class="fourq-chip fourq-chip-' + c[2] + '"><b>' + esc(c[0]) + '</b><span>' + esc(c[1]) + '</span></span>';
+    }).join('');
+  }
+
+  // 펼침 헤더·배너 한 줄에 공통으로 쓰는 v5 요약 문구: "v5 64.82점 (어제보다 +1.44점 · 환율 1,338.50원)"
+  function fourqHeadSub(m) {
+    var main = m.hasV5
+      ? ('v5 ' + num(m.total, 2) + '점')
+      : (m.total != null ? ('v4 기준 ' + num(m.total, 2) + '점') : '불러오는 중');
+    var bits = [];
+    if (m.prev && m.prev.hasPrev) bits.push('어제보다 ' + v5Signed(m.prev.delta, 2) + '점');
+    if (m.rate != null) bits.push('환율 ' + nf2.format(m.rate) + '원');
+    return main + (bits.length ? ' (' + bits.join(' · ') + ')' : '');
+  }
+
+  function fourqQ1Html(m) {
+    if (m.total == null) return '<div class="fourq-fallback">달러 확보 매력도 점수를 아직 불러오지 못했습니다.</div>';
+    var total = Number(m.total);
+    var label = fourqGradeLabel(m.grade, m.action);
+    var remain = 70 - total;
+    var remainTxt = remain > 0
+      ? ('유리함 진입(70점)까지 +' + num(remain, 2) + '점')
+      : ('유리함 구간(70점 이상) · 기준선 대비 +' + num(-remain, 2) + '점');
+    var h = '<div class="fourq-q1-top"><div class="fourq-big">' + esc(label) + '</div>' +
+      '<span class="fourq-score-chip">' + (m.hasV5 ? 'v5' : 'v4') + ' ' + num(total, 2) + ' / 100</span></div>' +
+      '<div class="fourq-meter" role="img" aria-label="점수 ' + num(total, 2) + ' / 100, 70점 기준선">' +
+      '<i style="width:' + clamp(total, 0, 100).toFixed(1) + '%"></i><span class="fourq-meter-thr" style="left:70%"></span></div>' +
+      '<p class="fourq-q1line">' + esc(remainTxt) + (m.dev1y != null ? ' · 1Y 평균 대비 ' + signedPct(m.dev1y) : '') + '</p>';
+    var pcts = [];
+    if (m.pct10y != null) pcts.push('10Y 백분위 ' + num(m.pct10y, 1) + '%');
+    if (m.pct1y != null) pcts.push('1Y 백분위 ' + num(m.pct1y, 1) + '%');
+    if (m.rate != null || pcts.length) {
+      var line = m.rate != null ? ('원·달러 ' + nf2.format(m.rate) + '원') : '';
+      if (pcts.length) line += (line ? '  ' : '') + '(' + pcts.join(' · ') + ')';
+      h += '<p class="fourq-mini">• ' + esc(line) + '</p>';
+    }
+    var ref = [];
+    if (m.v4 && m.v4.total != null) ref.push('v4 점수 ' + num(m.v4.total, 2) + '점');
+    if (m.hasV5) {
+      ref.push('포괄률 v5 ' + (m.v5 && m.v5.coverage != null ? num(m.v5.coverage, 0) + '%' : '—') +
+        ' / v4 ' + (m.v4 && m.v4.coverage != null ? num(m.v4.coverage, 0) + '%' : '—'));
+    }
+    if (ref.length) h += '<p class="fourq-mini fourq-mini-muted">• 비교 참고: ' + esc(ref.join(' · ')) + '</p>';
+    return h;
+  }
+
+  function fourqQ2Html(m) {
+    var p = m.prev;
+    if (!p || !p.hasPrev) {
+      return '<div class="fourq-fallback">비교 스냅샷 1건뿐 — 전일 평가 스냅샷이 있으면 어제 대비 변화를 표시합니다.</div>';
+    }
+    var cls = p.delta > 0.005 ? 'is-up' : (p.delta < -0.005 ? 'is-down' : 'is-flat');
+    var sign = p.delta > 0.005 ? '▲' : (p.delta < -0.005 ? '▼' : '■');
+    var h = '<div class="fourq-q2-top"><div class="fourq-big ' + cls + '">' + esc(p.label) + '</div>' +
+      '<span class="fourq-delta-badge ' + cls + '">' + sign + ' ' + v5Signed(p.delta, 2) + '점</span></div>' +
+      '<p class="fourq-q2line">전일(' + esc(p.date) + ') ' + num(p.total, 2) + '점 → 오늘(' + esc(m.date || '—') + ') ' + num(m.total, 2) + '점</p>' +
+      '<p class="fourq-mini fourq-mini-muted">요인별 전일 대비 변화 (v5 스냅샷 2행 비교)</p>';
+    if (p.changes.length) {
+      h += '<div class="fourq-deltas">' + p.changes.map(function (c) {
+        var cc = c.delta > 1e-9 ? 'is-up' : (c.delta < -1e-9 ? 'is-down' : 'is-flat');
+        return '<div class="fourq-delta-item ' + cc + '"><span>' + esc(c.code + ' (' + c.label + ')') + '</span><b>' + v5Signed(c.delta, 2) + '점</b></div>';
+      }).join('') + '</div>';
+    } else {
+      h += '<p class="fourq-mini">전일과 항목별 득점 변화가 없습니다.</p>';
+    }
+    return h;
+  }
+
+  function fourqQ3Html(m) {
+    if (!m.cats.length) {
+      return '<div class="fourq-fallback">v5 평가 스냅샷이 없어 요인별 득점을 표시할 수 없습니다.</div>';
+    }
+    return '<div class="fourq-factors">' + m.cats.map(function (c) {
+      var pct = fourqCatPct(c);
+      var tone = pct == null ? 'is-low' : (pct >= 80 ? 'is-high' : (pct >= 50 ? 'is-mid' : 'is-low'));
+      var label = c.code + '. ' + (FOURQ_CAT_LABEL[c.code] || c.name || '');
+      return '<div class="fourq-factor" data-code="' + esc(c.code) + '">' +
+        '<span class="fourq-fname">' + esc(label) + '</span>' +
+        '<span class="fourq-fbar"><i class="' + tone + '" style="width:' + (pct == null ? 0 : clamp(pct, 0, 100)).toFixed(1) + '%"></i></span>' +
+        '<span class="fourq-fval">' + (c.score != null ? num(c.score, 2) : '—') + ' / ' + (c.max != null ? num(c.max, 0) : '—') +
+        ' (' + (pct != null ? num(pct, 0) : '—') + '%)</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function fourqQ4Html(m) {
+    var q = m.q4;
+    var heading = '하방 압력 ' + q.pressure + '건' + (q.pressure > 0 ? ' 주의' : '');
+    var reboundTxt = q.reboundMet != null
+      ? ('반등 조건 C1~C4 : ' + q.reboundMet + ' / ' + q.reboundTotal)
+      : '반등 조건 —';
+    return '<div class="fourq-q4-head"><div class="fourq-risk-title">' + esc(heading) + '</div>' +
+      '<span class="fourq-cbadge">' + esc(reboundTxt) + '</span></div>' +
+      '<div class="fourq-risks">' + q.rows.map(function (r) {
+        var lv = r.level || '—';
+        var lcls = lv === '강함' ? 'is-high' : (lv === '보통' ? 'is-mid' : (lv === '낮음' ? 'is-low' : 'is-na'));
+        return '<div class="fourq-risk"><span class="fourq-level ' + lcls + '">● ' + esc(lv) + '</span>' +
+          '<span class="fourq-risk-main">' + esc(r.main) + '</span>' +
+          '<span class="fourq-risk-sub">' + esc(r.sub) + '</span></div>';
+      }).join('') + '</div>' +
+      '<p class="fourq-mini fourq-mini-muted">• 반등 조건은 v4 전략 점검, MACRO 경보는 v5 통합 인사이트 기준입니다.</p>';
+  }
+
+  function renderFourQ() {
+    var card = $('#fourqCard');
+    if (!card) return;
+    var m = fourqModel();
+    var chips = $('#fourqChips');
+    if (chips) chips.innerHTML = fourqChipsHtml(m);
+    var sub = $('#fourqSub');
+    if (sub) sub.textContent = '— ' + fourqHeadSub(m);
+    var date = $('#fourqDate');
+    if (date) date.textContent = m.date ? ('기준일 ' + m.date) : '';
+    var b1 = $('#fourqQ1Body'); if (b1) b1.innerHTML = fourqQ1Html(m);
+    var b2 = $('#fourqQ2Body'); if (b2) b2.innerHTML = fourqQ2Html(m);
+    var b3 = $('#fourqQ3Body'); if (b3) b3.innerHTML = fourqQ3Html(m);
+    var b4 = $('#fourqQ4Body'); if (b4) b4.innerHTML = fourqQ4Html(m);
+  }
+
+  function fourqIsExpanded() {
+    var card = $('#fourqCard');
+    return !!(card && card.getAttribute('data-state') === 'expanded');
+  }
+  function fourqSetExpanded(expanded, persist) {
+    var card = $('#fourqCard');
+    if (!card) return;
+    card.setAttribute('data-state', expanded ? 'expanded' : 'collapsed');
+    var body = $('#fourqBody');
+    if (body) body.hidden = !expanded;
+    var chips = $('#fourqChips');
+    if (chips) chips.hidden = !!expanded;
+    var btn = $('#fourqToggle');
+    if (btn) {
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      btn.textContent = expanded ? '접기 ▲' : '펼치기 ▼';
+    }
+    if (persist) {
+      try {
+        if (expanded) localStorage.setItem(FOURQ_LS_KEY, '1');
+        else localStorage.removeItem(FOURQ_LS_KEY);
+      } catch (e) {}
+    }
+  }
+  function initFourQ() {
+    var expanded = false;
+    try { expanded = localStorage.getItem(FOURQ_LS_KEY) === '1'; } catch (e) {}
+    fourqSetExpanded(expanded, false);
+    var btn = $('#fourqToggle');
+    if (btn) btn.addEventListener('click', function () {
+      fourqSetExpanded(!fourqIsExpanded(), true);
+    });
+    renderFourQ();
+  }
+
+  // 📋 MD 복사 최상단에 붙는 4문 4답 요약 블록(v5 미연동 시 빈 배열 → 생략)
+  function fourqMarkdownLines() {
+    var m = fourqModel();
+    if (!m.hasV5) return [];
+    var L = ['## 오늘의 판단 4문 4답', ''];
+    var q1 = fourqGradeLabel(m.grade, m.action) + ' · v5 ' + num(m.total, 2) + ' / 100';
+    var remain = 70 - Number(m.total);
+    q1 += remain > 0 ? ' · 유리함 진입(70점)까지 +' + num(remain, 2) + '점' : ' · 유리함 구간(70점 이상)';
+    if (m.dev1y != null) q1 += ' · 1Y 평균 대비 ' + signedPct(m.dev1y);
+    if (m.rate != null) {
+      q1 += ' · 원·달러 ' + nf2.format(m.rate) + '원';
+      var pcts = [];
+      if (m.pct10y != null) pcts.push('10Y 백분위 ' + num(m.pct10y, 1) + '%');
+      if (m.pct1y != null) pcts.push('1Y 백분위 ' + num(m.pct1y, 1) + '%');
+      if (pcts.length) q1 += ' (' + pcts.join(' · ') + ')';
+    }
+    if (m.v4 && m.v4.total != null) q1 += ' · v4 참고 ' + num(m.v4.total, 2) + '점';
+    L.push('- Q1. 지금 달러를 확보하기에 유리한가? — ' + q1);
+
+    var q2;
+    if (m.prev && m.prev.hasPrev) {
+      q2 = m.prev.label + ' (' + v5Signed(m.prev.delta, 2) + '점, ' + m.prev.date + ' ' + num(m.prev.total, 2) +
+        ' → ' + (m.date || '—') + ' ' + num(m.total, 2) + ')';
+      if (m.prev.changes.length) {
+        q2 += ' · 요인별 변화 ' + m.prev.changes.map(function (c) { return c.code + ' ' + v5Signed(c.delta, 2); }).join(' · ');
+      }
+    } else {
+      q2 = '비교 스냅샷 1건뿐';
+    }
+    L.push('- Q2. 어제보다 유리해졌는가? — ' + q2);
+
+    var q3 = m.cats.length ? m.cats.map(function (c) {
+      var p = fourqCatPct(c);
+      return c.code + ' ' + (c.score != null ? num(c.score, 2) : '—') + '/' + (c.max != null ? num(c.max, 0) : '—') +
+        ' (' + (p != null ? num(p, 0) : '—') + '%)';
+    }).join(' · ') : 'v5 평가 스냅샷 없음';
+    L.push('- Q3. 왜 그렇게 판단했는가? — ' + q3);
+
+    var q = m.q4;
+    var q4 = '하방 압력 ' + q.pressure + '건' + (q.pressure > 0 ? ' 주의' : '');
+    q4 += q.reboundMet != null ? ' · 반등 조건 C1~C4 ' + q.reboundMet + '/' + q.reboundTotal : ' · 반등 조건 —';
+    q4 += ' · ' + q.rows.map(function (r) {
+      return r.main + (r.level ? ' (' + r.level + ')' : '');
+    }).join(' · ');
+    q4 += ' · ' + q.rows[3].sub;
+    L.push('- Q4. 추가 환율 하락 위험은 무엇인가? — ' + q4);
+    L.push('');
+    return L;
+  }
   function renderBanner() {
     var p = state.payload || {};
     var row = state.report || {};
     var oneLine = (p.summary && p.summary.one_line) || row.one_line_conclusion || '오늘의 요약을 찾지 못했습니다.';
+    var chips = [];
+    var sp = v5ScorePair();
+    if (sp.hasV5) {
+      // v5 기본 점수가 있으면 한 줄 문구도 v5 기준으로 통일한다(v4 한 줄의 다른 점수와 어꺔나지 않게).
+      try {
+        var fqm = fourqModel();
+        oneLine = '현재는 ' + (sp.v5.grade || '—') + ' 국면입니다 — ' + fourqHeadSub(fqm);
+      } catch (e) {}
+    }
     $('#bannerLine').textContent = oneLine;
     $('#bannerDate').textContent = row.as_of_date ? ('기준일 ' + row.as_of_date) : '';
 
-    var chips = [];
-    var sp = v5ScorePair();
     if (sp.hasV5) {
       // v5 운영 기본(대표) 점수를 주 칩으로, v4는 참고 칩으로 병기한다.
       var v5s = sp.v5;
@@ -5217,6 +5908,9 @@
 
     L.push('# 달러 확보 · 금·은 대시보드 스냅샷');
     L.push('');
+    // 최상단 「오늘의 판단 4문 4답」 요약 블록(v5 미연동 시 빈 배열 → 생략)
+    var fqMd = fourqMarkdownLines();
+    if (fqMd.length) L = L.concat(fqMd);
     L.push('- 기준일: ' + (row.as_of_date ? prettyDate(row.as_of_date) : '—'));
     L.push('- 리포트: ' + (row.generated_at ? String(row.generated_at).replace('T', ' ').slice(0, 16) + ' 생성' : '—') +
       (row.verification_status ? ' · 검증 ' + row.verification_status : '') +
@@ -5800,6 +6494,7 @@
     refreshThemeButton();
     initHelpBoxes();
     bindHelpEvents();
+    initFourQ();
     if (typeof Chart !== 'undefined') {
       Chart.register(crosshairPlugin);
       Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
