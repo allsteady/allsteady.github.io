@@ -20,7 +20,7 @@ GitHub 저장소 allsteady/allsteady.github.io (public, master)
         ▼
 GitHub Pages 사용자 사이트  https://allsteady.github.io/   ── master 루트를 그대로 서빙
         │
-        └── /fin-dashboard.html   (약 346KB 단일 파일, 2026-12-23 346,301 bytes)
+        └── /fin-dashboard.html   (약 363KB 단일 파일, 2026-12-24 362,621 bytes)
 ```
 
 - 빌드 단계 없음: 저장소에 들어 있는 파일이 곧 배포본이다. 커밋된 `fin-dashboard.html`이 배포본과 같다.
@@ -81,8 +81,8 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 | 테이블 | 읽는 내용 | 방식 |
 |---|---|---|
-| `evaluation_snapshots` | `snapshot_id`, `evaluation_date`, `evaluation_rate`, `evaluation_rate_date`, `latest_rate`, `latest_rate_date`, `model_version`, `payload_json`, `created_at` | `evaluation_date`·`created_at` 내림차순 `limit 1` — 최신 v5 스냅샷 1행 |
-| `insight_results` | `id`, `rule_id`, `rule_version`, `evaluation_date`, `status`, `severity`, `statement_type`, `title`, `evidence_json`, `coverage`, `limitations_json`, `snapshot_id`, `created_at` | `rule_id` ∈ `MACRO-01~10`, `evaluation_date`·`id` 내림차순, 규칙별 첫 행(최신) |
+| `evaluation_snapshots` | `snapshot_id`, `evaluation_date`, `evaluation_rate`, `evaluation_rate_date`, `latest_rate`, `latest_rate_date`, `model_version`, `payload_json`, `created_at` | `evaluation_date`·`created_at` 내림차순 `limit 12` — 같은 날짜 중복은 최신 `created_at` 1행만 남기고, `payload_json.validation_inputs.percentile_basis_date === evaluation_date`(VAL-003 일치)인 확정 행 중 최근 2개를 메인(`v5.meta`·`v5.snapshot`)·직전 비교(`v5.prevMeta`·`v5.prevSnapshot`)로 선택. 확정 행보다 더 최신인 시차 행은 `v5.skippedProvisional`에 기록하고 건너뜀. 확정 행이 0건이면 최신 행 폴백(`selectionMode='fallback'`) |
+| `insight_results` | `id`, `rule_id`, `rule_version`, `evaluation_date`, `status`, `severity`, `statement_type`, `title`, `evidence_json`, `coverage`, `limitations_json`, `snapshot_id`, `created_at` | `rule_id` ∈ `MACRO-01~10`, `evaluation_date`·`id` 내림차순 `limit 200` — 선택된 스냅샷의 `evaluation_date`와 같은 행을 우선 사용하고(없으면 그 이하 날짜만), 규칙별 첫 행(최신) |
 | `derived_observations` | `metric_id`, `observation_date`, `value`, `unit`, `inputs_json`, `status`, `note` | 최신값 3개 주기 창(일 45일·주 60일·월/분기 400일) + 차트용 이력 6개(1,000행 페이지네이션) |
 | `collection_state` | `metric_id`, `frequency`, `status`, `last_observation_date`, `observation_count`, `message` | 전체 조회(`limit 200`) — 데이터 품질 바·PMI 불가 표시 |
 | `metric_definitions` | `metric_id`, `name_ko`, `area`, `provider`, `frequency`, `catalog_status`, `substitute_for`, `cny_substitute`, `limitation` | 전체 조회(`limit 200`) — CNY 대체 등 한계 문구 |
@@ -95,6 +95,13 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 - v5 테이블이 있고 `evaluation_snapshots`가 있으면 `mode='snapshot'`(상단 v5 운영 기본 점수 vs v4 비교·데이터 품질 집계까지),
   스냅샷만 없으면 `mode='tables'`(insight_results·derived_observations·collection_state로 나머지 영역 조립)이다.
   어느 모드에서도 페이지 JS 오류는 0건이다(검증 장면 `app_v5tables`·`app_v4only`).
+- **확정 기준일 자동 선택(VAL-003, `32-load-v5.js`)**: DB 스키마 변경 없이 `evaluation_snapshots` 최근 12행에서
+  ① 같은 `evaluation_date` 중복은 최신 `created_at` 1행만 남기고, ② `payload_json.validation_inputs.percentile_basis_date`가
+  `row.evaluation_date`와 정확히 같은 행만 확정(`v5IsConfirmedRow`)으로 보고, ③ 가장 최근 확정 행을 메인
+  (`v5.meta`·`v5.snapshot`·`v5.payload`)으로, 그보다 이전 날짜의 확정 행을 Δ 비교(`v5.prevMeta`·`v5.prevSnapshot`·`v5.prevPayload`)로 고른다.
+  ④ 확정 행보다 더 최신인 시차/잠정 행(예: 평가일 `2026-12-23` · 백분위 기준일 `2026-12-22`)은 `v5.skippedProvisional`
+  (`{ snapshot_id, evaluation_date, percentile_basis_date, percentile_metric, created_at }`)에 기록하고 표시에서 건너뛴다.
+  ⑤ 확정 행이 하나도 없으면 기존처럼 최신 행으로 폴백하고 `v5.selectionMode='fallback'`으로 잠정 표시한다(확정 선택 시 `'confirmed'`).
 
 ## 6. 화면 구성
 
@@ -108,7 +115,11 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
   `Δ = v5 − v4(+부호)`와 "v5가 운영 기본 점수이며 v4는 비교·참고용으로 유지합니다." 안내, 미연동 안내(`#v5NotLinked`).
   스냅샷 payload는 신규 `primary_score`(v5) 우선·이전 `v5_candidate`(v5) 순으로 읽고 v4는 `score` 블록(없으면 reports)을 쓴다.
 - 오늘의 상태 배너 1개, KPI 카드 5개, M2 3종 표기(한·미·Gap), 실질금리·신용·단기자금 카드 3개.
-- **오늘의 판단 4문 4답 카드(`#fourqCard`, `sections/html/32-fourq.html`·`sections/js/45-fourq.js`·`sections/styles/45-fourq.css`)**: 배너 바로 아래, 기본 상태는 **접힘**(제목 + `Q1 {등급} {v5점수}`·`Q2 어제보다 {Δ}`·`Q3 {최고요인}% · {최저요인}%`·`Q4 하방 압력 {N}건` 요약 칩 4개 + `펼치기 ▼`, `aria-expanded="false"`, `#fourqBody[hidden]`). 토글은 `data-state="collapsed|expanded"`를 바꾸고 사용자가 펼친 기록은 `localStorage` 키 `fx_dash_4q_expanded === '1'`로만 복원한다(기록이 없으면 접힘). 펼치면 2×2 그리드(Q1 등급·행동·v5 점수·0~100 막대와 70점 기준선·1Y 평균 괴리·환율 10Y/1Y 백분위·v4 참고 / Q2 전일 대비 Δ점수·판정 라벨·A~E 요인별 변화 상위 3개 / Q3 A~E 득점·배점 막대 / Q4 경상수지·수출 백분위·1Y 최저 여력·MACRO 경보·외국인 63일 수급 + 반등 조건 C1~C4)와 `?` 도움말 4곳(`4q-q1`~`4q-q4`). `32-load-v5.js`가 `evaluation_snapshots`를 `limit(2)`로 읽어 `v5.prevMeta`·`v5.prevPayload`에 직전 평가일 스냅샷을 저장하고(1행뿐이면 `null` → `비교 스냅샷 1건뿐` 안내), `loadV5()` 완료 뒤 `renderFourQ()`로 다시 그린다. `50-banner.js`의 한 줄 문구는 v5 스냅샷이 있으면 `현재는 {등급} 국면입니다 — v5 XX.XX점 (어제보다 ±X.XX점 · 환율 X,XXX.XX원)`로 통일하고, `91-markdown.js`는 MD 최상단에 `## 오늘의 판단 4문 4답` 블록을 붙인다(v5 미연동 시 생략). 모바일 390px: 접힘 시 요약 칩 `repeat(2, minmax(0, 1fr))` 2×2, 펼침 시 1열 스택, `overflow-x: hidden`·`min-width: 0`으로 가로 스크롤 0px.
+  배너 기준일 영역(`#bannerDate`)은 확정 선택 시 `확정 기준일 YYYY-MM-DD` + 초록 배지 `VAL-003 일치 (확정)`(`#bannerValBadge`),
+  폴백 시 `기준일 YYYY-MM-DD` + 주황 배지 `VAL-003 미일치 (잠정)`, v5 스냅샷이 없으면 기존 v4 보고서 기준일이다.
+  건너뛴 잠정 행이 있으면 데스크톱은 인라인 `ⓘ YYYY-MM-DD 잠정(백분위 MM/DD 대기) 자동 건너뜀`(`#bannerSkip`),
+  모바일(≤620px)은 줄바꿈 없는 짧은 배지 `확정일 MM/DD`(`#bannerDateShort`)와 `ⓘ` 버튼(`#bannerSkipBtn`, `title` 툴팁 + 클릭 시 `#bannerSkip` 펼침)으로 표시한다.
+- **오늘의 판단 4문 4답 카드(`#fourqCard`, `sections/html/32-fourq.html`·`sections/js/45-fourq.js`·`sections/styles/45-fourq.css`)**: 배너 바로 아래, 기본 상태는 **접힘**(제목 + `Q1 {등급} {v5점수}`·`Q2 어제보다 {Δ}`·`Q3 {최고요인}% · {최저요인}%`·`Q4 하방 압력 {N}건` 요약 칩 4개 + `펼치기 ▼`, `aria-expanded="false"`, `#fourqBody[hidden]`). 토글은 `data-state="collapsed|expanded"`를 바꾸고 사용자가 펼친 기록은 `localStorage` 키 `fx_dash_4q_expanded === '1'`로만 복원한다(기록이 없으면 접힘). 펼치면 2×2 그리드(Q1 등급·행동·v5 점수·0~100 막대와 70점 기준선·1Y 평균 괴리·환율 10Y/1Y 백분위·v4 참고 / Q2 전일 대비 Δ점수·판정 라벨·A~E 요인별 변화 상위 3개 / Q3 A~E 득점·배점 막대 / Q4 경상수지·수출 백분위·1Y 최저 여력·MACRO 경보·외국인 63일 수급 + 반등 조건 C1~C4)와 `?` 도움말 4곳(`4q-q1`~`4q-q4`). `32-load-v5.js`가 `evaluation_snapshots`를 `limit(12)`로 읽어 확정 기준일 자동 선택(VAL-003) 결과를 `v5.meta`·`v5.prevMeta`·`v5.prevPayload`·`v5.skippedProvisional`에 담는다(확정 행 1개뿐이면 비교 불가 → `비교 스냅샷 1건뿐`). 4문 4답 헤더에는 `확정 기준일 YYYY-MM-DD`와 초록 배지 `VAL-003 일치 (확정)`(`#fourqConfBadge`, 펼침 데스크톱에서 표시), Q2에는 `확정일 간 비교 — 평가일·백분위 모두 YYYY-MM-DD 일치 (VAL-003)` 안내가 붙는다(예: `2026-12-21 63.38 → 2026-12-22 64.82 = +1.44`). `loadV5()` 완료 뒤 `renderFourQ()`로 다시 그린다. `50-banner.js`의 한 줄 문구는 v5 스냅샷이 있으면 `현재는 {등급} 국면입니다 — v5 XX.XX점 (어제보다 ±X.XX점 · 환율 X,XXX.XX원)`로 통일하고, `91-markdown.js`는 MD 최상단에 `## 오늘의 판단 4문 4답` 블록을 붙인다(v5 미연동 시 생략). 모바일 390px: 접힘 시 요약 칩 `repeat(2, minmax(0, 1fr))` 2×2, 펼침 시 1열 스택, `overflow-x: hidden`·`min-width: 0`으로 가로 스크롤 0px.
   v5 스냅샷이 있으면 배너의 `FX 매력도 (환전 유리도)` 주 칩이 v5 기본 점수(`64.8점 · 중립 (v5 기본)` 형식, 강조 테두리)이고
   `v4 참고` 칩을 병기하며, 대표 KPI는 v5 점수(소수 2자리)와 `중립 · v5 기본 (100%) | v4 참고 62.6 (98%)` 보조줄을 보여 준다.
   `loadV5()` 완료 뒤 `renderV5()`에 이어 `renderBanner()`·`renderKpis()`를 다시 호출해 v5 점수로 갱신하고, v5 스냅샷이 없으면 v4로 폴백한다.
@@ -128,15 +139,16 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 - v5 거시 패널 6종(`#v5Macro`): ① 신용 OAS 3년 백분위 ② 순유동성(수요일 시점 일치+4주 기여도)
   ③ 실물 Sahm·실업수당·PMI 불가 ④ 한국 경상수지/GDP·반도체 기여도·단기외채 ⑤ 글로벌 통화 아시아 바스켓(CNY 대체)·원화 상대강도
   ⑥ 금은비 10Y·20Y 일별 이력부족 분리.
-- v5 데이터 품질·스냅샷 ID 바(`#v5QualityBar`): VALID/NOT_EVALUABLE 집계, 파생 미생성 사유, 평가 기준일, 스냅샷 UUID.
+- v5 데이터 품질·스냅샷 ID 바(`#v5QualityBar`): VALID/NOT_EVALUABLE 집계, 파생 미생성 사유, 평가 기준일, 확정일 선택(확정 VAL-003 일치 · 건너뛴 잠정 행), 스냅샷 UUID.
 - 도움말(`?`): 주요 KPI 카드 5 · 차트 패널 7 · 실질금리·신용 카드 3 · v5 영역 10 · 4문 4답 카드 4 = 29개 버튼. 클릭하면 설명 박스
   (지표 설명·해석 기준·출처·한계)가 열리고 다시 클릭하면 닫힌다(`aria-expanded`, `aria-controls`, `.help-box[hidden]`).
 - 보조 기능: 라이트·다크 테마(`localStorage` 키 `fin-dashboard-theme`, 첫 페인트 전 인라인 스크립트로 적용),
   화면 내용을 마크다운으로 복사(요약·KPI·`## 10. v5 거시지표·통합 인사이트`에 `v5 기본 점수` → `v4 비교·참고` 순서, v5 스냅샷 생성 시각 포함), 반응형(모바일 390×844 검증 장면 존재).
 - 데이터 동기화 정보(`#syncInfoBtn` → `#syncInfoPopover`): DB 스키마 변경 없이 기존 조회 컬럼만 재사용한다 —
   상태 배지(`정상 최신` / `일부 누락` / `v5 미연동` / `v5 일부 누락`), v4 보고서 생성 시각(`reports.generated_at`),
-  v5 스냅샷 생성 시각(`evaluation_snapshots.created_at`), 대시보드 조회 시각(`state.loadedAt`, `loadAll()` 완료 시점)을
-  KST(`YYYY-MM-DD HH:MM KST`)로 표시하고, 평가 기준일이 전일(또는 직전 영업일)인 이유를 안내한다.
+  v5 스냅샷 생성 시각(`evaluation_snapshots.created_at`), 확정일 선택(확정 기준일 · VAL-003 일치 · 건너뛴 잠정 행),
+  대시보드 조회 시각(`state.loadedAt`, `loadAll()` 완료 시점)을 KST(`YYYY-MM-DD HH:MM KST`)로 표시하고,
+  평가 기준일이 전일(또는 직전 영업일)인 이유와 확정 스냅샷 자동 선택·잠정 건너뜀을 안내한다.
   클릭 토글, 바깥 클릭·`Escape` 닫힘, 390px·다크 모드 대응(`.sync-info-popover`, `sections/js/93-sync-info.js`).
 
 ## 7. 빌드 파이프라인(저장소 밖)
@@ -152,7 +164,7 @@ fx-dashboard-build/
     03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 45-fourq.js, 88-v5-render.js, 93-sync-info.js)
   build.py            섹션 조립 + 자리표시자(URL·키) 치환 + 안전 점검 → fin-dashboard.html
   check_syntax.py     인라인 스크립트 구문 검사
-  dashboard-contract.json  유지해야 할 요소·동작 41개 항목(정적 273건 + 실행 237건 = 510건 · v5 운영 기본 점수 전환·4문 4답 카드 계약 포함)
+  dashboard-contract.json  유지해야 할 요소·동작 42개 항목(정적 305건 + 실행 255건 = 560건 · v5 운영 기본 점수 전환·4문 4답 카드·확정일 자동 선택(VAL-003) 계약 포함)
   verify_dashboard.py 계약 검증(정적 273건 + headless Chromium 실행 237건, 장면 7개)
   tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더(외부 네트워크 없이 검증)
   dist/               로컬 검증용 산출물(가짜 자격증명) — 저장소에 넣지 않는다
@@ -201,7 +213,7 @@ allsteady.github.io/
 
 ## 10. 알려진 한계
 
-- **단일 346KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
+- **단일 363KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
   사실상 불가능하고, 변경 이력은 커밋 메시지와 `docs/fin-dashboard_History.md`로만 남는다.
 - **v5 확장 테이블 의존**: evaluation_snapshots·insight_results·derived_observations·collection_state·metric_definitions이
   없으면 v5 영역은 "v5 미연동(RM-011 대기)" 안내만 표시하고 배너·KPI는 v4 보고서 점수로 폴백한다(검증 장면 `app_v4only`·`app_v5tables`).

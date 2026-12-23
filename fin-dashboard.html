@@ -296,6 +296,7 @@
 
   /* ---------- 배너 ---------- */
   .banner {
+    position: relative;
     background: var(--panel);
     border: 1px solid var(--line);
     border-left: 4px solid var(--accent);
@@ -307,8 +308,40 @@
   .banner-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
   .banner-title { font-size: 12.5px; font-weight: 800; letter-spacing: .04em; color: var(--accent); text-transform: uppercase; }
-  .banner-date { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .banner-date { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .banner-date[hidden] { display: none; }
   .banner-line { margin: 0 0 12px; font-size: 16.5px; font-weight: 650; letter-spacing: -.01em; }
+  /* 확정 기준일 자동 선택(VAL-003) 배지 — 데스크톱은 전체 문구, 모바일은 짧은 배지 + ⓘ */
+  .banner-date-short { display: none; }
+  .val-badge {
+    display: inline-flex; align-items: center; white-space: nowrap;
+    font-size: 11px; font-weight: 800; letter-spacing: .01em;
+    padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line);
+    background: var(--chip); color: var(--muted);
+  }
+  .val-badge[hidden] { display: none; }
+  .val-badge.is-confirmed {
+    color: var(--v5-good);
+    border-color: color-mix(in srgb, var(--v5-good) 45%, var(--line));
+    background: color-mix(in srgb, var(--v5-good) 13%, var(--panel));
+  }
+  .val-badge.is-warn {
+    color: var(--v5-warn);
+    border-color: color-mix(in srgb, var(--v5-warn) 45%, var(--line));
+    background: color-mix(in srgb, var(--v5-warn) 13%, var(--panel));
+  }
+  .banner-skip {
+    margin: -4px 0 10px; font-size: 12px; font-weight: 700; color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .banner-skip[hidden] { display: none; }
+  .skip-info-btn {
+    display: none; align-items: center; justify-content: center;
+    min-width: 22px; min-height: 22px; padding: 0 4px; border-radius: 99px;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+    background: var(--panel); color: var(--accent); font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .skip-info-btn[hidden] { display: none; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
     display: inline-flex; align-items: baseline; gap: 6px;
@@ -342,7 +375,10 @@
   .fourq-sub { font-size: 12px; font-weight: 650; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
   .fourq-date { font-size: 11.5px; color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .fourq[data-state="collapsed"] .fourq-sub,
-  .fourq[data-state="collapsed"] .fourq-date { display: none; }
+  .fourq[data-state="collapsed"] .fourq-date,
+  .fourq[data-state="collapsed"] .fourq-conf-badge { display: none; }
+  .fourq-conf-badge { flex: 0 0 auto; }
+  .fourq-conf-note { margin: 2px 0 4px; font-size: 11px; font-weight: 800; color: var(--v5-good); overflow-wrap: anywhere; }
   .fourq-toggle {
     flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--accent);
     background: var(--panel); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
@@ -480,7 +516,7 @@
     .fourq-head { flex-wrap: nowrap; align-items: center; }
     .fourq-head-main { flex: 1 1 auto; min-width: 0; }
     .fourq-title { font-size: 14px; }
-    .fourq-sub, .fourq-date { display: none !important; }
+    .fourq-sub, .fourq-date, .fourq-conf-badge { display: none !important; }
     .fourq-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .fourq-chips[hidden] { display: none; }
     .fourq-chip { width: 100%; padding: 5px 7px; font-size: 11px; gap: 4px; }
@@ -981,6 +1017,27 @@
     .panel { padding: 12px 11px 8px; }
     .range-group button { min-width: 32px; padding: 8px 7px; }
     .banner { padding: 14px 14px 14px; }
+    .banner-date { display: none; }
+    .banner .val-badge { display: none; }
+    .banner-date-short {
+      display: inline-flex; margin-left: auto; align-items: center; white-space: nowrap;
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+      border: 1px solid var(--line); background: var(--chip); color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .banner-date-short[hidden] { display: none; }
+    .banner-date-short.is-confirmed {
+      color: var(--v5-good); border-color: color-mix(in srgb, var(--v5-good) 45%, var(--line));
+      background: color-mix(in srgb, var(--v5-good) 13%, var(--panel));
+    }
+    .banner-date-short.is-provisional {
+      color: var(--v5-warn); border-color: color-mix(in srgb, var(--v5-warn) 45%, var(--line));
+      background: color-mix(in srgb, var(--v5-warn) 13%, var(--panel));
+    }
+    .skip-info-btn { display: inline-flex; flex: 0 0 auto; }
+    .skip-info-btn[hidden] { display: none; }
+    .banner-skip:not(.is-open) { display: none; }
+    .banner-skip.is-open { display: block; }
     .mc-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .mc-big { font-size: 21px; }
     .icon-btn { padding: 0 10px; font-size: 12.5px; }
@@ -1063,12 +1120,17 @@
             <span class="sync-info-sub" id="syncInfoV5Meta">—</span>
           </div>
           <div class="sync-info-row">
+            <span class="sync-info-k">확정일 선택</span>
+            <span class="sync-info-v" id="syncInfoSelectVal">—</span>
+            <span class="sync-info-sub" id="syncInfoSelectMeta">—</span>
+          </div>
+          <div class="sync-info-row">
             <span class="sync-info-k">대시보드 조회</span>
             <span class="sync-info-v" id="syncInfoLoadedAt">—</span>
             <span class="sync-info-sub">이 화면을 Supabase에서 읽은 시각 (KST)</span>
           </div>
         </div>
-        <p class="sync-info-notice" id="syncInfoNotice">평가 기준일이 전일(또는 직전 영업일)로 표시되는 이유는 당일 장 마감 전 가장 최근 확정 영업일 종가를 기준으로 계산하기 때문입니다.</p>
+        <p class="sync-info-notice" id="syncInfoNotice">평가 기준일이 전일(또는 직전 영업일)로 표시되는 이유는 당일 장 마감 전 가장 최근 확정 영업일 종가를 기준으로 계산하기 때문입니다. 평가일과 백분위 기준일이 일치(VAL-003)하는 확정 스냅샷을 자동 선택하며, 시차가 있는 더 최신 잠정 스냅샷은 건너뜁니다.</p>
       </div>
     </header>
 
@@ -1083,8 +1145,12 @@
         <span class="dot"></span>
         <span class="banner-title">오늘의 상태</span>
         <span class="banner-date" id="bannerDate">—</span>
+        <span class="banner-date-short" id="bannerDateShort" hidden>—</span>
+        <span class="val-badge" id="bannerValBadge" hidden>VAL-003 일치 (확정)</span>
+        <button class="skip-info-btn" id="bannerSkipBtn" type="button" aria-expanded="false" aria-controls="bannerSkip" aria-label="건너뛴 잠정 스냅샷 안내" title="" hidden>ⓘ</button>
       </div>
       <p class="banner-line" id="bannerLine">데이터를 불러오는 중입니다…</p>
+      <p class="banner-skip" id="bannerSkip" hidden></p>
       <div class="chips" id="bannerChips"></div>
     </section>
 
@@ -1094,6 +1160,7 @@
         <div class="fourq-head-main">
           <h2 class="fourq-title" id="fourqTitle">오늘의 판단 4문 4답</h2>
           <span class="fourq-sub" id="fourqSub">—</span>
+          <span class="val-badge is-confirmed fourq-conf-badge" id="fourqConfBadge" hidden>VAL-003 일치 (확정)</span>
         </div>
         <span class="fourq-date" id="fourqDate">—</span>
         <button class="fourq-toggle" id="fourqToggle" type="button" aria-expanded="false" aria-controls="fourqBody">펼치기 ▼</button>
@@ -1487,6 +1554,7 @@
       <div class="v5q-item"><span class="v5q-k">데이터 품질</span><span class="v5q-v" id="v5qQuality">—</span></div>
       <div class="v5q-item"><span class="v5q-k">파생 지표</span><span class="v5q-v" id="v5qCounts">—</span></div>
       <div class="v5q-item"><span class="v5q-k">평가 기준일</span><span class="v5q-v" id="v5qEvalDate">—</span></div>
+      <div class="v5q-item"><span class="v5q-k">확정일 선택</span><span class="v5q-v" id="v5qConfirm">—</span></div>
       <div class="v5q-item"><span class="v5q-k">스냅샷 ID</span><code class="v5q-id" id="v5qSnapshot">—</code></div>
       <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-v5-quality" data-help="v5-quality" title="도움말">?</button>
       <div class="help-box" id="help-v5-quality" hidden></div>
@@ -1567,7 +1635,9 @@
     mc: { loaded: false, loading: false, errors: [] },
     v5: {
       loaded: false, loading: false, linked: false, mode: 'none', errors: [],
-      payload: null, meta: null, prevMeta: null, prevPayload: null, snapshotId: null, insights: [], latest: {}, history: {},
+      payload: null, snapshot: null, meta: null, prevMeta: null, prevPayload: null, prevSnapshot: null,
+      selectionMode: 'none', confirmedDate: null, skippedProvisional: null, skippedProvisionalAll: [], rowsChecked: 0,
+      snapshotId: null, insights: [], latest: {}, history: {},
       collection: [], defs: {}, raw: {}, rawLatest: {}, usdkrw: []
     },
     range: { fx: '1Y', macro: '1Y', gold: '1Y', etf: '1Y', m2: '5Y', real: '5Y', credit: '3Y' },
@@ -1703,7 +1773,7 @@
       title: '달러 확보 매력도',
       what: 'v5 운영 기본 기준(CRITERIA_V5)의 100점 만점 가중 점수입니다. A 기간평균 대비(25) · B 적정환율 대비(25) · C REER 위치(20) · D 펀더멘털(15) · E 백테스트(15)의 합입니다.',
       how: '점수가 높을수록 현재 환율이 달러 확보에 유리한 가격대라는 뜻입니다. 투자 성공 확률이 아니며 추세 확인 필터가 없습니다. 평가하지 못한 항목은 0점이 아니라 미평가이며 포괄률에 반영됩니다. v4 점수(CRITERIA_V4)는 비교·참고용으로 함께 봅니다.',
-      source: '출처: Supabase evaluation_snapshots(primary_score·v5_candidate)·reports.payload_json(v4 보고서). 한계: v5가 운영 기본 점수이고 v4는 비교·참고용이며, 평가 스냅샷이 없으면 v4 보고서 점수로 폴백합니다.'
+      source: '출처: Supabase evaluation_snapshots(primary_score·v5_candidate)·reports.payload_json(v4 보고서). 한계: v5가 운영 기본 점수이고 v4는 비교·참고용이며, 평가 스냅샷이 없으면 v4 보고서 점수로 폴백합니다. 평가 스냅샷은 평가일과 백분위 기준일이 일치(VAL-003)하는 최신 확정일을 자동 선택하며, 시차가 있는 더 최신 잠정 행은 건너뜁니다(확정 행이 없으면 최신 행 폴백).'
     },
     'gold': {
       title: '국내 금 (KRX 99.99) · 김치 프리미엄',
@@ -1841,13 +1911,13 @@
       title: 'Q1. 지금 달러를 확보하기에 유리한가?',
       what: 'v5 운영 기본 점수(CRITERIA_V5) 100점 만점과 등급·행동 참고 라벨을 보여 줍니다. 0~100 진행 막대의 70점 선은 유리함 구간 진입 기준선입니다.',
       how: '점수가 높을수록 지금 환율이 달러 확보에 유리한 가격대입니다. 유리함 진입까지 남은 점수, 1Y 평균 대비 괴리율, 원·달러 환율의 10Y·1Y 백분위, v4 참고 점수·포괄률을 함께 봅니다.',
-      source: '출처: evaluation_snapshots(primary_score·v5_candidate·score·evaluation.period_averages) · reports.payload_json(fx.percentiles). 한계: 점수는 투자 성공 확률이 아니며 평가 스냅샷이 없으면 v4 보고서 점수로 폴백합니다.'
+      source: '출처: evaluation_snapshots(primary_score·v5_candidate·score·evaluation.period_averages) · reports.payload_json(fx.percentiles). 한계: 점수는 투자 성공 확률이 아니며 평가 스냅샷이 없으면 v4 보고서 점수로 폴백합니다. 표시되는 기준일은 평가일과 백분위 기준일이 일치(VAL-003)하는 최신 확정 스냅샷의 평가일입니다.'
     },
     '4q-q2': {
       title: 'Q2. 어제보다 유리해졌는가?',
-      what: 'evaluation_snapshots를 최근 2행(오늘·전일) 읽어 v5 기본 점수의 전일 대비 변화(Δ)와 A~E 요인별 득점 변화 상위 3개를 보여 줍니다.',
-      how: 'Δ점수는 화면에 표시한 두 자리 점수의 차이입니다. 요인별 변화는 전일과 오늘 스냅샷의 항목 득점 차이이며, 변화가 큰 항목부터 표시합니다. 비교 스냅샷이 1건뿐이면 비교할 수 없다고 안내합니다.',
-      source: '출처: Supabase evaluation_snapshots(최근 2행, evaluation_date·created_at 내림차순). 한계: 거래일 간격이 하루가 아닐 수 있고, 같은 날짜 중복 스냅샷은 비교에서 제외합니다.'
+      what: 'evaluation_snapshots를 최근 12행 읽어 날짜별 중복(최신 created_at 1행)을 제거하고, 평가일과 백분위 기준일이 일치(VAL-003)하는 확정 스냅샷 중 가장 최근 확정일과 직전 확정일의 v5 기본 점수 변화(Δ) 및 A~E 요인별 득점 변화 상위 3개를 보여 줍니다.',
+      how: 'Δ점수는 화면에 표시한 두 자리 점수의 차이입니다. 요인별 변화는 직전 확정일과 최근 확정일 스냅샷의 항목 득점 차이이며, 변화가 큰 항목부터 표시합니다. 확정일보다 더 최신인 시차 행(예: 평가일 12/23 · 백분위 기준일 12/22)은 잠정으로 보고 자동 건너뜁니다. 비교 스냅샷이 1건뿐이면 비교할 수 없다고 안내합니다.',
+      source: '출처: Supabase evaluation_snapshots(최근 12행, evaluation_date·created_at 내림차순). 한계: 거래일 간격이 하루가 아닐 수 있고, 같은 날짜 중복 스냅샷은 최신 created_at 1행만 씁니다. 확정 행이 전혀 없으면 최신 행으로 폴백합니다.'
     },
     '4q-q3': {
       title: 'Q3. 왜 그렇게 판단했는가?',
@@ -1863,7 +1933,7 @@
     },
     'v5-quality': {
       title: '데이터 품질 · 스냅샷 ID',
-      what: 'v5 보고서가 고정한 평가 스냅샷 ID와 기준일, 원천 지표의 VALID/NOT_EVALUABLE 집계, 파생 지표 미생성 사유를 표시합니다.',
+      what: 'v5 보고서가 고정한 평가 스냅샷 ID와 기준일, 원천 지표의 VALID/NOT_EVALUABLE 집계, 파생 지표 미생성 사유, 확정일 자동 선택 결과(VAL-003 일치·건너뛴 잠정 행)를 표시합니다.',
       how: '같은 스냅샷 ID의 값은 생성 시점의 DB를 다시 읽지 않고 그대로 재현됩니다. NOT_EVALUABLE(ISM PMI 4종 등)과 INSUFFICIENT_HISTORY(일별 20Y 금은비 등)는 값을 지어내지 않고 사유를 남긴 항목입니다.',
       source: '출처: Supabase evaluation_snapshots·collection_state·insight_results. 테이블이 아직 없으면(RM-011 대기) v5 영역은 미연동 안내만 표시하고 기존 v4 데이터는 그대로 렌더링합니다.'
     }
@@ -2250,6 +2320,87 @@
       inputs: parseJsonMaybe(r.inputs_json) || null, status: r.status || null, note: r.note || null
     };
   }
+  // VAL-003: 평가일(row.evaluation_date)과 백분위 기준일(payload_json.validation_inputs.percentile_basis_date)이
+  // 정확히 같은 행만 '확정 스냅샷'으로 본다. 시차가 있는 행(예: 평가일 12/23 · 백분위 기준일 12/22)은 잠정이다.
+  function v5BasisInfo(row) {
+    var pl = parseJsonMaybe(row && row.payload_json);
+    var vi = pl && typeof pl === 'object' ? pl.validation_inputs : null;
+    return {
+      percentile_basis_date: (vi && vi.percentile_basis_date) || null,
+      percentile_metric: (vi && vi.percentile_metric) || null
+    };
+  }
+  function v5IsConfirmedRow(row) {
+    if (!row || !row.evaluation_date) return false;
+    var b = v5BasisInfo(row);
+    return !!b.percentile_basis_date && String(b.percentile_basis_date) === String(row.evaluation_date);
+  }
+  // 같은 evaluation_date 중복 행은 최신 created_at 1행만 남기고, 날짜 내림차순으로 정렬한다.
+  function v5OrderDedupeRows(rows) {
+    var copy = (rows || []).filter(function (r) { return r && r.evaluation_date; }).slice();
+    copy.sort(function (a, b) {
+      var da = String(a.evaluation_date), db = String(b.evaluation_date);
+      if (da !== db) return da < db ? 1 : -1;
+      var ta = Date.parse(a.created_at || '') || 0, tb = Date.parse(b.created_at || '') || 0;
+      if (ta !== tb) return tb - ta;
+      return 0;
+    });
+    var out = [], seen = {};
+    copy.forEach(function (r) {
+      var key = String(r.evaluation_date);
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(r);
+    });
+    return out;
+  }
+  function v5MetaFromRow(row) {
+    return {
+      snapshot_id: row.snapshot_id || null,
+      evaluation_date: row.evaluation_date || null,
+      evaluation_rate: row.evaluation_rate,
+      evaluation_rate_date: row.evaluation_rate_date || null,
+      latest_rate: row.latest_rate,
+      latest_rate_date: row.latest_rate_date || null,
+      model_version: row.model_version || null,
+      created_at: row.created_at || null
+    };
+  }
+  function v5SkippedRowInfo(row) {
+    var b = v5BasisInfo(row);
+    return {
+      snapshot_id: row.snapshot_id || null,
+      evaluation_date: row.evaluation_date || null,
+      percentile_basis_date: b.percentile_basis_date,
+      percentile_metric: b.percentile_metric,
+      created_at: row.created_at || null
+    };
+  }
+  function v5ShortMonthDay(dateStr) {
+    if (!dateStr) return '—';
+    var m = String(dateStr).match(/^\d{4}-(\d{2})-(\d{2})/);
+    return m ? (m[1] + '/' + m[2]) : String(dateStr);
+  }
+  // 예: "2026-12-23 잠정(백분위 12/22 대기) 자동 건너뜀"
+  function v5SkippedNoticeText(sk) {
+    if (!sk) return '';
+    return (sk.evaluation_date || '—') + ' 잠정(백분위 ' + v5ShortMonthDay(sk.percentile_basis_date) + ' 대기) 자동 건너뜀';
+  }
+  // 화면·MD·동기화 정보가 함께 쓰는 선택 상태 요약
+  function v5SelectionSummary() {
+    var v5 = state.v5 || {};
+    var meta = v5.meta || null;
+    var mode = v5.selectionMode || 'none';
+    var sk = v5.skippedProvisional || null;
+    return {
+      hasSnapshot: !!meta,
+      mode: mode,
+      confirmed: mode === 'confirmed' && !!meta,
+      date: meta ? (meta.evaluation_date || null) : null,
+      skipped: sk,
+      skippedText: sk ? v5SkippedNoticeText(sk) : ''
+    };
+  }
   function resetV5State() {
     var v5 = state.v5;
     v5.loaded = false;
@@ -2258,9 +2409,16 @@
     v5.mode = 'none';
     v5.errors = [];
     v5.payload = null;
+    v5.snapshot = null;
     v5.meta = null;
     v5.prevMeta = null;
     v5.prevPayload = null;
+    v5.prevSnapshot = null;
+    v5.selectionMode = 'none';
+    v5.confirmedDate = null;
+    v5.skippedProvisional = null;
+    v5.skippedProvisionalAll = [];
+    v5.rowsChecked = 0;
     v5.snapshotId = null;
     v5.insights = [];
     v5.latest = {};
@@ -2282,65 +2440,83 @@
       var jobs = [];
 
       // 1) v5 평가 스냅샷 — 평가·최신 환율 분리, v5 기본 점수 vs v4 비교, 데이터 품질의 원천
-      jobs.push((async function () {
+      //    원천 시차 없는 최신 확정일 자동 선택: 최근 12행에서 날짜별 중복(최신 created_at 1행)을 제거한 뒤
+      //    VAL-003(평가일 = 백분위 기준일) 일치 행 중 가장 최근 행을 메인(v5.meta/v5.snapshot)으로,
+      //    그보다 이전 날짜의 확정 행을 Δ 비교 기준(v5.prevMeta/v5.prevSnapshot)으로 고른다.
+      //    확정 행보다 더 최신인 시차/잠정 행은 v5.skippedProvisional 에 기록하고 화면에서 건너뛴다.
+      var snapshotJob = (async function () {
         try {
-          // 최근 2행(오늘·직전 스냅샷)을 읽어 어제 대비 점수 변화를 계산한다. 1행뿐이면 prev는 null.
           var res = await state.sb.from('evaluation_snapshots')
             .select('snapshot_id,evaluation_date,evaluation_rate,evaluation_rate_date,latest_rate,latest_rate_date,model_version,payload_json,created_at')
             .order('evaluation_date', { ascending: false })
             .order('created_at', { ascending: false })
-            .limit(2);
+            .limit(12);
           if (res.error) throw res.error;
-          var rows = res.data || [];
-          var row = rows[0] || null;
-          if (!row) return;
-          v5.meta = {
-            snapshot_id: row.snapshot_id || null,
-            evaluation_date: row.evaluation_date || null,
-            evaluation_rate: row.evaluation_rate,
-            evaluation_rate_date: row.evaluation_rate_date || null,
-            latest_rate: row.latest_rate,
-            latest_rate_date: row.latest_rate_date || null,
-            model_version: row.model_version || null,
-            created_at: row.created_at || null
-          };
+          var rows = v5OrderDedupeRows(res.data || []);
+          v5.rowsChecked = rows.length;
+          if (!rows.length) return null;
+          var confirmedRows = rows.filter(v5IsConfirmedRow);
+          var row = null, prow = null;
+          if (confirmedRows.length) {
+            v5.selectionMode = 'confirmed';
+            row = confirmedRows[0];
+            prow = confirmedRows[1] || null;
+            var cut = rows.indexOf(row);
+            var skipped = rows.slice(0, cut).filter(function (r) { return !v5IsConfirmedRow(r); }).map(v5SkippedRowInfo);
+            v5.skippedProvisionalAll = skipped;
+            v5.skippedProvisional = skipped[0] || null;
+            v5.confirmedDate = row.evaluation_date || null;
+          } else {
+            // 확정 행이 전혀 없으면 기존처럼 최신 행으로 폴백한다(잠정 표시).
+            v5.selectionMode = 'fallback';
+            row = rows[0];
+            prow = rows[1] || null;   // 날짜별 중복 제거 후이므로 평가일이 더 이전인 행
+            v5.skippedProvisionalAll = [];
+            v5.skippedProvisional = null;
+            v5.confirmedDate = null;
+          }
+          v5.meta = v5MetaFromRow(row);
           v5.snapshotId = row.snapshot_id || null;
           var pl = parseJsonMaybe(row.payload_json);
-          if (pl && typeof pl === 'object') v5.payload = pl;
+          if (pl && typeof pl === 'object') { v5.payload = pl; v5.snapshot = pl; }
           // 직전 영업일(평가일이 더 이전인) 스냅샷만 전일 비교용으로 저장한다.
-          var prow = rows[1] || null;
           if (prow && prow.evaluation_date && row.evaluation_date && String(prow.evaluation_date) < String(row.evaluation_date)) {
-            v5.prevMeta = {
-              snapshot_id: prow.snapshot_id || null,
-              evaluation_date: prow.evaluation_date || null,
-              evaluation_rate: prow.evaluation_rate,
-              evaluation_rate_date: prow.evaluation_rate_date || null,
-              latest_rate: prow.latest_rate,
-              latest_rate_date: prow.latest_rate_date || null,
-              model_version: prow.model_version || null,
-              created_at: prow.created_at || null
-            };
+            v5.prevMeta = v5MetaFromRow(prow);
             var ppl = parseJsonMaybe(prow.payload_json);
-            if (ppl && typeof ppl === 'object') v5.prevPayload = ppl;
+            if (ppl && typeof ppl === 'object') { v5.prevPayload = ppl; v5.prevSnapshot = ppl; }
           } else {
             v5.prevMeta = null;
             v5.prevPayload = null;
+            v5.prevSnapshot = null;
           }
-        } catch (e) { v5.errors.push('evaluation_snapshots'); }
-      })());
+          return v5.meta.evaluation_date || null;
+        } catch (e) { v5.errors.push('evaluation_snapshots'); return null; }
+      })();
+      jobs.push(snapshotJob);
 
       // 2) 통합 인사이트 MACRO-01~10 — 규칙별 최신 평가일 1건
+      //    선택된 스냅샷의 평가 기준일과 어긋나지 않게, 같은 evaluation_date 행을 우선 사용한다
+      //    (정확히 같은 날짜가 없으면 그 기준일 이하의 최신 행만 사용하고 더 최신 날짜는 섞지 않는다).
       jobs.push((async function () {
         try {
+          var selDate = null;
+          try { selDate = await snapshotJob; } catch (e0) {}
           var res = await state.sb.from('insight_results')
             .select('id,rule_id,rule_version,evaluation_date,status,severity,statement_type,title,evidence_json,coverage,limitations_json,snapshot_id,created_at')
             .in('rule_id', V5_MACRO_IDS)
             .order('evaluation_date', { ascending: false })
             .order('id', { ascending: false })
-            .limit(100);
+            .limit(200);
           if (res.error) throw res.error;
+          var insRows = res.data || [];
+          if (selDate) {
+            var exactRows = insRows.filter(function (r) { return String(r.evaluation_date) === String(selDate); });
+            insRows = exactRows.length ? exactRows : insRows.filter(function (r) {
+              return !r.evaluation_date || String(r.evaluation_date) <= String(selDate);
+            });
+          }
           var seen = {};
-          (res.data || []).forEach(function (r) {
+          insRows.forEach(function (r) {
             if (seen[r.rule_id]) return;
             seen[r.rule_id] = true;
             v5.insights.push({
@@ -2682,6 +2858,12 @@
       v5: sp.v5 || null, v4: sp.v4 || null,
       date: curDate, rate: null, rateDate: null, dev1y: null,
       pct10y: null, pct1y: null, low1y: null,
+      selection: {
+        mode: v5.selectionMode || 'none',
+        confirmed: v5.selectionMode === 'confirmed',
+        skipped: v5.skippedProvisional || null,
+        skippedText: v5.skippedProvisional ? v5SkippedNoticeText(v5.skippedProvisional) : ''
+      },
       cats: [], prev: null, q4: null
     };
     if (!fourqFinite(m.total)) m.total = null;
@@ -2709,7 +2891,8 @@
     if (fx.high_low_1y && fourqFinite(fx.high_low_1y.low)) m.low1y = Number(fx.high_low_1y.low);
     m.cats = fourqCats(cur);
 
-    // Q2 — 전일 스냅샷이 서로 다른 평가일일 때만 비교한다(같은 날짜 중복 스냅샷은 비교에서 제외).
+    // Q2 — 전일 스냅샷이 서로 다른 평가일일 때만 비교한다.
+    // 선택(v5.payload·v5.prevPayload)은 이미 날짜별 중복 제거 후 확정 행(또는 폴백 시 최신 행)으로 고른 상태다.
     if (prev && prevDate && curDate && prevDate < curDate) {
       var curTotal = fourqFinite(cur.total) ? Number(cur.total) : null;
       var prevTotal = fourqFinite(prev.total) ? Number(prev.total) : null;
@@ -2870,10 +3053,14 @@
     }
     var cls = p.delta > 0.005 ? 'is-up' : (p.delta < -0.005 ? 'is-down' : 'is-flat');
     var sign = p.delta > 0.005 ? '▲' : (p.delta < -0.005 ? '▼' : '■');
+    var confirmed = !!(m.selection && m.selection.confirmed);
     var h = '<div class="fourq-q2-top"><div class="fourq-big ' + cls + '">' + esc(p.label) + '</div>' +
       '<span class="fourq-delta-badge ' + cls + '">' + sign + ' ' + v5Signed(p.delta, 2) + '점</span></div>' +
       '<p class="fourq-q2line">전일(' + esc(p.date) + ') ' + num(p.total, 2) + '점 → 오늘(' + esc(m.date || '—') + ') ' + num(m.total, 2) + '점</p>' +
-      '<p class="fourq-mini fourq-mini-muted">요인별 전일 대비 변화 (v5 스냅샷 2행 비교)</p>';
+      (confirmed
+        ? '<p class="fourq-conf-note">확정일 간 비교 — 평가일·백분위 모두 ' + esc(m.date || '—') + ' 일치 (VAL-003)</p>'
+        : '') +
+      '<p class="fourq-mini fourq-mini-muted">요인별 전일 대비 변화 (' + (confirmed ? '확정 스냅샷 비교' : 'v5 스냅샷 2행 비교') + ')</p>';
     if (p.changes.length) {
       h += '<div class="fourq-deltas">' + p.changes.map(function (c) {
         var cc = c.delta > 1e-9 ? 'is-up' : (c.delta < -1e-9 ? 'is-down' : 'is-flat');
@@ -2928,7 +3115,13 @@
     var sub = $('#fourqSub');
     if (sub) sub.textContent = '— ' + fourqHeadSub(m);
     var date = $('#fourqDate');
-    if (date) date.textContent = m.date ? ('기준일 ' + m.date) : '';
+    var confirmedSel = !!(m.selection && m.selection.confirmed);
+    if (date) date.textContent = m.date ? ((confirmedSel ? '확정 기준일 ' : '기준일 ') + m.date) : '';
+    var confBadge = $('#fourqConfBadge');
+    if (confBadge) {
+      confBadge.hidden = !(m.hasV5 && confirmedSel);
+      if (m.hasV5 && confirmedSel) confBadge.textContent = 'VAL-003 일치 (확정)';
+    }
     var b1 = $('#fourqQ1Body'); if (b1) b1.innerHTML = fourqQ1Html(m);
     var b2 = $('#fourqQ2Body'); if (b2) b2.innerHTML = fourqQ2Html(m);
     var b3 = $('#fourqQ3Body'); if (b3) b3.innerHTML = fourqQ3Html(m);
@@ -2975,6 +3168,14 @@
     var m = fourqModel();
     if (!m.hasV5) return [];
     var L = ['## 오늘의 판단 4문 4답', ''];
+    var confirmedSel = !!(m.selection && m.selection.confirmed);
+    if (confirmedSel) {
+      L.push('- 확정 기준일: ' + (m.date || '—') + ' · VAL-003 일치 (확정 — 평가일·백분위 기준일 동일)' +
+        (m.selection.skipped ? ' · ' + v5SkippedNoticeText(m.selection.skipped) : ''));
+    } else {
+      L.push('- 확정 기준일: 없음 — 최신 행 ' + (m.date || '—') + ' 폴백(잠정, VAL-003 미일치)');
+    }
+    L.push('');
     var q1 = fourqGradeLabel(m.grade, m.action) + ' · v5 ' + num(m.total, 2) + ' / 100';
     var remain = 70 - Number(m.total);
     q1 += remain > 0 ? ' · 유리함 진입(70점)까지 +' + num(remain, 2) + '점' : ' · 유리함 구간(70점 이상)';
@@ -2996,6 +3197,7 @@
       if (m.prev.changes.length) {
         q2 += ' · 요인별 변화 ' + m.prev.changes.map(function (c) { return c.code + ' ' + v5Signed(c.delta, 2); }).join(' · ');
       }
+      if (confirmedSel) q2 += ' · 확정일 간 비교';
     } else {
       q2 = '비교 스냅샷 1건뿐';
     }
@@ -3033,7 +3235,64 @@
       } catch (e) {}
     }
     $('#bannerLine').textContent = oneLine;
-    $('#bannerDate').textContent = row.as_of_date ? ('기준일 ' + row.as_of_date) : '';
+    // 기준일 영역 — 확정일 자동 선택(VAL-003) 시 '확정 기준일 YYYY-MM-DD' + 초록 배지,
+    // 확정 행이 없어 최신 행으로 폴백하면 '기준일 YYYY-MM-DD' + 잠정 배지, v5 스냅샷이 없으면 기존 v4 기준일.
+    var sel = v5SelectionSummary();
+    var dateEl = $('#bannerDate');
+    var shortEl = $('#bannerDateShort');
+    var valEl = $('#bannerValBadge');
+    var skipEl = $('#bannerSkip');
+    var skipBtn = $('#bannerSkipBtn');
+    if (sel.confirmed) {
+      dateEl.textContent = '확정 기준일 ' + sel.date;
+      dateEl.hidden = false;
+    } else if (sel.hasSnapshot) {
+      dateEl.textContent = sel.date ? ('기준일 ' + sel.date) : '';
+      dateEl.hidden = false;
+    } else {
+      dateEl.textContent = row.as_of_date ? ('기준일 ' + row.as_of_date) : '';
+      dateEl.hidden = false;
+    }
+    if (shortEl) {
+      if (sel.confirmed) {
+        shortEl.textContent = '확정일 ' + v5ShortMonthDay(sel.date);
+        shortEl.className = 'banner-date-short is-confirmed';
+        shortEl.hidden = false;
+      } else if (sel.hasSnapshot) {
+        shortEl.textContent = '기준일 ' + v5ShortMonthDay(sel.date);
+        shortEl.className = 'banner-date-short is-provisional';
+        shortEl.hidden = false;
+      } else {
+        shortEl.textContent = '';
+        shortEl.hidden = true;
+      }
+    }
+    if (valEl) {
+      if (sel.confirmed) {
+        valEl.textContent = 'VAL-003 일치 (확정)';
+        valEl.className = 'val-badge is-confirmed';
+        valEl.hidden = false;
+      } else if (sel.hasSnapshot) {
+        valEl.textContent = 'VAL-003 미일치 (잠정)';
+        valEl.className = 'val-badge is-warn';
+        valEl.hidden = false;
+      } else {
+        valEl.textContent = '';
+        valEl.hidden = true;
+      }
+    }
+    var skipTxt = sel.skipped ? sel.skippedText : '';
+    if (skipEl) {
+      skipEl.hidden = !skipTxt;
+      skipEl.textContent = skipTxt ? ('ⓘ ' + skipTxt) : '';
+      skipEl.classList.remove('is-open');
+    }
+    if (skipBtn) {
+      skipBtn.hidden = !skipTxt;
+      skipBtn.setAttribute('title', skipTxt || '');
+      skipBtn.setAttribute('aria-label', skipTxt ? ('건너뛴 잠정 스냅샷: ' + skipTxt) : '건너뛴 잠정 스냅샷 안내');
+      skipBtn.setAttribute('aria-expanded', 'false');
+    }
 
     if (sp.hasV5) {
       // v5 운영 기본(대표) 점수를 주 칩으로, v4는 참고 칩으로 병기한다.
@@ -4600,6 +4859,8 @@
     var sec = (snap && snap.sections) || null;
     var m = {
       linked: !!v5.linked, mode: v5.mode, snapshotId: v5.snapshotId || (v5.meta && v5.meta.snapshot_id) || null,
+      selectionMode: v5.selectionMode || null, confirmed: v5.selectionMode === 'confirmed',
+      skippedProvisional: v5.skippedProvisional || null,
       evaluationDate: null, evaluation: null, v4: null, v5cand: null,
       insights: [], insightCoverage: null,
       credit: null, liquidity: null, real: null, korea: null, currency: null, gsr: null, quality: null
@@ -5298,7 +5559,8 @@
     var notice = $('#v5NotLinked');
     if (m.mode === 'snapshot' || m.mode === 'tables') {
       st.textContent = m.mode === 'snapshot'
-        ? ('v5 연동됨 · 스냅샷 ' + (m.snapshotId ? String(m.snapshotId).slice(0, 8) + '…' : '') + (m.evaluationDate ? ' · 평가 기준일 ' + m.evaluationDate : ''))
+        ? ('v5 연동됨 · 스냅샷 ' + (m.snapshotId ? String(m.snapshotId).slice(0, 8) + '…' : '') + (m.evaluationDate ? ' · 평가 기준일 ' + m.evaluationDate : '') +
+            (m.confirmed ? ' · 확정(VAL-003 일치)' : ''))
         : ('v5 연동됨(평가 스냅샷 없음) · 평가 기준일 ' + (m.evaluationDate || '—'));
       st.className = 'v5-status-badge is-linked';
       notice.hidden = true;
@@ -5833,6 +6095,15 @@
     }
     dEl.textContent = m.evaluationDate || '—';
     sEl.textContent = m.snapshotId || '—';
+    var cfEl = $('#v5qConfirm');
+    if (cfEl) {
+      if (!m.linked) cfEl.textContent = '—';
+      else if (m.selectionMode === 'confirmed') {
+        cfEl.textContent = '확정 (VAL-003 일치)' +
+          (m.skippedProvisional ? ' · ' + m.skippedProvisional.evaluation_date + ' 잠정 건너뜀' : '');
+      } else if (m.selectionMode === 'fallback') cfEl.textContent = '최신 행 폴백 (잠정)';
+      else cfEl.textContent = '스냅샷 없음';
+    }
   }
 
   function renderV5() {
@@ -5921,6 +6192,12 @@
       L.push('- v5 스냅샷: ' + ((v5meta && v5meta.created_at)
         ? formatKstStamp(v5meta.created_at) + ' 생성' + (v5meta.evaluation_date ? ' · 평가 기준일 ' + v5meta.evaluation_date : '')
         : '스냅샷 없음(테이블 연동)'));
+      if (v5md.selectionMode === 'confirmed') {
+        L.push('- 확정 기준일: ' + ((v5meta && v5meta.evaluation_date) || '—') + ' · VAL-003 일치 (확정 — 평가일·백분위 기준일 동일)' +
+          (v5md.skippedProvisional ? ' · ' + v5SkippedNoticeText(v5md.skippedProvisional) : ''));
+      } else if (v5md.selectionMode === 'fallback' && v5meta) {
+        L.push('- 확정 기준일: 없음 — 최신 행 ' + (v5meta.evaluation_date || '—') + ' 폴백(잠정, VAL-003 미일치)');
+      }
     } else {
       L.push('- v5 스냅샷: 미연동');
     }
@@ -6382,12 +6659,28 @@
       v5Time = (v5meta && v5meta.created_at) ? formatKstStamp(v5meta.created_at) : '스냅샷 없음';
       v5Meta = '평가 기준일 ' + ((v5meta && v5meta.evaluation_date) || '—');
     }
+    // 확정일 자동 선택 — VAL-003(평가일 = 백분위 기준일) 일치 최신 확정 스냅샷과 건너뛴 잠정 행
+    var selMode = v5.selectionMode || 'none';
+    var selectVal, selectMeta;
+    if (!v5Linked) {
+      selectVal = '—'; selectMeta = 'v5 미연동';
+    } else if (selMode === 'confirmed') {
+      selectVal = '확정 기준일 ' + ((v5meta && v5meta.evaluation_date) || '—');
+      selectMeta = 'VAL-003 일치 · 평가일·백분위 기준일 동일' +
+        (v5.skippedProvisional ? ' · ' + v5SkippedNoticeText(v5.skippedProvisional) : ' · 건너뛴 잠정 행 없음');
+    } else if (selMode === 'fallback') {
+      selectVal = '최신 행 ' + ((v5meta && v5meta.evaluation_date) || '—') + ' 폴백';
+      selectMeta = '확정 행 없음 — VAL-003 미일치 최신 행 사용(잠정)';
+    } else {
+      selectVal = '스냅샷 없음'; selectMeta = '확정일 선택 없음(테이블 기반)';
+    }
     return {
       badge: badge, tone: tone,
       reportTime: formatKstStamp(row && row.generated_at) || '—',
       reportMeta: '평가 기준일 ' + ((row && row.as_of_date) || '—') +
         ' · 검증 ' + ((row && row.verification_status) || '—'),
       v5Linked: v5Linked, v5Time: v5Time, v5Meta: v5Meta,
+      selectVal: selectVal, selectMeta: selectMeta,
       loadedAt: state.loadedAt ? formatKstStamp(state.loadedAt) : '—',
       missing: missing.length, mcErrors: mcErr.length, v5Errors: v5Err.length
     };
@@ -6402,6 +6695,8 @@
     $('#syncInfoReportMeta').textContent = m.reportMeta;
     $('#syncInfoV5Time').textContent = m.v5Time;
     $('#syncInfoV5Meta').textContent = m.v5Meta;
+    if ($('#syncInfoSelectVal')) $('#syncInfoSelectVal').textContent = m.selectVal;
+    if ($('#syncInfoSelectMeta')) $('#syncInfoSelectMeta').textContent = m.selectMeta;
     $('#syncInfoLoadedAt').textContent = m.loadedAt;
   }
   function isSyncInfoOpen() {
@@ -6425,6 +6720,15 @@
     $('#refreshBtn').addEventListener('click', function () { state.loaded = false; state.mc.loaded = false; resetV5State(); loadAll(); });
     var copyBtn = $('#copyMdBtn');
     if (copyBtn) copyBtn.addEventListener('click', function () { copyMarkdown(); });
+    var skipBtn = $('#bannerSkipBtn');
+    if (skipBtn) skipBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var line = $('#bannerSkip');
+      if (!line || line.hidden) return;
+      var open = !line.classList.contains('is-open');
+      line.classList.toggle('is-open', open);
+      skipBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
     var syncBtn = $('#syncInfoBtn');
     if (syncBtn) syncBtn.addEventListener('click', function (ev) {
       ev.stopPropagation();
