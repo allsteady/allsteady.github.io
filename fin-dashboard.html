@@ -59,6 +59,9 @@
     --c-ccc: #b23b3b;
     --c-cccspread: #e08b2e;
     --c-delinq: #6b7a90;
+    --c-lev-md: #c2410c;
+    --c-lev-sp: #1d4ed8;
+    --c-lev-nq: #7c3aed;
     --c-crosshair: rgba(17, 26, 43, .38);
     --vix-t0: #0f9d6a;
     --vix-t1: #1d7fb8;
@@ -117,6 +120,9 @@
     --c-ccc: #ff8b84;
     --c-cccspread: #f0a95a;
     --c-delinq: #a9b6cb;
+    --c-lev-md: #f0904f;
+    --c-lev-sp: #7ba2ff;
+    --c-lev-nq: #b79bff;
     --c-crosshair: rgba(233, 238, 247, .45);
     --vix-t0: #3fdc9c;
     --vix-t1: #6aa8ff;
@@ -867,7 +873,25 @@
   .lev-note { margin: 8px 0 0; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
   .lev-note[hidden] { display: none; }
 
+  /* ---------- 레버리지 통합 비교 차트 (Z-score · Min-Max · 지수=100) ---------- */
+  .lev-compare { margin: 12px 0 6px; min-width: 0; }
+  .lev-compare-head { display: flex; align-items: flex-start; gap: 8px 10px; flex-wrap: wrap; margin-bottom: 6px; min-width: 0; }
+  .lev-compare-title-wrap { flex: 1 1 220px; min-width: 0; }
+  .lev-compare-title { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; }
+  .lev-compare-sub { margin: 2px 0 0; font-size: 10.8px; font-weight: 600; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+  .lev-compare-controls { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; min-width: 0; max-width: 100%; }
+  .lev-compare-controls .range-group { margin-left: 0; flex-wrap: wrap; max-width: 100%; min-width: 0; }
+  .lev-compare-controls .range-group button { padding: 6px 8px; min-height: 30px; font-size: 11px; white-space: nowrap; }
+  .lev-compare-box { height: 320px; max-width: 100%; min-width: 0; }
+  .lev-corr { margin-top: 8px; }
+  .lev-corr .stat-chip { max-width: 100%; flex-wrap: wrap; overflow-wrap: anywhere; }
+  .lev-corr .stat-chip.is-na b { color: var(--v5-warn); }
+
   @media (max-width: 940px) { .lev-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) {
+    .lev-compare-controls { justify-content: flex-start; }
+    .lev-compare-controls .range-group button { padding: 6px 7px; }
+  }
   @media (max-width: 480px) {
     .lev-cards { grid-template-columns: minmax(0, 1fr); }
     .lev-row .lev-rs { margin-left: 0; }
@@ -1688,6 +1712,34 @@
         <button class="help-btn" type="button" aria-expanded="false" aria-controls="help-panel-leverage" data-help="panel-leverage" title="도움말">?</button>
         <div class="help-box" id="help-panel-leverage" hidden></div>
         <div class="lev-cards" id="levCards"></div>
+        <div class="lev-compare" id="levCompare">
+          <div class="lev-compare-head">
+            <div class="lev-compare-title-wrap">
+              <h3 class="lev-compare-title">레버리지 · 지수 통합 비교</h3>
+              <p class="lev-compare-sub">FINRA Margin Debt(월간) · S&amp;P 500 · NASDAQ 종합지수(NASDAQCOM — NASDAQ-100이 아닌 종합지수) · 월말 종가 기준 공통 월 교집합 정렬(보간·대체 없음)</p>
+            </div>
+            <div class="lev-compare-controls">
+              <div class="range-group" data-panel="lev" role="group" aria-label="비교 기간">
+                <button type="button" data-range="1Y">1Y</button>
+                <button type="button" data-range="3Y">3Y</button>
+                <button type="button" data-range="5Y" class="is-active">5Y</button>
+                <button type="button" data-range="10Y">10Y</button>
+                <button type="button" data-range="ALL">전체</button>
+              </div>
+              <div class="range-group lev-mode-group" data-panel="levMode" role="group" aria-label="정규화 방식">
+                <button type="button" data-range="zscore" class="is-active">Z-score</button>
+                <button type="button" data-range="minmax">Min-Max (0~100)</button>
+                <button type="button" data-range="index100">지수=100</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-box lev-compare-box" style="height:320px">
+            <canvas id="chartLeverage" aria-label="레버리지·S&amp;P 500·NASDAQ 종합지수 통합 비교 차트" role="img"></canvas>
+            <div class="chart-empty" data-empty="chartLeverage" hidden></div>
+          </div>
+          <div class="stat-chips lev-corr" id="levCorr"></div>
+          <div class="panel-foot" id="levChartFoot"></div>
+        </div>
         <div class="lev-derived" id="levDerived"></div>
         <p class="lev-note" id="levNote"></p>
         <div class="panel-foot" id="levFoot"></div>
@@ -1995,7 +2047,8 @@
       snapshotId: null, insights: [], latest: {}, history: {},
       collection: [], defs: {}, raw: {}, rawLatest: {}, usdkrw: []
     },
-    range: { fx: '1Y', macro: '1Y', gold: '1Y', etf: '1Y', m2: '5Y', real: '5Y', credit: '3Y' },
+    // lev: 레버리지 통합 비교 기간(1Y·3Y·5Y·10Y·ALL, 기본 5Y) · levMode: 정규화 방식(zscore·minmax·index100, 기본 zscore)
+    range: { fx: '1Y', macro: '1Y', gold: '1Y', etf: '1Y', m2: '5Y', real: '5Y', credit: '3Y', lev: '5Y', levMode: 'zscore' },
     charts: {},
     copyTimer: null,
     loaded: false,
@@ -2099,6 +2152,9 @@
       case 'pt1': return nf1.format(v) + '점';
       case 'idx': return v.toFixed(1);
       case 'eok': return (v > 0 ? '+' : '') + nfInt.format(Math.round(v)) + '억원';
+      case 'z': return (v > 0 ? '+' : '') + v.toFixed(2) + 'σ';
+      case 'mm': return v.toFixed(1);
+      case 'b100': return v.toFixed(1);
       default: return String(v);
     }
   }
@@ -2113,7 +2169,8 @@
     };
     ['fx', 'ma1', 'ma2', 'ma3', 'target', 'vix', 'flow', 'gold', 'gold-intl', 'premium',
       'silver', 'iau', 'slv', 'spread', 'm2kr', 'm2us', 'm2gap',
-      'tips', 'bei', 'fund', 'hy', 'ccc', 'cccspread', 'delinq'].forEach(function (k) {
+      'tips', 'bei', 'fund', 'hy', 'ccc', 'cccspread', 'delinq',
+      'lev-md', 'lev-sp', 'lev-nq'].forEach(function (k) {
       t[k.replace(/-([a-z])/g, function (m, c) { return c.toUpperCase(); })] = g('--c-' + k);
     });
     return t;
@@ -2316,9 +2373,9 @@
     },
     'panel-leverage': {
       title: '투자자 레버리지 (FINRA Margin Debt · FRED NFCILEVERAGE)',
-      what: 'FINRA Margin Debt(월간, 공식 Excel B열 Debit Balances)와 FRED NFCILEVERAGE(주간)를 보여 줍니다. 브라우저에서 JS로 파생 4종(Margin Debt YoY · 고점 대비 낙폭 · ÷S&P 500 · ÷NASDAQ)을 계산합니다(Supabase DDL 0건).',
-      how: 'Margin Debt YoY = (당월 잔고 ÷ 12개월 전 같은 달 잔고 − 1) × 100, 고점 대비 낙폭 = (당월 잔고 ÷ 당월까지 역대 최고 잔고 − 1) × 100, ÷지수 = 당월 잔고 ÷ 같은 달 마지막 지수 종가(월말 종가 정합)입니다. NFCILEVERAGE가 0 미만이면 레버리지 환경 완화, 0.2 이상이면 긴축으로 봅니다. STALE 기준은 일간 5일·주간 14일·월간 65일이며 초과 시 값을 표시하되 STALE로 표시합니다.',
-      source: '출처: FINRA margin-statistics.xlsx(B열), FRED NFCILEVERAGE, S&P 500·NASDAQ 지수 종가(Supabase observations). 한계: 파생 4종은 PR #45 참고용 규칙과 동일하며 운영 점수·리포트에 반영되지 않습니다. 보간·다른 달 대체는 하지 않으며 값이 없으면 NOT_EVALUABLE로 둡니다.'
+      what: 'FINRA Margin Debt(월간, 공식 Excel B열 Debit Balances)와 FRED NFCILEVERAGE(주간)를 보여 줍니다. 브라우저에서 JS로 파생 4종(Margin Debt YoY · 고점 대비 낙폭 · ÷S&P 500 · ÷NASDAQ)을 계산합니다(Supabase DDL 0건). 통합 비교 차트는 FINRA Margin Debt·S&P 500·NASDAQ 종합지수(NASDAQCOM — NASDAQ-100이 아님)를 월말 종가 기준 공통 월 교집합으로 정렬해 그립니다.',
+      how: 'Margin Debt YoY = (당월 잔고 ÷ 12개월 전 같은 달 잔고 − 1) × 100, 고점 대비 낙폭 = (당월 잔고 ÷ 당월까지 역대 최고 잔고 − 1) × 100, ÷지수 = 당월 잔고 ÷ 같은 달 마지막 지수 종가(월말 종가 정합)입니다. NFCILEVERAGE가 0 미만이면 레버리지 환경 완화, 0.2 이상이면 긴축으로 봅니다. STALE 기준은 일간 5일·주간 14일·월간 65일이며 초과 시 값을 표시하되 STALE로 표시합니다. 비교 차트는 기간(1Y·3Y·5Y·10Y·전체)과 정규화(Z-score 평균 0·σ=1, ±1σ 음영·0 점선·±2σ 참고선 / Min-Max 0~100 / 지수=100)를 바꿀 수 있고, 선택 기간의 Pearson r(MD, S&P 500)·r(MD, NASDAQ 종합)을 함께 표시합니다.',
+      source: '출처: FINRA margin-statistics.xlsx(B열), FRED NFCILEVERAGE, S&P 500·NASDAQ 종합지수(NASDAQCOM) 지수 종가(Supabase observations). 한계: 파생 4종은 PR #45 참고용 규칙과 동일하며 운영 점수·리포트에 반영되지 않습니다. 비교 차트는 지수 수준과 마진 빚 잔고의 동행을 보는 참고용이며 방향을 예측하지 않습니다. 보간·다른 달 대체는 하지 않으며 표본 부족·σ=0·데이터 없음은 NOT_EVALUABLE로 둡니다.'
     },
     'macro-summary': {
       title: '거시 환경 요약 배지',
@@ -3382,6 +3439,330 @@
     return out;
   }
 
+  // ---------------------------------------- 레버리지 통합 비교 차트 (Z-score · Min-Max · 지수=100)
+  // 원천 3종(US_MARGIN_DEBT 월간 · US_SP500 일간 · US_NASDAQ 일간)을 월말 종가 기준 공통 월 교집합으로 정렬한다.
+  // 보간·다른 달 대체 없음. NASDAQ은 NASDAQ-100이 아닌 NASDAQ 종합지수(NASDAQCOM, FRED)다.
+  var LEV_COMPARE_RANGES = { '1Y': 12, '3Y': 36, '5Y': 60, '10Y': 120, 'ALL': null };
+  var LEV_COMPARE_DEFS = [
+    { key: 'md', label: 'FINRA Margin Debt (월간)', short: 'FINRA Margin Debt', colorKey: 'levMd', width: 2.2 },
+    { key: 'sp', label: 'S&P 500 (월말 종가)', short: 'S&P 500', colorKey: 'levSp', width: 1.9 },
+    { key: 'nq', label: 'NASDAQ 종합지수 (NASDAQCOM · 월말 종가)', short: 'NASDAQ 종합', colorKey: 'levNq', width: 1.9 }
+  ];
+  var LEV_MODE_LABELS = { zscore: 'Z-score', minmax: 'Min-Max (0~100)', index100: '지수=100' };
+  var LEV_MODE_UNITS = { zscore: 'z', minmax: 'mm', index100: 'b100' };
+  var LEV_PEARSON_MIN_N = 3;
+
+  function levRangeLabel(range) { return range === 'ALL' ? '전체' : String(range || '5Y'); }
+  function levModeLabel(mode) { return LEV_MODE_LABELS[mode] || 'Z-score'; }
+
+  // 공통 월 교집합 — Margin Debt는 월간(달의 1일 키), 지수는 같은 달 마지막 관측 종가(월말 종가 정합).
+  function levCompareBase(lev) {
+    var s = (lev && lev.series) || {};
+    var debtByMonth = levMonthValues(s.US_MARGIN_DEBT, 0);
+    var spCloses = monthEndCloses(s.US_SP500);
+    var nqCloses = monthEndCloses(s.US_NASDAQ);
+    var common = Object.keys(debtByMonth).filter(function (m) {
+      return !!spCloses[m] && !!nqCloses[m] && isFinite(debtByMonth[m]) &&
+        isFinite(spCloses[m].v) && isFinite(nqCloses[m].v);
+    }).sort();
+    return {
+      months: common,
+      md: common.map(function (m) { return debtByMonth[m]; }),
+      sp: common.map(function (m) { return spCloses[m].v; }),
+      nq: common.map(function (m) { return nqCloses[m].v; }),
+      spDates: common.map(function (m) { return spCloses[m].d; }),
+      nqDates: common.map(function (m) { return nqCloses[m].d; })
+    };
+  }
+
+  // 기간 창 — 마지막 공통 월 포함, 시작 = 마지막 달 − N개월(양끝 포함). ALL은 전체 공통 월.
+  function levCompareWindow(base, range) {
+    var all = base.months || [];
+    var n = LEV_COMPARE_RANGES.hasOwnProperty(range) ? LEV_COMPARE_RANGES[range] : LEV_COMPARE_RANGES['5Y'];
+    if (!all.length || n == null) {
+      return { months: all.slice(), md: base.md.slice(), sp: base.sp.slice(), nq: base.nq.slice(), spDates: base.spDates.slice(), nqDates: base.nqDates.slice() };
+    }
+    var from = shiftMonths(all[all.length - 1] + '-01', -n).slice(0, 7);
+    var idx = 0;
+    while (idx < all.length && all[idx] < from) idx++;
+    return {
+      months: all.slice(idx), md: base.md.slice(idx), sp: base.sp.slice(idx), nq: base.nq.slice(idx),
+      spDates: base.spDates.slice(idx), nqDates: base.nqDates.slice(idx)
+    };
+  }
+
+  function levStats(vals) {
+    var n = vals ? vals.length : 0;
+    if (n < 2) return null;
+    var sum = 0, i;
+    for (i = 0; i < n; i++) { if (!isFinite(vals[i])) return null; sum += vals[i]; }
+    var mean = sum / n, ss = 0;
+    for (i = 0; i < n; i++) { var d = vals[i] - mean; ss += d * d; }
+    return { n: n, mean: mean, sd: Math.sqrt(ss / n), min: Math.min.apply(null, vals), max: Math.max.apply(null, vals) };
+  }
+
+  // 정규화 — zscore: 선택 기간 평균 0·표준편차 1(인구 σ), minmax: 0~100, index100: 첫 값=100.
+  // 표본 부족·σ=0·첫 값≤0 등은 값을 지어내지 않고 ok:false + 사유를 돌려준다(NOT_EVALUABLE).
+  function levNormalize(vals, mode) {
+    var n = vals ? vals.length : 0;
+    if (n < 2) return { ok: false, reason: '표본 부족 (n=' + n + ')' };
+    var st = levStats(vals);
+    if (!st) return { ok: false, reason: '비유한 값' };
+    if (mode === 'zscore') {
+      if (!(st.sd > 0)) return { ok: false, reason: 'σ=0' };
+      return { ok: true, values: vals.map(function (v) { return (v - st.mean) / st.sd; }), mean: st.mean, sd: st.sd };
+    }
+    if (mode === 'minmax') {
+      if (!(st.max > st.min)) return { ok: false, reason: 'max=min' };
+      return { ok: true, values: vals.map(function (v) { return (v - st.min) / (st.max - st.min) * 100; }), min: st.min, max: st.max };
+    }
+    if (mode === 'index100') {
+      var first = vals[0];
+      if (!(first > 0)) return { ok: false, reason: '첫 값 ≤ 0' };
+      return { ok: true, values: vals.map(function (v) { return v / first * 100; }), first: first };
+    }
+    return { ok: false, reason: '알 수 없는 모드' };
+  }
+
+  // Pearson 상관계수 — 표본 n<3이거나 분산 0이면 null(표시는 —).
+  function levPearson(xs, ys) {
+    var n = Math.min(xs ? xs.length : 0, ys ? ys.length : 0);
+    if (n < LEV_PEARSON_MIN_N) return null;
+    var i, sx = 0, sy = 0;
+    for (i = 0; i < n; i++) { if (!isFinite(xs[i]) || !isFinite(ys[i])) return null; sx += xs[i]; sy += ys[i]; }
+    var mx = sx / n, my = sy / n, cov = 0, vx = 0, vy = 0;
+    for (i = 0; i < n; i++) { var dx = xs[i] - mx, dy = ys[i] - my; cov += dx * dy; vx += dx * dx; vy += dy * dy; }
+    if (!(vx > 0) || !(vy > 0)) return null;
+    var r = cov / Math.sqrt(vx * vy);
+    return isFinite(r) ? r : null;
+  }
+
+  // 비교 차트 모델 — DOM을 읽지 않는다(순수 데이터). range/mode를 생략하면 현재 선택 상태를 쓴다.
+  function levCompareModel(range, mode) {
+    range = range || state.range.lev || '5Y';
+    if (!LEV_COMPARE_RANGES.hasOwnProperty(range)) range = '5Y';
+    mode = mode || state.range.levMode || 'zscore';
+    if (!LEV_MODE_LABELS.hasOwnProperty(mode)) mode = 'zscore';
+    var base = levCompareBase(state.lev);
+    var win = levCompareWindow(base, range);
+    var raw = { md: win.md, sp: win.sp, nq: win.nq };
+    var n = win.months.length;
+    var series = {};
+    var evaluableKeys = [];
+    LEV_COMPARE_DEFS.forEach(function (d) {
+      var vals = raw[d.key] || [];
+      var st = levStats(vals);
+      var norm = n >= 2 ? levNormalize(vals, mode) : { ok: false, reason: '표본 부족 (n=' + n + ')' };
+      var z = n >= 2 ? levNormalize(vals, 'zscore') : { ok: false, reason: '표본 부족 (n=' + n + ')' };
+      series[d.key] = { def: d, raw: vals, norm: norm, zscore: z, mean: st ? st.mean : null, sd: st ? st.sd : null };
+      if (norm.ok) evaluableKeys.push(d.key);
+    });
+    return {
+      range: range, mode: mode, totalCommon: base.months.length,
+      months: win.months, n: n,
+      start: n ? win.months[0] : null, end: n ? win.months[n - 1] : null,
+      raw: raw, spDates: win.spDates, nqDates: win.nqDates, series: series,
+      corr: {
+        sp: n >= LEV_PEARSON_MIN_N ? levPearson(win.md, win.sp) : null,
+        nq: n >= LEV_PEARSON_MIN_N ? levPearson(win.md, win.nq) : null,
+        n: n
+      },
+      evaluable: evaluableKeys.length > 0, evaluableKeys: evaluableKeys
+    };
+  }
+
+  function levNormText(v, mode) {
+    if (v == null || !isFinite(v)) return '—';
+    if (mode === 'zscore') return (v > 0 ? '+' : '') + v.toFixed(2) + 'σ';
+    return nf1.format(v);
+  }
+  function levRawText(key, v) {
+    if (v == null || !isFinite(v)) return '—';
+    if (key === 'md') return levUsdTrillion(v);
+    return nfInt.format(Math.round(v));
+  }
+  function levAxisTick(v, mode) {
+    if (v == null || !isFinite(v)) return '';
+    if (mode === 'zscore') return v === 0 ? '0' : ((v > 0 ? '+' : '') + v.toFixed(1) + 'σ');
+    return nfInt.format(Math.round(v));
+  }
+  function levAxisTitle(mode) {
+    if (mode === 'zscore') return 'Z-score (평균 0 · σ=1)';
+    if (mode === 'minmax') return 'Min-Max (0~100)';
+    return '지수 (첫 달=100)';
+  }
+  function levCorrText(r) { return r == null ? '—' : r.toFixed(3); }
+
+  // MD·차트 하단 공용 요약 한 줄 — Z-score 최신값(선택 기간)과 Pearson r.
+  function levCompareLine(model) {
+    if (!model || model.n < 2) return 'NOT_EVALUABLE (공통 월 ' + (model ? model.n : 0) + '개)';
+    var parts = LEV_COMPARE_DEFS.map(function (d) {
+      var s = model.series[d.key];
+      var zlast = (s && s.zscore && s.zscore.ok) ? s.zscore.values[s.zscore.values.length - 1] : null;
+      var label = d.key === 'nq' ? 'NASDAQ 종합(NASDAQCOM)' : d.short;
+      return label + ' ' + (zlast == null ? 'NOT_EVALUABLE' : levNormText(zlast, 'zscore'));
+    });
+    return 'Z-score 최신(' + model.end + '): ' + parts.join(' · ') +
+      ' · Pearson r(MD, S&P 500) ' + levCorrText(model.corr.sp) +
+      ' · r(MD, NASDAQ 종합) ' + levCorrText(model.corr.nq) +
+      ' (' + levRangeLabel(model.range) + ' · 월말 종가 공통 월 ' + model.n + '개 ' + model.start + '~' + model.end + ')';
+  }
+
+  function renderLevCompareStats(model) {
+    var corrEl = $('#levCorr');
+    if (corrEl) {
+      var html = '';
+      if (!model || !model.totalCommon) {
+        html = '<div class="stat-chip is-na"><span>Pearson r</span><b>NOT_EVALUABLE</b><span>공통 월 없음</span></div>';
+      } else {
+        var na = model.corr.sp == null || model.corr.nq == null;
+        var rl = esc(levRangeLabel(model.range));
+        html += '<div class="stat-chip' + (na ? ' is-na' : '') + '"><span>Pearson r · MD ↔ S&amp;P 500 (' + rl + ' · n=' + model.n + ')</span><b>' + levCorrText(model.corr.sp) + '</b></div>';
+        html += '<div class="stat-chip' + (na ? ' is-na' : '') + '"><span>Pearson r · MD ↔ NASDAQ 종합 (' + rl + ' · n=' + model.n + ')</span><b>' + levCorrText(model.corr.nq) + '</b></div>';
+        if (na) html += '<div class="stat-chip is-na"><span>표본 부족/분산 0 → —</span></div>';
+      }
+      corrEl.innerHTML = html;
+    }
+    var footEl = $('#levChartFoot');
+    if (footEl) {
+      if (!model || !model.totalCommon) {
+        footEl.textContent = 'US_MARGIN_DEBT(월간)와 US_SP500·US_NASDAQ 월말 종가가 겹치는 공통 월이 없어 비교 차트를 그리지 않습니다(보간·대체 없음).';
+      } else if (model.n < 2) {
+        footEl.textContent = '선택 기간(' + levRangeLabel(model.range) + ')의 공통 월이 ' + model.n + '개뿐이라 정규화를 계산할 수 없습니다 → NOT_EVALUABLE.';
+      } else {
+        var notes = ['표시: ' + levModeLabel(model.mode), levCompareLine(model)];
+        var failed = LEV_COMPARE_DEFS.filter(function (d) { var s = model.series[d.key]; return !(s && s.norm && s.norm.ok); });
+        if (failed.length) {
+          notes.push('NOT_EVALUABLE: ' + failed.map(function (d) {
+            var s = model.series[d.key]; return d.short + ' (' + ((s && s.norm && s.norm.reason) || '계산 불가') + ')';
+          }).join(', '));
+        }
+        notes.push('월말 종가 공통 월 ' + model.n + '개(' + model.start + '~' + model.end + ') · 보간·대체 없음 · NASDAQ은 NASDAQ-100이 아닌 NASDAQ 종합지수(NASDAQCOM)');
+        footEl.textContent = notes.join(' · ');
+      }
+    }
+  }
+
+  // Z-score 모드의 ±1σ 음영 · 0 점선 · ±2σ 참고선 플러그인(Chart.js 전역 등록, 옵션 enabled일 때만 그림).
+  var levSigmaBandPlugin = {
+    id: 'levSigmaBand',
+    beforeDatasetsDraw: function (chart) {
+      var o = chart.options && chart.options.plugins && chart.options.plugins.levSigma;
+      if (!o || !o.enabled) return;
+      var y = chart.scales && chart.scales.y, area = chart.chartArea, ctx = chart.ctx;
+      if (!y || !area || !ctx || typeof y.getPixelForValue !== 'function') return;
+      var p1 = y.getPixelForValue(1), m1 = y.getPixelForValue(-1);
+      var p2 = y.getPixelForValue(2), m2 = y.getPixelForValue(-2), p0 = y.getPixelForValue(0);
+      var visible = function (p) { return isFinite(p) && p >= area.top - 0.5 && p <= area.bottom + 0.5; };
+      var top = clamp(Math.min(p1, m1), area.top, area.bottom), bot = clamp(Math.max(p1, m1), area.top, area.bottom);
+      ctx.save();
+      ctx.fillStyle = o.band || 'rgba(120,130,150,.10)';
+      if (bot > top) ctx.fillRect(area.left, top, Math.max(0, area.right - area.left), bot - top);
+      ctx.restore();
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = o.ref || 'rgba(120,130,150,.55)';
+      ctx.setLineDash([2, 4]);
+      [p2, m2].forEach(function (p) {
+        if (!visible(p)) return;
+        ctx.beginPath(); ctx.moveTo(area.left, p); ctx.lineTo(area.right, p); ctx.stroke();
+      });
+      if (visible(p0)) {
+        ctx.strokeStyle = o.zero || 'rgba(90,100,120,.55)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(area.left, p0); ctx.lineTo(area.right, p0); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  };
+
+  function buildLeverageChart() {
+    var canvas = document.getElementById('chartLeverage');
+    if (!canvas) return;
+    var range = state.range.lev || '5Y';
+    var mode = state.range.levMode || 'zscore';
+    var model = levCompareModel(range, mode);
+    renderLevCompareStats(model);
+    clearEmpty('chartLeverage');
+    destroyChart('chartLeverage');
+    var lev = state.lev || {};
+    if (!lev.loaded) {
+      showEmpty('chartLeverage', lev.loading ? '레버리지 비교 차트를 불러오는 중…' : '레버리지 원천(US_MARGIN_DEBT·US_SP500·US_NASDAQ)을 아직 불러오지 않았습니다.');
+      return;
+    }
+    if (model.totalCommon === 0) {
+      showEmpty('chartLeverage', '공통 월 교집합이 없습니다 — US_MARGIN_DEBT(월간)와 US_SP500·US_NASDAQ 월말 종가가 겹치는 달이 없어 차트를 그리지 않습니다(보간·대체 없음).');
+      return;
+    }
+    if (model.n < 2) {
+      showEmpty('chartLeverage', '선택 기간(' + levRangeLabel(range) + ')의 공통 월이 ' + model.n + '개뿐이라 정규화를 계산할 수 없습니다 → NOT_EVALUABLE');
+      return;
+    }
+    if (!model.evaluable) {
+      var why = LEV_COMPARE_DEFS.map(function (d) {
+        var s = model.series[d.key];
+        return (s && s.norm && s.norm.reason) ? (d.short + ' ' + s.norm.reason) : '';
+      }).filter(function (x) { return !!x; });
+      showEmpty('chartLeverage', '선택 기간(' + levRangeLabel(range) + ')의 ' + levModeLabel(mode) + ' 계산 불가(' + (why.join(', ') || '표본 부족') + ') → NOT_EVALUABLE');
+      return;
+    }
+    var t = themeVars();
+    var labels = model.months.map(function (m) { return m + '-01'; });
+    var unit = LEV_MODE_UNITS[mode] || 'z';
+    var datasets = [];
+    LEV_COMPARE_DEFS.forEach(function (d, idx) {
+      var s = model.series[d.key];
+      if (!s || !s.norm || !s.norm.ok) return;
+      datasets.push({
+        type: 'line', label: d.label, data: s.norm.values,
+        borderColor: t[d.colorKey], backgroundColor: withAlpha(t[d.colorKey], .12), fill: false,
+        borderWidth: d.width, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel,
+        tension: .18, spanGaps: false, unit: unit,
+        _colorKey: d.colorKey, _line: true, _primary: d.key === 'md', order: idx + 1,
+        _rawKey: d.key, _rawValues: s.raw
+      });
+    });
+    if (!datasets.length) {
+      showEmpty('chartLeverage', '표시할 수 있는 계열이 없습니다 → NOT_EVALUABLE');
+      return;
+    }
+    var opt = baseOptions(t, {
+      xFormat: 'month',
+      scales: {
+        x: axisX(t),
+        y: {
+          position: 'left',
+          grid: { color: t.grid, drawTicks: false },
+          border: { display: false },
+          ticks: {
+            color: t.muted, font: { size: 10.5 }, padding: 4, maxTicksLimit: 8,
+            callback: function (v) { return levAxisTick(v, mode); }
+          },
+          title: { display: true, text: levAxisTitle(mode), color: t.muted, font: { size: 10.5 } }
+        }
+      }
+    });
+    opt.scales.x.ticks.callback = function (value) {
+      var label = this.getLabelForValue(value);
+      return label ? label.slice(2, 7) : '';
+    };
+    opt.plugins.tooltip.callbacks.title = function (items) {
+      return items.length ? monthTitle(items[0].label) : '';
+    };
+    opt.plugins.tooltip.callbacks.label = function (ctx) {
+      var ds = ctx.dataset || {};
+      var y = (ctx.parsed && ctx.parsed.y != null) ? ctx.parsed.y : null;
+      var rawArr = ds._rawValues || [];
+      var rawTxt = levRawText(ds._rawKey, rawArr[ctx.dataIndex]);
+      return (ds.label || '') + ': ' + levNormText(y, mode) + ' (원시 ' + rawTxt + ')';
+    };
+    opt.plugins.levSigma = {
+      enabled: mode === 'zscore',
+      band: withAlpha(t.muted, .10), ref: withAlpha(t.muted, .55), zero: withAlpha(t.text, .55)
+    };
+    state.charts.chartLeverage = new Chart(canvas, { type: 'line', data: { labels: labels, datasets: datasets }, options: opt });
+  }
+
   // 원천 4종 → 화면·6문 6답·MD가 함께 쓰는 모델. DOM을 읽지 않는다(순수 데이터).
   function leverageModel() {
     var lev = state.lev || {};
@@ -3564,6 +3945,15 @@
       m.nfci ? ('4주 전 ' + (m.nfci.prev4w == null ? '—' : (m.nfci.prev4w >= 0 ? '+' : '') + m.nfci.prev4w.toFixed(3)) + (m.nfci.change4w != null ? ' · Δ ' + levSigned(m.nfci.change4w, 3) : '') + ' · ' + levStaleText(m.stale.nfci, '신선도')) : '관측값 없음']);
     L = L.concat(mdTable(['항목', '값', '기준일', '비고'], rows));
     L.push('');
+    var cmp = levCompareModel(state.range.lev || '5Y', 'zscore');
+    if (cmp.totalCommon === 0) {
+      L.push('- 통합 비교 차트: NOT_EVALUABLE — US_MARGIN_DEBT·US_SP500·US_NASDAQ 공통 월이 없습니다.');
+    } else if (cmp.n < 2) {
+      L.push('- 통합 비교 차트: NOT_EVALUABLE — 선택 기간(' + levRangeLabel(cmp.range) + ')의 공통 월이 ' + cmp.n + '개뿐입니다.');
+    } else {
+      L.push('- 통합 비교 차트: ' + levCompareLine(cmp));
+      L.push('- 비교 차트 안내: NASDAQ은 NASDAQ-100이 아닌 NASDAQ 종합지수(NASDAQCOM)이며, S&P 500·NASDAQ 월말 종가와 FINRA Margin Debt 월간 잔고를 공통 월로 교집합 정렬(보간·대체 없음). Min-Max는 0~100·지수=100은 첫 달=100.');
+    }
     L.push('- 파생 4종은 PR #45 v5_derived 규칙(월말 종가 정합·보간 없음·엄격 날짜)을 브라우저에서 계산한 참고 지표이며 운영 점수·리포트에 반영되지 않는다. Supabase DDL 0건.');
     if (m.errors && m.errors.length) L.push('- 일부 계열을 읽지 못했습니다: ' + m.errors.join(', '));
     L.push('');
@@ -4607,8 +4997,9 @@
         buildM2Chart();
         buildRealChart();
         buildCreditChart();
+        buildLeverageChart();
       },
-      onResize: function () { resizeChartsOf(['chartMacro', 'chartM2', 'chartReal', 'chartCredit']); },
+      onResize: function () { resizeChartsOf(['chartMacro', 'chartM2', 'chartReal', 'chartCredit', 'chartLeverage']); },
       buildMarkdown: function (ctx) { return macroTabMarkdownLines(ctx); }
     }
   ];
@@ -8334,6 +8725,11 @@
         o.plugins.crosshair.pillBg = t.tooltipBg;
         o.plugins.crosshair.pillText = t.tooltipText;
       }
+      if (o.plugins.levSigma) {
+        o.plugins.levSigma.band = withAlpha(t.muted, .10);
+        o.plugins.levSigma.ref = withAlpha(t.muted, .55);
+        o.plugins.levSigma.zero = withAlpha(t.text, .55);
+      }
       Object.keys(o.scales || {}).forEach(function (sk) {
         var s = o.scales[sk];
         if (s.grid && s.grid.color) s.grid.color = t.grid;
@@ -8532,6 +8928,8 @@
         else if (panel === 'm2') buildM2Chart();
         else if (panel === 'real') buildRealChart();
         else if (panel === 'credit') buildCreditChart();
+        else if (panel === 'lev') buildLeverageChart();
+        else if (panel === 'levMode') buildLeverageChart();
       });
     });
 
@@ -8560,6 +8958,7 @@
     initSixQ();
     if (typeof Chart !== 'undefined') {
       Chart.register(crosshairPlugin);
+      Chart.register(levSigmaBandPlugin);
       Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
       Chart.defaults.animation.duration = 240;
     }
@@ -8606,6 +9005,8 @@
     sixqModel: sixqModel,
     renderSixQ: renderSixQ,
     leverageModel: leverageModel,
+    levCompareModel: levCompareModel,
+    buildLeverageChart: buildLeverageChart,
     renderLeveragePanel: renderLeveragePanel,
     renderMacroSummary: renderMacroSummary,
     loadLeverage: loadLeverage,

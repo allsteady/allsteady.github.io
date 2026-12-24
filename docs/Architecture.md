@@ -132,8 +132,9 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
   `loadV5()` 완료 뒤 `renderV5()`에 이어 `renderBanner()`·`renderKpis()`를 다시 호출해 v5 점수로 갱신하고, v5 스냅샷이 없으면 v4로 폴백한다.
 - **거시 환경 6문 6답 카드(`#sixqCard`, `sections/html/42-sixq.html`·`sections/js/46-sixq.js`·`sections/styles/46-sixq.css`)**: 탭 2 첫 화면, 기본 상태는 접힘(`localStorage` 키 `fx_dash_6q_expanded === '1'`일 때만 펼침 복원). Q1~Q6을 임계값 규칙으로 동적 판정하고(목업 수치 하드코딩 없음), 확정일 2개로 Δ 비교, ISM PMI는 `NOT_EVALUABLE`(부분 판단), STALE 기준은 일 5일·주 14일·월 65일, 데이터 없음·조회 실패·v5 미연동 안내를 표시한다. `?` 도움말 6곳(`6q-q1`~`6q-q6`), MD 복사에 `## 거시 환경 6문 6답` 절.
 - **투자자 레버리지 패널(`#panelLeverage`, `sections/html/56-leverage-panel.html`·`sections/js/33-load-leverage.js`·`sections/js/44-leverage.js`·`sections/styles/71-leverage.css`)**: FINRA Margin Debt(`US_MARGIN_DEBT`)·FRED NFCILEVERAGE(`US_NFCI_LEVERAGE`)와 지수 2종(`US_SP500`·`US_NASDAQ`)을 `observations`에서 읽어 JS 파생 4종(Margin Debt YoY · 고점 대비 DD · ÷S&P 500 · ÷NASDAQ, 월말 종가 기준)을 계산한다(fx-monitor PR #45 규칙과 동일, DDL 0건). MD 절 `## 11. 투자자 레버리지 (FINRA Margin Debt · FRED NFCILEVERAGE)`.
-- 차트 캔버스 8개: `chartFx`, `chartMacro`, `chartScore`, `chartGold`, `chartEtf`, `chartM2`, `chartReal`, `chartCredit`
-  (패널 1~7 + 점수 서브차트). 비활성 탭 차트는 지연 초기화된다(첫 화면 탭 1 차트 4개, 탭 2 활성화 후 합계 8개). v5 패널 차트는 캔버스를 쓰지 않고 SVG(`#v5…Chart svg`)로 그린다(기존 캔버스 8개 계약 유지).
+  패널 안에 **레버리지 통합 비교 차트(`#chartLeverage`, `44-leverage.js` `levCompareModel`·`buildLeverageChart`)**가 있다: `US_MARGIN_DEBT`(월간) · `US_SP500` · `US_NASDAQ`(NASDAQ-100이 아닌 **NASDAQ 종합지수 `NASDAQCOM`**)을 월말 종가 기준 공통 월 교집합으로 정렬한다(보간·대체 없음). 기간 버튼 `[data-panel="lev"]` 1Y·3Y·5Y(기본)·10Y·전체(마지막 달 포함 양끝), 정규화 버튼 `[data-panel="levMode"]` Z-score(기본: 선택 기간 평균 0·표준편차 1, ±1σ 음영·0 점선·±2σ 참고선 플러그인 `levSigmaBandPlugin` 등록)·Min-Max(0~100)·지수=100(첫 달=100). 선택 기간 Pearson `r(MD, S&P 500)`·`r(MD, NASDAQ 종합)`을 `#levCorr`에 표시하고(표본 부족·분산 0은 —), 툴팁은 정규화 값+원시 값(`$1.36T`·`7,345`·`24,479`)을 함께 보여 준다. 차트 UX는 공용 `baseOptions`·`crosshairPlugin`을 그대로 재사용하며, σ=0·표본 부족·공통 월 없음은 빈 캔버스 대신 `chart-empty` 안내(NOT_EVALUABLE)를 표시한다. 탭 2 `onActivate`에서 1회 생성, 재전환은 `onResize`의 `resizeChartsOf`에 포함되며, 탭 2 MD(`leverageMarkdownLines`)에도 Z-score 최신값·r 한 줄을 DOM 없이 생성한다.
+- 차트 캔버스 9개: `chartFx`, `chartMacro`, `chartScore`, `chartGold`, `chartEtf`, `chartM2`, `chartReal`, `chartCredit`, `chartLeverage`
+  (패널 1~7 + 점수 서브차트 + 레버리지 통합 비교). 비활성 탭 차트는 지연 초기화된다(첫 화면 탭 1 차트 4개, 탭 2 활성화 후 합계 9개). v5 패널 차트는 캔버스를 쓰지 않고 SVG(`#v5…Chart svg`)로 그린다(레버리지 통합 비교 차트를 더해 캔버스 9개 계약).
 - 차트 공통 UX(`sections/js/70-charts-base.js` `crosshairPlugin`, `sections/js/88-v5-render.js` `svgLineChart`, `sections/styles/75-v5.css`):
   호버·터치 시 십자(+) 크로스헤어(세로·가로 점선)·활성 점·툴팁, X축 날짜 알약·Y축 값 알약(차트 단위·scale 표기, M2는 `YYYY-MM`),
   우측 끝 최신값 상시 배지(첫 번째 보이는 계열의 마지막 값, v4는 `layout.padding` 오른쪽에 폭 확보), 범례 클릭 토글
@@ -173,9 +174,9 @@ fx-dashboard-build/
     03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 33-load-leverage.js, 44-leverage.js, 45-fourq.js, 46-sixq.js, 47-tabs.js, 88-v5-render.js, 93-sync-info.js)
   build.py            섹션 조립 + 자리표시자(URL·키) 치환 + 안전 점검 → fin-dashboard.html
   check_syntax.py     인라인 스크립트 구문 검사
-  dashboard-contract.json  유지해야 할 요소·동작 50개 항목(정적 421건 + 실행 288건 = 709건 · v5 운영 기본 점수 전환·4문 4답 카드·확정일 자동 선택(VAL-003)·2탭 분리(tabs.registry·lazy-activate·section-preservation·markdown-copy)·6문 6답·레버리지·거시 요약 배지 계약 포함)
-  verify_dashboard.py 계약 검증(정적 421건 + headless Chromium 실행 288건, 장면 7개)
-  tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더·jsdom 대체 테스트 6종(twotab_jsdom_test.js 포함, 외부 네트워크 없이 검증)
+  dashboard-contract.json  유지해야 할 요소·동작 51개 항목(정적 454건 + 실행 293건 = 747건 · v5 운영 기본 점수 전환·4문 4답 카드·확정일 자동 선택(VAL-003)·2탭 분리(tabs.registry·lazy-activate·section-preservation·markdown-copy)·6문 6답·레버리지(leverage.panel·leverage.compare-chart)·거시 요약 배지 계약 포함)
+  verify_dashboard.py 계약 검증(정적 454건 + headless Chromium 실행 293건, 장면 7개)
+  tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더·jsdom 대체 테스트 7종(leverage_compare_jsdom_test.js·twotab_jsdom_test.js 포함, 외부 네트워크 없이 검증)
   dist/               로컬 검증용 산출물(가짜 자격증명) — 저장소에 넣지 않는다
 ```
 
