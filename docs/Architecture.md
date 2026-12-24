@@ -2,14 +2,14 @@
 
 `allsteady.github.io` 저장소의 주 산출물인 `fin-dashboard.html`(달러 확보 · 금·은 대시보드)의 현재 구조를
 사실 기준으로 적는다. 2026-12-16 v5 1페이지 변경(`feat/v5-macro-dashboard`, `master` `11ba1c6` 기반)과
-빌드 소스 `fx-dashboard-build/`를 직접 확인해 정리했다. 표·제목 번호는 `scripts/verify_commit_docs.py`와 무관하지만, 구조·데이터 경로·디렉터리
+2026-12-24~25 2탭 분리(이슈 `#1`)의 빌드 소스 `fx-dashboard-build/`를 직접 확인해 정리했다. 표·제목 번호는 `scripts/verify_commit_docs.py`와 무관하지만, 구조·데이터 경로·디렉터리
 구성이 바뀌면 이 문서를 함께 고쳐 스테이징한다(`Docs-Impact: Architecture`).
 
 ## 1. 한 줄 요약
 
 빌드 시점에 **정적 HTML 한 파일**로 조립되고, GitHub Pages가 그 파일을 그대로 서빙하며, 브라우저가
-**Supabase Auth로 로그인한 세션**으로 Supabase 테이블을 **읽기 전용**으로 조회해 **Chart.js**(기존 v4 차트 8개,
-`<canvas>`)와 **SVG**(v5 거시 패널 6개)로 그린다. 서버 측 코드·서버 렌더링·번들러는 없다. v5 확장 테이블
+**Supabase Auth로 로그인한 세션**으로 Supabase 테이블을 **읽기 전용**으로 조회해 **2탭(탭 1 환전 판단 · 탭 2 거시 환경)**
+화면을 **Chart.js**(기존 v4 차트 8개, `<canvas>`)와 **SVG**(v5 거시 패널 6개)로 그린다. 서버 측 코드·서버 렌더링·번들러는 없다. v5 확장 테이블
 (RM-011)이 아직 없는 라이브 Supabase에서도 v4 데이터는 정상 렌더링되고 v5 영역은 미연동 안내만 표시한다.
 
 ## 2. 배포 구조
@@ -20,7 +20,7 @@ GitHub 저장소 allsteady/allsteady.github.io (public, master)
         ▼
 GitHub Pages 사용자 사이트  https://allsteady.github.io/   ── master 루트를 그대로 서빙
         │
-        └── /fin-dashboard.html   (약 363KB 단일 파일, 2026-12-24 362,621 bytes)
+        └── /fin-dashboard.html   (약 465KB 단일 파일, 2026-12-25 465,118 bytes)
 ```
 
 - 빌드 단계 없음: 저장소에 들어 있는 파일이 곧 배포본이다. 커밋된 `fin-dashboard.html`이 배포본과 같다.
@@ -71,6 +71,9 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 - 계열은 3묶음으로 나뉜다: 기본 11개(`SERIES_IDS`), M2 3개(`M2_SERIES_IDS`), 실질금리·신용·단기자금 10개
   (`MC_SERIES_IDS`). 합계 24개.
+- 탭 2의 투자자 레버리지 패널(`33-load-leverage.js`)은 `observations`에서 원천 4계열(`US_MARGIN_DEBT` · `US_SP500` ·
+  `US_NASDAQ` · `US_NFCI_LEVERAGE`)을 추가로 읽는다. 파생 4종(Margin Debt YoY · 고점 대비 DD · ÷S&P 500 · ÷NASDAQ)은
+  `44-leverage.js`의 JS 순수 함수로 계산한다(fx-monitor PR #45 `v5_derived.py` 규칙과 동일한 월말 종가 기준, DB 스키마 변경 없음).
 - 기본 창은 최근 36개월(`MAX_MONTHS`) + 200일 여유(이동평균 워밍업)다.
 - `reports.payload_json`이 화면 문구·표의 원천이고, 계열 값은 `observations`에서 따로 받아 그린다.
 - 로딩 순서: 최신 보고서 → 이동평균 → 기본 계열(첫 화면) → 실질금리·신용·단기자금(뒤이어) → v5 확장 테이블(선택). 첫 화면 체감 속도를
@@ -105,7 +108,11 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 ## 6. 화면 구성
 
-단일 스크롤 페이지다. 위에서 아래로 배너 → 오늘의 판단 4문 4답 → v5 상단 비교 → KPI 5 → 기존 차트 1~7 → 실질금리·신용 섹션 → v5 통합 인사이트 → v5 거시 패널 6종 → v5 데이터 품질 바 → 각주 순이다.
+상단 탭 바(`#tabbar`, `role="tablist"`, `aria-selected`·`aria-controls`, 화살표 키 이동)로 **탭 1 환전 판단(`fx`)** 과 **탭 2 거시 환경(`macro`)** 을 전환한다(선언형 `TABS` 레지스트리, `sections/js/47-tabs.js`). 공통 영역은 위에서 아래로 헤더 → 오늘의 상태 배너 → 탭 바 → 활성 탭 패널 → v5 데이터 품질 바 → 각주 순이다.
+
+- **탭 1(환전 판단)**: 오늘의 판단 4문 4답 → v5 상단 비교 → KPI 3장(환율·달러 확보 매력도·국내 금) → 패널 1 환율 → 매력도 점수(`#chartScore`, 패널 2b) → 패널 3·4 금·은 → 하단 거시 요약 배지(`#macroSummary`, 4종 배지 + 탭 2 이동 링크).
+- **탭 2(거시 환경)**: 거시 환경 6문 6답(`#sixqCard`) → KPI 2장(VIX·수급 · 한·미 M2) → 패널 2 거시 심리와 수급 → 투자자 레버리지 패널(`#panelLeverage`) → 패널 5 한·미 M2 → 실질금리·신용 섹션(패널 6·7) → v5 통합 인사이트(`MACRO-01~10`) → v5 거시 패널 6종.
+- 라우팅·초기화: `#tab=fx|macro` 해시(새로고침·직접 진입 유지, 미등록 ID는 `fx` 폴백), `#chartScore`·`#chartM2` 같은 기존 섹션 앵커로 진입하면 해당 탭 자동 활성화 후 스크롤, 비활성 탭은 첫 활성화 때 1회 지연 초기화(`onActivate`)하고 재전환 시 차트 리사이즈(`onResize`), 활성 탭은 `localStorage` 키 `fx_dash_active_tab`에 저장한다. 모바일 390px 탭 바는 50:50 sticky·가로 스크롤 0px, 탭이 3개 이상(`visible >= 3`)이면 탭 바 내부만 `overflow-x: auto; white-space: nowrap`이다. 기존 섹션·패널·차트 삭제는 0건이다.
 
 - 로그인 화면(등대 SVG 엠블럼) → 앱 셸.
 - 상단: 제목·기준일·사용자(이메일 · 읽기 전용)·📋 MD 복사·새로고침·테마 전환·`ⓘ`(데이터 동기화 정보, 로그아웃 바로 왼쪽)·로그아웃.
@@ -114,7 +121,7 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
   (fixture 예시 `70.64점·100%` vs `68.57점·98%`), A~E·D1~D5 비교 행, `D 항목 D1~D5 (10년 창 백분위 P)` 캡션,
   `Δ = v5 − v4(+부호)`와 "v5가 운영 기본 점수이며 v4는 비교·참고용으로 유지합니다." 안내, 미연동 안내(`#v5NotLinked`).
   스냅샷 payload는 신규 `primary_score`(v5) 우선·이전 `v5_candidate`(v5) 순으로 읽고 v4는 `score` 블록(없으면 reports)을 쓴다.
-- 오늘의 상태 배너 1개, KPI 카드 5개, M2 3종 표기(한·미·Gap), 실질금리·신용·단기자금 카드 3개.
+- 오늘의 상태 배너 1개, KPI 카드 5개(탭 1 `#kpiGrid` 3장 + 탭 2 `#kpiGridMacro` 2장), M2 3종 표기(한·미·Gap), 실질금리·신용·단기자금 카드 3개.
   배너 기준일 영역(`#bannerDate`)은 확정 선택 시 `확정 기준일 YYYY-MM-DD` + 초록 배지 `VAL-003 일치 (확정)`(`#bannerValBadge`),
   폴백 시 `기준일 YYYY-MM-DD` + 주황 배지 `VAL-003 미일치 (잠정)`, v5 스냅샷이 없으면 기존 v4 보고서 기준일이다.
   건너뛴 잠정 행이 있으면 데스크톱은 인라인 `ⓘ YYYY-MM-DD 잠정(백분위 MM/DD 대기) 자동 건너뜀`(`#bannerSkip`),
@@ -123,8 +130,10 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
   v5 스냅샷이 있으면 배너의 `FX 매력도 (환전 유리도)` 주 칩이 v5 기본 점수(`64.8점 · 중립 (v5 기본)` 형식, 강조 테두리)이고
   `v4 참고` 칩을 병기하며, 대표 KPI는 v5 점수(소수 2자리)와 `중립 · v5 기본 (100%) | v4 참고 62.6 (98%)` 보조줄을 보여 준다.
   `loadV5()` 완료 뒤 `renderV5()`에 이어 `renderBanner()`·`renderKpis()`를 다시 호출해 v5 점수로 갱신하고, v5 스냅샷이 없으면 v4로 폴백한다.
+- **거시 환경 6문 6답 카드(`#sixqCard`, `sections/html/42-sixq.html`·`sections/js/46-sixq.js`·`sections/styles/46-sixq.css`)**: 탭 2 첫 화면, 기본 상태는 접힘(`localStorage` 키 `fx_dash_6q_expanded === '1'`일 때만 펼침 복원). Q1~Q6을 임계값 규칙으로 동적 판정하고(목업 수치 하드코딩 없음), 확정일 2개로 Δ 비교, ISM PMI는 `NOT_EVALUABLE`(부분 판단), STALE 기준은 일 5일·주 14일·월 65일, 데이터 없음·조회 실패·v5 미연동 안내를 표시한다. `?` 도움말 6곳(`6q-q1`~`6q-q6`), MD 복사에 `## 거시 환경 6문 6답` 절.
+- **투자자 레버리지 패널(`#panelLeverage`, `sections/html/56-leverage-panel.html`·`sections/js/33-load-leverage.js`·`sections/js/44-leverage.js`·`sections/styles/71-leverage.css`)**: FINRA Margin Debt(`US_MARGIN_DEBT`)·FRED NFCILEVERAGE(`US_NFCI_LEVERAGE`)와 지수 2종(`US_SP500`·`US_NASDAQ`)을 `observations`에서 읽어 JS 파생 4종(Margin Debt YoY · 고점 대비 DD · ÷S&P 500 · ÷NASDAQ, 월말 종가 기준)을 계산한다(fx-monitor PR #45 규칙과 동일, DDL 0건). MD 절 `## 11. 투자자 레버리지 (FINRA Margin Debt · FRED NFCILEVERAGE)`.
 - 차트 캔버스 8개: `chartFx`, `chartMacro`, `chartScore`, `chartGold`, `chartEtf`, `chartM2`, `chartReal`, `chartCredit`
-  (패널 1~7 + 점수 서브차트). v5 패널 차트는 캔버스를 쓰지 않고 SVG(`#v5…Chart svg`)로 그린다(기존 캔버스 8개 계약 유지).
+  (패널 1~7 + 점수 서브차트). 비활성 탭 차트는 지연 초기화된다(첫 화면 탭 1 차트 4개, 탭 2 활성화 후 합계 8개). v5 패널 차트는 캔버스를 쓰지 않고 SVG(`#v5…Chart svg`)로 그린다(기존 캔버스 8개 계약 유지).
 - 차트 공통 UX(`sections/js/70-charts-base.js` `crosshairPlugin`, `sections/js/88-v5-render.js` `svgLineChart`, `sections/styles/75-v5.css`):
   호버·터치 시 십자(+) 크로스헤어(세로·가로 점선)·활성 점·툴팁, X축 날짜 알약·Y축 값 알약(차트 단위·scale 표기, M2는 `YYYY-MM`),
   우측 끝 최신값 상시 배지(첫 번째 보이는 계열의 마지막 값, v4는 `layout.padding` 오른쪽에 폭 확보), 범례 클릭 토글
@@ -140,10 +149,10 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
   ③ 실물 Sahm·실업수당·PMI 불가 ④ 한국 경상수지/GDP·반도체 기여도·단기외채 ⑤ 글로벌 통화 아시아 바스켓(CNY 대체)·원화 상대강도
   ⑥ 금은비 10Y·20Y 일별 이력부족 분리.
 - v5 데이터 품질·스냅샷 ID 바(`#v5QualityBar`): VALID/NOT_EVALUABLE 집계, 파생 미생성 사유, 평가 기준일, 확정일 선택(확정 VAL-003 일치 · 건너뛴 잠정 행), 스냅샷 UUID.
-- 도움말(`?`): 주요 KPI 카드 5 · 차트 패널 7 · 실질금리·신용 카드 3 · v5 영역 10 · 4문 4답 카드 4 = 29개 버튼. 클릭하면 설명 박스
+- 도움말(`?`): 주요 KPI 카드 5 · 차트 패널 9(패널 1~7 + 매력도 점수 + 레버리지) · 실질금리·신용 카드 3 · v5 영역 10 · 4문 4답 카드 4 · 6문 6답 카드 6 · 거시 요약 1 = 38개 버튼. 클릭하면 설명 박스
   (지표 설명·해석 기준·출처·한계)가 열리고 다시 클릭하면 닫힌다(`aria-expanded`, `aria-controls`, `.help-box[hidden]`).
 - 보조 기능: 라이트·다크 테마(`localStorage` 키 `fin-dashboard-theme`, 첫 페인트 전 인라인 스크립트로 적용),
-  화면 내용을 마크다운으로 복사(요약·KPI·`## 10. v5 거시지표·통합 인사이트`에 `v5 기본 점수` → `v4 비교·참고` 순서, v5 스냅샷 생성 시각 포함), 반응형(모바일 390×844 검증 장면 존재).
+  화면 내용을 마크다운으로 복사(이중 모드: 헤더 `📋 MD 복사` 메인 버튼은 전체 MD, ▾ 드롭다운에 `현재 탭 MD 복사`·`전체 MD 복사`, 클립보드 거부 시 `<textarea>` 폴백; 요약·KPI·`## 10. v5 거시지표·통합 인사이트`에 `v5 기본 점수` → `v4 비교·참고` 순서, v5 스냅샷 생성 시각 포함; 전체 MD는 공통 메타 헤더와 `## [1] 환전 판단` / `## [2] 거시 환경` 구분 헤더로 두 탭을 합치고 미방문 지연 탭도 포함), 반응형(모바일 390×844 검증 장면 존재).
 - 데이터 동기화 정보(`#syncInfoBtn` → `#syncInfoPopover`): DB 스키마 변경 없이 기존 조회 컬럼만 재사용한다 —
   상태 배지(`정상 최신` / `일부 누락` / `v5 미연동` / `v5 일부 누락`), v4 보고서 생성 시각(`reports.generated_at`),
   v5 스냅샷 생성 시각(`evaluation_snapshots.created_at`), 확정일 선택(확정 기준일 · VAL-003 일치 · 건너뛴 잠정 행),
@@ -157,16 +166,16 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 ```
 fx-dashboard-build/
-  sections/           63개 섹션(manifest.json 순서대로 이어 붙임)
+  sections/           79개 섹션(manifest.json 순서대로 이어 붙임)
     00-doc-head.html  문서 머리말·메타·테마 선적용
-    01~02 styles...   <style> 열고 닫기 + styles/*.css(45-fourq.css: 4문 4답 카드, 75-v5.css: 도움말·v5 영역)
-    html/             로그인·앱 셸·헤더·상태 바·배너·4문 4답(32-fourq)·v5 상단 비교·KPI·패널 1~7·v5 인사이트·v5 거시 패널 6종·v5 품질 바·각주
-    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 45-fourq.js, 88-v5-render.js, 93-sync-info.js)
+    01~02 styles...   <style> 열고 닫기 + styles/*.css(35-tabs.css: 탭 바·탭 패널·거시 요약 배지, 45-fourq.css: 4문 4답 카드, 46-sixq.css: 6문 6답 카드, 71-leverage.css: 레버리지 패널, 75-v5.css: 도움말·v5 영역)
+    html/             로그인·앱 셸·헤더·상태 바·배너·탭 바(31-tabbar)·탭 1(33-tab-fx-open: 4문 4답 32-fourq·v5 상단 비교·KPI·패널 1·매력도 점수·금·은·거시 요약 62-macro-summary)·탭 2(64-tab-fx-close-macro-open: 6문 6답 42-sixq·KPI 2장 43-kpi-macro·패널 2 거시 심리 55-panel-macro·레버리지 56-leverage-panel·M2·실질금리·신용·v5 인사이트·v5 거시 패널 6종)·탭 패널 종료(88-tab-panels-close)·v5 품질 바·각주
+    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 33-load-leverage.js, 44-leverage.js, 45-fourq.js, 46-sixq.js, 47-tabs.js, 88-v5-render.js, 93-sync-info.js)
   build.py            섹션 조립 + 자리표시자(URL·키) 치환 + 안전 점검 → fin-dashboard.html
   check_syntax.py     인라인 스크립트 구문 검사
-  dashboard-contract.json  유지해야 할 요소·동작 42개 항목(정적 305건 + 실행 255건 = 560건 · v5 운영 기본 점수 전환·4문 4답 카드·확정일 자동 선택(VAL-003) 계약 포함)
-  verify_dashboard.py 계약 검증(정적 273건 + headless Chromium 실행 237건, 장면 7개)
-  tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더(외부 네트워크 없이 검증)
+  dashboard-contract.json  유지해야 할 요소·동작 50개 항목(정적 421건 + 실행 288건 = 709건 · v5 운영 기본 점수 전환·4문 4답 카드·확정일 자동 선택(VAL-003)·2탭 분리(tabs.registry·lazy-activate·section-preservation·markdown-copy)·6문 6답·레버리지·거시 요약 배지 계약 포함)
+  verify_dashboard.py 계약 검증(정적 421건 + headless Chromium 실행 288건, 장면 7개)
+  tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더·jsdom 대체 테스트 6종(twotab_jsdom_test.js 포함, 외부 네트워크 없이 검증)
   dist/               로컬 검증용 산출물(가짜 자격증명) — 저장소에 넣지 않는다
 ```
 
@@ -213,7 +222,7 @@ allsteady.github.io/
 
 ## 10. 알려진 한계
 
-- **단일 363KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
+- **단일 465KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
   사실상 불가능하고, 변경 이력은 커밋 메시지와 `docs/fin-dashboard_History.md`로만 남는다.
 - **v5 확장 테이블 의존**: evaluation_snapshots·insight_results·derived_observations·collection_state·metric_definitions이
   없으면 v5 영역은 "v5 미연동(RM-011 대기)" 안내만 표시하고 배너·KPI는 v4 보고서 점수로 폴백한다(검증 장면 `app_v4only`·`app_v5tables`).
