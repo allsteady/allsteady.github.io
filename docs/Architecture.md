@@ -108,8 +108,15 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 ## 6. 화면 구성
 
-상단 탭 바(`#tabbar`, `role="tablist"`, `aria-selected`·`aria-controls`, 화살표 키 이동)로 **탭 1 환전 판단(`fx`)** 과 **탭 2 거시 환경(`macro`)** 을 전환한다(선언형 `TABS` 레지스트리, `sections/js/47-tabs.js`). 공통 영역은 위에서 아래로 헤더 → 오늘의 상태 배너 → 탭 바 → 활성 탭 패널 → v5 데이터 품질 바 → 각주 순이다.
+상단 탭 바(`#tabbar`, `role="tablist"`, `aria-selected`·`aria-controls`, 화살표 키 이동)로 **탭 1 환전 판단(`fx`)** 과 **탭 2 거시 환경(`macro`)** 을 전환한다(선언형 `TABS` 레지스트리, `sections/js/47-tabs.js`). 공통 영역은 위에서 아래로 헤더 → 오늘의 상태 배너 → 상단 고정 요약 바(`#summaryBar`) + 탭 바(`#stickyTop` sticky) → 탭 보조 행(`#tabAux`: 기준일 메타 + 독립 MD 복사 버튼) → 활성 탭 패널 → v5 데이터 품질 바 → 각주 순이다.
 
+- **UX v3 (2026-12-25, “결론 먼저, 근거는 접어서, 신선도는 항상 보이게”)** — `sections/html/34-hero.html`·`sections/styles/34-hero.css`·`sections/js/48-hero.js`:
+  - **상단 고정 요약 바(`#summaryBar`)**: `#stickyTop` 안에서 탭 바와 함께 sticky. USD/KRW 환율(원)·v5 점수(소수 둘째 자리 `XX.XX점`) 2개만 모바일(≤620px)에 고정하고 변화율·등급·기준일(`.sb-extra`)은 데스크톱에만 표시한다. 상단 바 점수는 본문 Hero 점수와 같은 반올림 자릿수를 쓴다(v5 미연동 시 v4 점수로 폴백하고 라벨은 `v4`로 바뀐다).
+  - **지금 판단 Hero(`#heroCard`)**: 결론 한 줄(`분할 환전 {행동} · {등급} 국면`)과 1차 목표까지 남은 원, 큰 점수·등급 배지·Δ 칩(전일 확정일 대비 `▲ 1.44p · 유리` / `▼ 1.37p · 매수 매력↓`), **점수 게이지(`#heroGauge`)** — 경계 숫자 `0·30·45·60·75·100` 전부 유지, 현재 구간(예 `60·75`와 `중립 (60~75)`)만 강조하고 나머지는 작고 연하게(`is-dim`). **근거는 기본 접힘**(`#heroEvidence[hidden]`, `#heroEvidenceToggle` = `▶ 근거 수치 보기` ↔ `▼ 근거 접기`, 최소 44px)이고 펼치면 A~E 득점 막대·1Y 평균 대비·10Y/1Y 백분위·v4 참고를 보여 준다.
+  - **2×2 한눈에 보기 카드(`#glanceGrid`)**: `USD/KRW (일별)` · `1Y 평균 대비` · `한국 REER (월간)` · `금·은 비율 10Y`. 카드마다 기준일·신선도 배지(`.fresh-badge`: `● 정상` / `○ 대기(N/E)` / `! stale`, 기호+텍스트 병기 — 색상 단독 금지)가 붙는다. **Δ 칩(`.delta-chip`)** 은 화살표(숫자 등락 방향)와 색·라벨(달러 매수 기준 유리함: `유리`/`불리`/`중립`/`매수 매력↓`)을 분리하고 화살표와 `+/-` 부호를 함께 쓰지 않는다. `1Y 평균 대비`는 큰 값의 부호(`-6.64%`)와 겹치지 않게 화살표 없는 판정 칩 `평균 하회 · 유리`를 쓴다(방향·유리함 라벨만 있는 보조 정보 칩은 `.info-chip`). **대기(N/E) 상태**에서는 빈 공간 대신 마지막 성공값 + 굵은 `이전값` 배지(`.prev-badge`) + `마지막 성공 · MM-DD` 기준일 칩 + 대기 사유(`지연 N일`·`10Y 백분위 미생성`)를 함께 표시한다.
+  - **신선도 배지**: Hero·글랜스 4카드·KPI 5카드 모두에 기준일과 상태 배지가 붙는다(일별 `MM-DD`, 월간 `YYYY-MM`, STALE 기준 일 5일·주 14일·월 65일).
+  - **MD 복사 버튼 분리 + 토스트**: 탭 바 바깥 보조 행(`#tabAux`) 우측의 독립 버튼 `현재 탭 MD 복사 ▼`(`#tabCopyBtn` + `#tabCopyMenuBtn`/`#tabCopyMenu`) — 본문 클릭은 현재 탭 MD 복사, ▼는 `현재 탭 MD 복사`/`전체 MD 복사` 드롭다운. 복사 성공 시 하단 토스트(`#copyToast`, `role=status`)를 띄운다. 기존 헤더 `📋 MD 복사`(전체 MD)·▾ 메뉴는 그대로 유지한다.
+  - **차트 개선**: 기간 선택을 `localStorage` 키 `fx_dash_ranges`(패널별)에 보존·복원, 차트 기준선 직접 표기(`baselineLabelPlugin`: `_baseline` 데이터셋의 `1년 평균`·`1차 매수 목표` 라벨을 선 위에 그림), **툴팁 위쪽 고정**(v4 Chart.js `position: 'topAnchor'` 포지셔너 — 차트영역 상단 `yAlign:'top'`, v5 SVG `.v5-cx-tip` `top:2px` 고정)으로 현재값 배지·X/Y 알약과 겹치지 않게 함, 로딩 스켈레톤(`.chart-skeleton`·`.chart-box.is-loading`, `.kpi-grid:empty`)으로 레이아웃 점프 방지. 터치 영역 44px↑·`tabular-nums`·단위 병기(원/%, p, 점) 유지, 자동 새로고침 없음.
 - **탭 1(환전 판단)**: 오늘의 판단 4문 4답 → v5 상단 비교 → KPI 3장(환율·달러 확보 매력도·국내 금) → 패널 1 환율 → 매력도 점수(`#chartScore`, 패널 2b) → 패널 3·4 금·은 → 하단 거시 요약 배지(`#macroSummary`, 4종 배지 + 탭 2 이동 링크).
 - **탭 2(거시 환경)**: 거시 환경 6문 6답(`#sixqCard`) → KPI 2장(VIX·수급 · 한·미 M2) → 패널 2 거시 심리와 수급 → 투자자 레버리지 패널(`#panelLeverage`) → 패널 5 한·미 M2 → 실질금리·신용 섹션(패널 6·7) → v5 통합 인사이트(`MACRO-01~10`) → v5 거시 패널 6종.
 - 라우팅·초기화: `#tab=fx|macro` 해시(새로고침·직접 진입 유지, 미등록 ID는 `fx` 폴백), `#chartScore`·`#chartM2` 같은 기존 섹션 앵커로 진입하면 해당 탭 자동 활성화 후 스크롤, 비활성 탭은 첫 활성화 때 1회 지연 초기화(`onActivate`)하고 재전환 시 차트 리사이즈(`onResize`), 활성 탭은 `localStorage` 키 `fx_dash_active_tab`에 저장한다. 모바일 390px 탭 바는 50:50 sticky·가로 스크롤 0px, 탭이 3개 이상(`visible >= 3`)이면 탭 바 내부만 `overflow-x: auto; white-space: nowrap`이다. 기존 섹션·패널·차트 삭제는 0건이다.
@@ -167,16 +174,16 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 ```
 fx-dashboard-build/
-  sections/           79개 섹션(manifest.json 순서대로 이어 붙임)
+  sections/           82개 섹션(manifest.json 순서대로 이어 붙임)
     00-doc-head.html  문서 머리말·메타·테마 선적용
-    01~02 styles...   <style> 열고 닫기 + styles/*.css(35-tabs.css: 탭 바·탭 패널·거시 요약 배지, 45-fourq.css: 4문 4답 카드, 46-sixq.css: 6문 6답 카드, 71-leverage.css: 레버리지 패널, 75-v5.css: 도움말·v5 영역)
-    html/             로그인·앱 셸·헤더·상태 바·배너·탭 바(31-tabbar)·탭 1(33-tab-fx-open: 4문 4답 32-fourq·v5 상단 비교·KPI·패널 1·매력도 점수·금·은·거시 요약 62-macro-summary)·탭 2(64-tab-fx-close-macro-open: 6문 6답 42-sixq·KPI 2장 43-kpi-macro·패널 2 거시 심리 55-panel-macro·레버리지 56-leverage-panel·M2·실질금리·신용·v5 인사이트·v5 거시 패널 6종)·탭 패널 종료(88-tab-panels-close)·v5 품질 바·각주
-    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 33-load-leverage.js, 44-leverage.js, 45-fourq.js, 46-sixq.js, 47-tabs.js, 88-v5-render.js, 93-sync-info.js)
+    01~02 styles...   <style> 열고 닫기 + styles/*.css(35-tabs.css: 상단 고정 요약 바·탭 바·탭 보조 행·거시 요약 배지, 34-hero.css: UX v3 Hero·게이지·글랜스 카드·신선도 배지·Δ 칩, 45-fourq.css: 4문 4답 카드, 46-sixq.css: 6문 6답 카드, 71-leverage.css: 레버리지 패널, 75-v5.css: 도움말·v5 영역)
+    html/             로그인·앱 셸·헤더·상태 바·배너·요약 바+탭 바+보조 행(31-tabbar)·탭 1(33-tab-fx-open: Hero·글랜스 34-hero·4문 4답 32-fourq·v5 상단 비교·KPI·패널 1·매력도 점수·금·은·거시 요약 62-macro-summary)·탭 2(64-tab-fx-close-macro-open: 6문 6답 42-sixq·KPI 2장 43-kpi-macro·패널 2 거시 심리 55-panel-macro·레버리지 56-leverage-panel·M2·실질금리·신용·v5 인사이트·v5 거시 패널 6종)·탭 패널 종료(88-tab-panels-close)·v5 품질 바·각주
+    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 33-load-leverage.js, 44-leverage.js, 45-fourq.js, 46-sixq.js, 47-tabs.js, 48-hero.js, 88-v5-render.js, 93-sync-info.js)
   build.py            섹션 조립 + 자리표시자(URL·키) 치환 + 안전 점검 → fin-dashboard.html
   check_syntax.py     인라인 스크립트 구문 검사
-  dashboard-contract.json  유지해야 할 요소·동작 51개 항목(정적 454건 + 실행 293건 = 747건 · v5 운영 기본 점수 전환·4문 4답 카드·확정일 자동 선택(VAL-003)·2탭 분리(tabs.registry·lazy-activate·section-preservation·markdown-copy)·6문 6답·레버리지(leverage.panel·leverage.compare-chart)·거시 요약 배지 계약 포함)
+  dashboard-contract.json  유지해야 할 요소·동작 55개 항목(정적 536건 + 실행 293건 = 829건 · v5 운영 기본 점수 전환·4문 4답 카드·확정일 자동 선택(VAL-003)·2탭 분리(tabs.registry·lazy-activate·section-preservation·markdown-copy)·6문 6답·레버리지(leverage.panel·leverage.compare-chart)·거시 요약 배지·UX v3(ux-v3.summary-hero·fresh-delta·evidence-copy-toast·charts-loading) 계약 포함)
   verify_dashboard.py 계약 검증(정적 454건 + headless Chromium 실행 293건, 장면 7개)
-  tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더·jsdom 대체 테스트 7종(leverage_compare_jsdom_test.js·twotab_jsdom_test.js 포함, 외부 네트워크 없이 검증)
+  tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더·jsdom 대체 테스트 8종(leverage_compare_jsdom_test.js·twotab_jsdom_test.js·ux_v3_jsdom_test.js 포함, 외부 네트워크 없이 검증)
   dist/               로컬 검증용 산출물(가짜 자격증명) — 저장소에 넣지 않는다
 ```
 
