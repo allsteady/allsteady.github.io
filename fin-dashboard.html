@@ -300,13 +300,32 @@
     font-size: 11px; line-height: 1.55; color: var(--muted);
   }
 
-  /* ---------- 탭 바 (TABS 레지스트리로 동적 생성) ---------- */
-  .tabbar-wrap {
+  /* ---------- 상단 고정 요약 바 + 탭 바 (TABS 레지스트리로 동적 생성) ---------- */
+  .sticky-top {
     position: sticky; top: 0; z-index: 40;
-    margin: 0 -4px 12px; padding: 8px 4px 9px;
+    margin: 0 -4px 10px; padding: 8px 4px 6px;
     background: color-mix(in srgb, var(--bg) 92%, transparent);
     backdrop-filter: blur(8px);
   }
+  /* 상단 고정 요약 바 — 모바일에서는 환율·v5 점수 2개만 보인다(변화율·등급·기준일은 아래 카드로 내림) */
+  .summary-bar {
+    display: flex; align-items: center; min-width: 0;
+    background: #0f172a; color: #fff; border-radius: 14px;
+    padding: 9px 12px; margin-bottom: 8px; box-shadow: var(--shadow);
+    font-variant-numeric: tabular-nums;
+  }
+  html[data-theme="dark"] .summary-bar { background: #1c2740; border: 1px solid var(--line); }
+  .sb-item { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; padding: 0 10px; white-space: nowrap; }
+  .sb-item:first-child { padding-left: 2px; }
+  .sb-item:last-child { padding-right: 2px; }
+  .sb-main { flex: 1 1 0; }
+  .sb-extra { flex: 0 0 auto; }
+  .sb-k { font-size: 10.5px; font-weight: 800; letter-spacing: .03em; color: #94a3b8; }
+  .sb-v { font-size: 15.5px; font-weight: 850; letter-spacing: -.01em; color: #fff; }
+  .sb-sep { width: 1px; align-self: stretch; margin: 3px 0; background: #334155; flex: 0 0 auto; }
+  .sb-v.pos { color: #fca5a5; }
+  .sb-v.neg { color: #93c5fd; }
+  .tabbar-wrap { margin: 0; padding: 0; }
   .tabbar {
     display: flex; align-items: stretch; gap: 6px; min-width: 0;
     padding: 4px; border: 1px solid var(--line); border-radius: 14px;
@@ -350,6 +369,35 @@
   .tab-panel:focus { outline: none; }
   .tab-panel:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 4px; border-radius: 8px; }
 
+  /* ---------- 탭 바 아래 보조 행: 기준일 메타 + 독립 MD 복사 버튼(탭 바 바깥) ---------- */
+  .tab-aux {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin: -4px 0 10px; padding: 0 2px; min-width: 0;
+  }
+  .tab-aux-meta {
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+    font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere;
+  }
+  .tab-copy-wrap { margin-left: auto; }
+  .tab-copy-btn {
+    min-height: 44px; padding: 0 11px; border: 1px solid var(--line); border-right: 0;
+    border-radius: 11px 0 0 11px; background: var(--panel); color: var(--text);
+    font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .tab-copy-caret {
+    min-width: 44px; min-height: 44px; width: 44px; padding: 0; margin-left: 0;
+    border: 1px solid var(--line); border-radius: 0 11px 11px 0;
+    background: var(--panel); color: var(--text); font-size: 11px; font-weight: 800;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .tab-copy-btn:hover, .tab-copy-btn:focus-visible,
+  .tab-copy-caret:hover, .tab-copy-caret:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--accent); outline: none;
+  }
+  .tab-copy-btn.is-copied { color: var(--c-target); border-color: color-mix(in srgb, var(--c-target) 45%, var(--line)); }
+  .tab-copy-menu { top: calc(100% + 4px); right: 0; left: auto; }
+  .tab-copy-wrap .copy-menu button { min-height: 44px; }
+
   /* ---------- 하단 거시 요약 배지 (탭 1 → 탭 2 이동 링크) ---------- */
   .macro-summary {
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
@@ -378,14 +426,185 @@
   .macro-badge.is-good { background: color-mix(in srgb, var(--v5-good) 10%, var(--panel)); }
 
   @media (max-width: 620px) {
-    .tabbar-wrap { margin: 0 -10px 10px; padding: 7px 10px 8px; }
+    .sticky-top { margin: 0 -10px 10px; padding: 7px 10px 8px; }
+    .summary-bar { padding: 9px 10px; }
+    .sb-extra { display: none; }
+    .sb-v { font-size: 15px; }
+    .tabbar-wrap { margin: 0; padding: 0; }
     .tab-btn { font-size: 13px; padding: 6px 8px; }
+    .tab-aux { margin: -2px 0 8px; padding: 0; }
     .macro-summary { padding: 11px 11px 12px; }
     .macro-link-btn { margin-left: 0; }
   }
   @media (max-width: 420px) {
     .tab-btn .tab-label { display: none; }
     .tab-btn .tab-short { display: inline; }
+  }
+  /* ---------- UX v3: 지금 판단 Hero · 점수 게이지 · 2×2 글랜스 카드 · 신선도 배지 · Δ 칩 ---------- */
+  .hero {
+    position: relative; min-width: 0;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px 15px 12px; margin-bottom: 12px;
+  }
+  .hero-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; margin-bottom: 6px; }
+  .hero-title { font-size: 13px; font-weight: 850; margin: 0; color: var(--muted); letter-spacing: -.01em; }
+  .hero-title-sub { font-weight: 700; font-size: 11.5px; color: var(--muted); }
+  .hero-head .fresh-badge { margin-left: auto; }
+  .hero-headline { margin: 0; font-size: 21px; font-weight: 850; letter-spacing: -.02em; line-height: 1.25; overflow-wrap: anywhere; }
+  .hero-sub { margin: 3px 0 0; font-size: 12.5px; font-weight: 650; color: var(--muted); overflow-wrap: anywhere; }
+  .hero-score-row { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; margin-top: 10px; min-width: 0; }
+  .hero-score { font-size: 34px; font-weight: 850; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .hero-score-unit { font-size: 12.5px; font-weight: 650; color: var(--muted); }
+  .hero-grade {
+    font-size: 12px; font-weight: 850; padding: 3px 9px; border-radius: 99px;
+    color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line)); white-space: nowrap;
+  }
+  .delta-chip, .info-chip {
+    display: inline-flex; align-items: center; white-space: nowrap; max-width: 100%;
+    font-size: 11.5px; font-weight: 800; line-height: 1.3; padding: 3px 8px; border-radius: 7px;
+    background: var(--chip); color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .info-chip { border: 1px solid var(--line); color: var(--muted); }
+  .info-chip[data-tone="favor"] {
+    color: var(--v5-good); background: color-mix(in srgb, var(--v5-good) 13%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--v5-good) 38%, var(--line));
+  }
+  .info-chip[data-tone="unfavor"] {
+    color: var(--v5-bad); background: color-mix(in srgb, var(--v5-bad) 12%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--v5-bad) 38%, var(--line));
+  }
+  .delta-chip[data-tone="favor"] {
+    color: var(--v5-good); background: color-mix(in srgb, var(--v5-good) 13%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--v5-good) 38%, var(--line));
+  }
+  .delta-chip[data-tone="unfavor"] {
+    color: var(--v5-bad); background: color-mix(in srgb, var(--v5-bad) 12%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--v5-bad) 38%, var(--line));
+  }
+  .delta-chip[data-tone="neutral"] { border: 1px solid var(--line); }
+
+  /* 신선도 배지 — 색상 단독 금지: 기호(●/○/!)와 텍스트를 함께 표기 */
+  .fresh-badge {
+    display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+    font-size: 10.5px; font-weight: 800; line-height: 1.3; padding: 2px 7px; border-radius: 99px;
+    border: 1px solid var(--line); background: var(--chip); color: var(--muted);
+    font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .fresh-badge[data-state="ok"] {
+    color: var(--v5-good); border-color: color-mix(in srgb, var(--v5-good) 42%, var(--line));
+    background: color-mix(in srgb, var(--v5-good) 11%, var(--panel));
+  }
+  .fresh-badge[data-state="waiting"] {
+    color: var(--v5-warn); border-color: color-mix(in srgb, var(--v5-warn) 45%, var(--line));
+    background: color-mix(in srgb, var(--v5-warn) 12%, var(--panel));
+  }
+  .fresh-badge[data-state="stale"] {
+    color: var(--v5-bad); border-color: color-mix(in srgb, var(--v5-bad) 45%, var(--line));
+    background: color-mix(in srgb, var(--v5-bad) 11%, var(--panel));
+  }
+  .fresh-badge .fb-sym { font-size: 9.5px; line-height: 1; flex: 0 0 auto; }
+  .fresh-badge .fb-txt { overflow: hidden; text-overflow: ellipsis; }
+
+  /* 점수 게이지 — 0·30·45·60·75·100 전 경계 숫자 유지, 현재 구간만 강조 */
+  .score-gauge { position: relative; margin: 22px 4px 20px; min-width: 0; }
+  .gauge-track { position: relative; height: 12px; border-radius: 99px; }
+  .gauge-seg { position: absolute; top: 0; height: 100%; background: var(--chip); box-shadow: inset -1px 0 0 var(--panel); }
+  .gauge-seg:first-child { border-radius: 99px 0 0 99px; }
+  .gauge-seg:last-of-type { border-radius: 0 99px 99px 0; }
+  .gauge-seg.is-dim { opacity: .6; }
+  .gauge-seg.is-active { background: var(--accent); opacity: 1; }
+  .gauge-pin { position: absolute; top: -4px; width: 3px; height: 20px; margin-left: -1.5px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 1px var(--panel); }
+  .gauge-num {
+    position: absolute; top: -17px; transform: translateX(-50%);
+    font-size: 9.5px; font-weight: 600; line-height: 1; color: var(--muted);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .gauge-num.is-first { transform: none; }
+  .gauge-num.is-last { transform: translateX(-100%); }
+  .gauge-num.is-dim { opacity: .62; }
+  .gauge-num.is-active { color: var(--accent); font-weight: 850; font-size: 11px; opacity: 1; }
+  .gauge-band {
+    position: absolute; top: 17px; transform: translateX(-50%);
+    font-size: 9.5px; font-weight: 600; line-height: 1.2; color: var(--muted); white-space: nowrap;
+  }
+  .gauge-band.is-dim { opacity: .62; }
+  .gauge-band.is-active {
+    top: 15px; color: var(--accent); font-weight: 850; font-size: 10.5px;
+    background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+    border-radius: 99px; padding: 1px 7px;
+  }
+  .gauge-caption { margin: 0 0 8px; font-size: 11px; font-weight: 650; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+  /* 근거는 기본 접힘 — 토글 최소 터치 높이 44px */
+  .evidence-toggle {
+    display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%;
+    min-height: 44px; padding: 8px 11px; margin: 0;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2);
+    color: var(--text); font-size: 12.5px; font-weight: 800; text-align: left; cursor: pointer; font-family: inherit;
+  }
+  .evidence-toggle:hover, .evidence-toggle:focus-visible { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--accent); outline: none; }
+  .evidence-body { margin-top: 8px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+  .evidence-body[hidden] { display: none; }
+  .hero-ev-grid { display: grid; gap: 7px; min-width: 0; }
+  .hero-ev-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name val" "bar bar"; gap: 3px 8px; align-items: center; min-width: 0; }
+  .hero-ev-name { grid-area: name; font-size: 11px; font-weight: 700; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+  .hero-ev-val { grid-area: val; font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+  .hero-ev-bar { grid-area: bar; display: block; height: 7px; border-radius: 99px; background: var(--chip); overflow: hidden; min-width: 0; }
+  .hero-ev-bar > i { display: block; height: 100%; border-radius: 99px; max-width: 100%; }
+  .hero-ev-bar > i.is-high { background: var(--v5-good); }
+  .hero-ev-bar > i.is-mid { background: var(--accent); }
+  .hero-ev-bar > i.is-low { background: var(--v5-bad); }
+  .hero-ev-note { margin: 8px 0 0; font-size: 10.5px; font-weight: 600; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+  @media (min-width: 721px) {
+    .hero-ev-row { grid-template-columns: 150px minmax(0, 1fr) auto; grid-template-areas: "name bar val"; }
+  }
+
+  /* 2×2 한눈에 보기 카드 */
+  .glance-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; min-width: 0; }
+  .fact-card {
+    min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow); padding: 12px 12px 11px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .fact-card[data-waiting="1"] { border-color: color-mix(in srgb, var(--v5-warn) 48%, var(--line)); }
+  .fact-card[data-fresh="stale"] { border-color: color-mix(in srgb, var(--v5-bad) 42%, var(--line)); }
+  .fact-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .fact-title { font-size: 12px; font-weight: 800; margin: 0; color: var(--muted); letter-spacing: .01em; overflow-wrap: anywhere; }
+  .fact-card .fresh-badge { align-self: flex-start; }
+  .fact-value { font-size: 23px; font-weight: 850; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .fact-value .unit { font-size: 12px; font-weight: 650; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+  .fact-value .prev-badge {
+    display: inline-block; vertical-align: middle; margin-left: 5px; padding: 2px 7px; border-radius: 7px;
+    font-size: 11px; font-weight: 850; letter-spacing: 0; white-space: nowrap;
+    color: var(--v5-warn); background: color-mix(in srgb, var(--v5-warn) 16%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--v5-warn) 55%, var(--line));
+  }
+  .fact-value .fact-prev-v { color: var(--text); }
+  .fact-chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+  .fact-sub { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; }
+
+  /* KPI 카드 머리 신선도 배지 */
+  .kpi .fresh-badge { margin: 0 0 7px; }
+
+  @media (max-width: 1150px) {
+    .glance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    .hero { padding: 12px 11px 10px; }
+    .hero-headline { font-size: 19px; }
+    .hero-score { font-size: 30px; }
+    .score-gauge { margin: 21px 2px 19px; }
+    .gauge-num { font-size: 9px; }
+    .gauge-num.is-active { font-size: 10.5px; }
+    .gauge-band { font-size: 9px; }
+    .gauge-band.is-active { font-size: 10px; padding: 1px 6px; }
+    .glance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .fact-card { padding: 10px 10px 9px; }
+    .fact-value { font-size: 20px; }
+  }
+  @media (max-width: 360px) {
+    .gauge-band-range { display: none; }
   }
   /* ---------- 배너 ---------- */
   .banner {
@@ -475,7 +694,7 @@
   .fourq-toggle {
     flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--accent);
     background: var(--panel); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
-    border-radius: 8px; padding: 5px 10px; cursor: pointer; white-space: nowrap;
+    border-radius: 8px; padding: 5px 10px; min-height: 44px; cursor: pointer; white-space: nowrap;
   }
   .fourq-toggle:hover, .fourq-toggle:focus-visible { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); outline: none; }
 
@@ -697,7 +916,7 @@
     .sixq .sixq-chips[hidden] { display: none; }
   }
   /* ---------- KPI ---------- */
-  .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; align-items: stretch; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; align-items: stretch; }
   .kpi {
     background: var(--panel);
     border: 1px solid var(--line);
@@ -777,12 +996,26 @@
   .range-group button {
     border: 0; background: transparent; color: var(--muted);
     font-size: 11.5px; font-weight: 700;
-    padding: 7px 8px; min-width: 34px; min-height: 32px;
+    padding: 7px 8px; min-width: 40px; min-height: 44px;
     border-radius: 8px; cursor: pointer;
   }
   .range-group button.is-active { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
   .chart-box { position: relative; height: 300px; }
   .chart-box.short { height: 200px; }
+  /* 로딩 스켈레톤 — 차트를 그리기 전 고정 높이를 유지해 레이아웃 점프를 막는다 */
+  .chart-skeleton {
+    display: none; position: absolute; inset: 0; z-index: 1; border-radius: 12px;
+    background: linear-gradient(90deg, var(--chip) 25%, color-mix(in srgb, var(--chip) 50%, var(--panel)) 37%, var(--chip) 63%);
+    background-size: 400% 100%; animation: sk-shimmer 1.4s ease infinite;
+  }
+  .chart-box.is-loading .chart-skeleton { display: block; }
+  .chart-box.is-loading canvas { visibility: hidden; }
+  @keyframes sk-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  .kpi-grid:empty {
+    display: block; min-height: 190px; border-radius: var(--radius);
+    background: linear-gradient(90deg, var(--chip) 25%, color-mix(in srgb, var(--chip) 50%, var(--panel)) 37%, var(--chip) 63%);
+    background-size: 400% 100%; animation: sk-shimmer 1.4s ease infinite;
+  }
   .chart-empty {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
@@ -1131,13 +1364,14 @@
   .v5-cx-xpill { bottom: 1px; }
   .v5-cx-ypill { left: 1px; }
   .v5-cx-tip {
-    position: absolute; transform: translate(-50%, -100%); z-index: 3;
+    position: absolute; top: 2px; transform: translate(-50%, 0); z-index: 3;
     background: var(--tooltip-bg); color: var(--tooltip-text);
     border: 1px solid color-mix(in srgb, var(--tooltip-text) 18%, transparent);
     border-radius: 9px; padding: 7px 9px; font-size: 10.5px; line-height: 1.4;
     pointer-events: none; min-width: 110px; max-width: 230px;
     box-shadow: 0 4px 14px rgba(8, 14, 28, .22);
   }
+  /* 툴팁은 항상 차트 상단 고정 — 현재값 배지·축 라벨과 겹치지 않는다 */
   .v5-cx-tip.below { transform: translate(-50%, 0); }
   .v5-cx-tip-title { font-weight: 800; margin-bottom: 3px; font-size: 11px; }
   .v5-cx-row { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -1229,6 +1463,19 @@
   }
   .copy-box .copy-close { margin-left: auto; }
 
+  /* 복사 완료 하단 토스트 피드백 */
+  .copy-toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 8px); z-index: 70;
+    max-width: calc(100vw - 28px); padding: 10px 16px; border-radius: 999px;
+    background: #0f172a; color: #fff; font-size: 12.5px; font-weight: 800; letter-spacing: -.01em;
+    box-shadow: 0 8px 24px rgba(8, 14, 28, .32); pointer-events: none;
+    opacity: 0; transition: opacity .16s ease, transform .16s ease; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; text-align: center;
+  }
+  html[data-theme="dark"] .copy-toast { background: #e9eef7; color: #0b101c; }
+  .copy-toast[hidden] { display: none; }
+  .copy-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
   @media (max-width: 1150px) {
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
@@ -1246,7 +1493,9 @@
     .chart-box { height: 260px; }
     .chart-box.short { height: 190px; }
     .panel { padding: 12px 11px 8px; }
-    .range-group button { min-width: 32px; padding: 8px 7px; }
+    .range-group button { min-width: 38px; padding: 8px 7px; }
+    .tab-aux-meta { font-size: 11px; }
+    .tab-copy-btn { font-size: 12px; }
     .banner { padding: 14px 14px 14px; }
     .banner-date { display: none; }
     .banner .val-badge { display: none; }
@@ -1392,14 +1641,89 @@
       <div class="chips" id="bannerChips"></div>
     </section>
 
-    <!-- ================= 탭 바 (TABS 레지스트리로 동적 생성, 공통 상단) ================= -->
-    <nav class="tabbar-wrap" id="tabbarWrap" aria-label="대시보드 탭 전환">
-      <div class="tabbar" id="dashTabbar" role="tablist" aria-label="대시보드 탭"></div>
-    </nav>
+    <!-- ================= 상단 고정 요약 바 + 탭 바 (sticky, 공통 상단) ================= -->
+    <div class="sticky-top" id="stickyTop">
+      <section class="summary-bar" id="summaryBar" aria-label="오늘의 요약 (상단 고정)">
+        <div class="sb-item sb-main"><span class="sb-k">USD/KRW</span><span class="sb-v" id="sbRate">—</span></div>
+        <span class="sb-sep" aria-hidden="true"></span>
+        <div class="sb-item sb-main"><span class="sb-k" id="sbScoreK">v5</span><span class="sb-v" id="sbScore">—</span></div>
+        <div class="sb-item sb-extra"><span class="sb-k">전일</span><span class="sb-v" id="sbChange">—</span></div>
+        <div class="sb-item sb-extra"><span class="sb-k">등급</span><span class="sb-v" id="sbGrade">—</span></div>
+        <div class="sb-item sb-extra"><span class="sb-k">기준일</span><span class="sb-v" id="sbDate">—</span></div>
+      </section>
+      <nav class="tabbar-wrap" id="tabbarWrap" aria-label="대시보드 탭 전환">
+        <div class="tabbar" id="dashTabbar" role="tablist" aria-label="대시보드 탭"></div>
+      </nav>
+    </div>
+
+    <!-- 탭 바 아래 보조 행: 기준일 메타 + 독립 MD 복사 버튼(탭 바 바깥) -->
+    <div class="tab-aux" id="tabAux">
+      <span class="tab-aux-meta" id="tabAuxMeta">기준일 — · v5 운영 기본</span>
+      <div class="copy-menu-wrap tab-copy-wrap" title="현재 탭 MD 복사 ▼">
+        <button class="tab-copy-btn" id="tabCopyBtn" type="button" title="현재 탭 지표를 Markdown으로 복사">현재 탭 MD 복사</button>
+        <button class="tab-copy-caret" id="tabCopyMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tabCopyMenu" aria-label="MD 복사 범위 선택(현재 탭/전체)" title="MD 복사 범위 선택">▼</button>
+        <div class="copy-menu tab-copy-menu" id="tabCopyMenu" role="menu" aria-label="MD 복사 범위" hidden>
+          <button type="button" role="menuitem" id="tabCopyTabItem" data-copy-scope="tab">현재 탭 MD 복사</button>
+          <button type="button" role="menuitem" id="tabCopyAllItem" data-copy-scope="all">전체 MD 복사</button>
+        </div>
+      </div>
+    </div>
     <div class="tab-panels" id="dashTabPanels">
 
       <!-- ================= 탭 1: 환전 판단 (fx) ================= -->
       <section class="tab-panel" id="tabPanel-fx" role="tabpanel" aria-labelledby="tab-fx" data-tab="fx" tabindex="0">
+
+      <!-- ================= 지금 판단 Hero 카드 (결론 먼저 · 점수 게이지 · 근거는 접어서) ================= -->
+      <section class="hero" id="heroCard" aria-labelledby="heroTitle">
+        <div class="hero-head">
+          <h2 class="hero-title" id="heroTitle">지금 판단 <span class="hero-title-sub">(v5 기본 기준)</span></h2>
+          <span class="fresh-badge" id="heroFresh" data-state="ok"></span>
+        </div>
+        <p class="hero-headline" id="heroHeadline">—</p>
+        <p class="hero-sub" id="heroSub">—</p>
+        <div class="hero-score-row">
+          <span class="hero-score" id="heroScore">—</span>
+          <span class="hero-score-unit">/ 100점</span>
+          <span class="hero-grade" id="heroGrade">—</span>
+          <span class="delta-chip" id="heroDelta" data-dir="none" data-tone="neutral">—</span>
+        </div>
+        <div class="score-gauge" id="heroGauge" role="img" aria-label="점수 게이지"></div>
+        <p class="gauge-caption" id="heroGaugeNote">—</p>
+        <button class="evidence-toggle" id="heroEvidenceToggle" type="button" aria-expanded="false" aria-controls="heroEvidence">▶ 근거 수치 보기</button>
+        <div class="evidence-body" id="heroEvidence" hidden></div>
+      </section>
+
+      <!-- ================= 한눈에 보기 2×2 카드 (신선도 배지 · Δ 칩 · 대기 시 이전값) ================= -->
+      <section class="glance-grid" id="glanceGrid" aria-label="핵심 지표 요약 카드">
+        <article class="fact-card" id="factFx" data-fact="fx">
+          <div class="fact-head"><h3 class="fact-title">USD/KRW (일별)</h3></div>
+          <span class="fresh-badge" id="factFxFresh" data-state="ok"></span>
+          <div class="fact-value" id="factFxValue">—</div>
+          <div class="fact-chips"><span class="delta-chip" id="factFxDelta" data-dir="none" data-tone="neutral">—</span></div>
+          <div class="fact-sub" id="factFxSub">—</div>
+        </article>
+        <article class="fact-card" id="factDev1y" data-fact="dev1y">
+          <div class="fact-head"><h3 class="fact-title">1Y 평균 대비</h3></div>
+          <span class="fresh-badge" id="factDev1yFresh" data-state="ok"></span>
+          <div class="fact-value" id="factDev1yValue">—</div>
+          <div class="fact-chips"><span class="delta-chip" id="factDev1yDelta" data-dir="none" data-tone="neutral">—</span></div>
+          <div class="fact-sub" id="factDev1ySub">—</div>
+        </article>
+        <article class="fact-card" id="factReer" data-fact="reer">
+          <div class="fact-head"><h3 class="fact-title">한국 REER (월간)</h3></div>
+          <span class="fresh-badge" id="factReerFresh" data-state="ok"></span>
+          <div class="fact-value" id="factReerValue">—</div>
+          <div class="fact-chips"><span class="delta-chip" id="factReerDelta" data-dir="none" data-tone="neutral">—</span></div>
+          <div class="fact-sub" id="factReerSub">—</div>
+        </article>
+        <article class="fact-card" id="factGsr" data-fact="gsr">
+          <div class="fact-head"><h3 class="fact-title">금·은 비율 10Y</h3></div>
+          <span class="fresh-badge" id="factGsrFresh" data-state="ok"></span>
+          <div class="fact-value" id="factGsrValue">—</div>
+          <div class="fact-chips"><span class="delta-chip" id="factGsrDelta" data-dir="none" data-tone="neutral">—</span></div>
+          <div class="fact-sub" id="factGsrSub">—</div>
+        </article>
+      </section>
 
     <!-- ================= 오늘의 판단 4문 4답 (접기/펼치기, 기본 접힘) ================= -->
     <section class="fourq" id="fourqCard" data-state="collapsed" aria-labelledby="fourqTitle">
@@ -1977,6 +2301,7 @@
       </div>
       <textarea id="copyBoxText" readonly spellcheck="false" aria-label="Markdown 스냅샷"></textarea>
     </div>
+    <div class="copy-toast" id="copyToast" role="status" aria-live="polite" hidden></div>
   </div>
 </div>
 
@@ -2590,11 +2915,24 @@
   }
 
   // ------------------------------------------------------------------ 로딩
+  // 로딩 스켈레톤 — 차트를 그리기 전 고정 높이를 유지해 레이아웃 점프를 막는다.
+  function setChartSkeletons(on) {
+    $all('.chart-box').forEach(function (box) {
+      if (!box.querySelector('.chart-skeleton')) {
+        var sk = document.createElement('div');
+        sk.className = 'chart-skeleton';
+        sk.setAttribute('aria-hidden', 'true');
+        box.appendChild(sk);
+      }
+      box.classList.toggle('is-loading', !!on);
+    });
+  }
   function setLoading(on, text) {
     state.loading = on;
     var bar = $('#loadingBar');
     bar.classList.toggle('hidden', !on);
     if (text) $('#loadingText').textContent = text;
+    try { setChartSkeletons(!!on); } catch (e) {}
   }
   function showError(html) {
     var box = $('#errorBox');
@@ -3182,6 +3520,9 @@
       try { renderFourQ(); } catch (e2b) { v5.errors.push('v5-fourq'); }
       // v5 스냅샷이 도착하면 상단 배너·대표 KPI도 v5 기본 점수로 다시 그린다(없으면 v4로 폴백).
       try { renderBanner(); } catch (e3) { v5.errors.push('v5-banner'); }
+      try { renderSummaryBar(); } catch (e3b) { v5.errors.push('v5-summary-bar'); }
+      try { renderHero(); } catch (e3c) { v5.errors.push('v5-hero'); }
+      try { renderGlance(); } catch (e3d) { v5.errors.push('v5-glance'); }
       try { renderKpis(); } catch (e4) { v5.errors.push('v5-kpi'); }
       // 6문 6답·레버리지 패널·거시 요약 배지도 확정일(VAL-003)·인사이트가 도착한 뒤 다시 그린다.
       try { renderSixQ(); } catch (e5) { v5.errors.push('v5-sixq'); }
@@ -3249,7 +3590,10 @@
   // 데이터로 그리는 영역(배너·KPI·카드·패널·MD 모델)은 두 탭 모두 항상 갱신하고,
   // Chart.js 차트는 현재 활성 탭 것만 만든다(비활성 탭은 처음 열 때 onActivate로 지연 초기화).
   function renderAll() {
+    renderSummaryBar();
     renderBanner();
+    renderHero();
+    renderGlance();
     renderFourQ();
     renderSixQ();
     renderKpis();
@@ -5235,6 +5579,48 @@
     });
   }
 
+  // 탭 바 아래 보조 행의 독립 MD 복사 버튼(현재 탭 기본 + ▼ 드롭다운으로 전체 선택).
+  function setTabCopyMenuOpen(open) {
+    var menu = $('#tabCopyMenu');
+    var caret = $('#tabCopyMenuBtn');
+    if (!menu || !caret) return;
+    menu.hidden = !open;
+    caret.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function isTabCopyMenuOpen() {
+    var menu = $('#tabCopyMenu');
+    return !!(menu && !menu.hidden);
+  }
+  function bindTabCopyEvents() {
+    var mainBtn = $('#tabCopyBtn');
+    var caret = $('#tabCopyMenuBtn');
+    var menu = $('#tabCopyMenu');
+    if (!mainBtn || !caret || !menu) return;
+    mainBtn.addEventListener('click', function () {
+      setTabCopyMenuOpen(false);
+      copyMarkdown('tab');
+    });
+    caret.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      setTabCopyMenuOpen(!isTabCopyMenuOpen());
+    });
+    menu.addEventListener('click', function (ev) {
+      var item = ev.target && ev.target.closest ? ev.target.closest('[data-copy-scope]') : null;
+      if (!item) return;
+      var scope = item.getAttribute('data-copy-scope') || 'tab';
+      setTabCopyMenuOpen(false);
+      copyMarkdown(scope);
+    });
+    document.addEventListener('click', function (ev) {
+      if (!isTabCopyMenuOpen()) return;
+      if (menu.contains(ev.target) || caret.contains(ev.target) || mainBtn.contains(ev.target)) return;
+      setTabCopyMenuOpen(false);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (isTabCopyMenuOpen() && (ev.key === 'Escape' || ev.key === 'Esc')) { setTabCopyMenuOpen(false); caret.focus(); }
+    });
+  }
+
   // 탭 안에서 다른 탭으로 보내는 링크([data-tab-target]) — 거시 요약 배지·이동 버튼이 사용한다.
   function bindTabTargetLinks() {
     document.addEventListener('click', function (ev) {
@@ -5251,6 +5637,7 @@
     renderTabbar();
     bindTabbarEvents();
     bindCopyMenuEvents();
+    bindTabCopyEvents();
     bindTabTargetLinks();
     state.tab.ready = true;
     var route = parseDashHash();
@@ -5297,6 +5684,419 @@
     });
     L = L.concat(mdFooterLines());
     return L.join('\n');
+  }
+  // ------------------------------------------------------------ UX v3 — 신선도 배지 · Δ 칩 · 상단 요약 바 · Hero · 글랜스 카드
+  // 원칙: “결론 먼저, 근거는 접어서, 신선도는 항상 보이게”
+  //   · 신선도 배지: ● 정상 / ○ 대기(N/E) / ! stale — 색상 단독 금지(기호 + 텍스트 병기).
+  //   · Δ 칩: 화살표(▲/▼/─) = 숫자 등락 방향, 색·라벨 = 달러 매수 기준 유리함.
+  //     화살표와 +/- 부호는 함께 쓰지 않는다(예: '▼ 0.34% · 유리', '▲ 1.44p · 유리', '▼ 1.37p · 매수 매력↓').
+  //   · 1Y 평균 대비처럼 큰 값에 부호(-6.64%)를 쓰는 카드는 화살표 없는 판정 칩('평균 하회 · 유리')을 쓴다.
+  var HERO_BANDS = [
+    { from: 0, to: 30, label: '회피' },
+    { from: 30, to: 45, label: '보수' },
+    { from: 45, to: 60, label: '약중립' },
+    { from: 60, to: 75, label: '중립' },
+    { from: 75, to: 100, label: '매수' }
+  ];
+
+  function uxMmDd(dateStr) {
+    var m = String(dateStr || '').match(/^\d{4}-(\d{2})-(\d{2})/);
+    return m ? (m[1] + '-' + m[2]) : '—';
+  }
+  function uxYyyyMm(dateStr) {
+    var m = String(dateStr || '').match(/^(\d{4})-(\d{2})/);
+    return m ? (m[1] + '-' + m[2]) : '—';
+  }
+  function uxDateShort(dateStr, kind) {
+    return kind === 'monthly' ? uxYyyyMm(dateStr) : uxMmDd(dateStr);
+  }
+
+  // 신선도 상태: ok(● 정상) · waiting(○ 대기(N/E)) · stale(! stale)
+  function freshState(dateStr, kind, opts) {
+    opts = opts || {};
+    var fr = dashFreshness(dateStr, kind || 'daily');
+    if (opts.waiting || fr.missing) return { state: 'waiting', fr: fr };
+    if (fr.stale) return { state: 'stale', fr: fr };
+    return { state: 'ok', fr: fr };
+  }
+  function freshBadgeHtml(dateStr, kind, opts) {
+    opts = opts || {};
+    var k = kind || 'daily';
+    var st = freshState(dateStr, k, opts);
+    if (st.state === 'waiting') {
+      var reason = opts.reason ? ' · ' + opts.reason : '';
+      return '<span class="fb-sym" aria-hidden="true">○</span> <span class="fb-txt">대기(' + esc(opts.missingText || 'N/E') + ')' + esc(reason) + '</span>';
+    }
+    var d = uxDateShort(dateStr, k);
+    if (st.state === 'stale') {
+      return '<span class="fb-sym" aria-hidden="true">!</span> <span class="fb-txt">stale · ' + esc(d) + ' (' + st.fr.ageDays + '일&gt;' + st.fr.limitDays + '일)</span>';
+    }
+    return '<span class="fb-sym" aria-hidden="true">●</span> <span class="fb-txt">정상 · ' + esc(d) + '</span>';
+  }
+  function freshBadgeSpanHtml(id, dateStr, kind, opts) {
+    opts = opts || {};
+    var st = freshState(dateStr, kind, opts);
+    return '<span class="fresh-badge"' + (id ? ' id="' + esc(id) + '"' : '') + ' data-state="' + st.state + '">' +
+      freshBadgeHtml(dateStr, kind, opts) + '</span>';
+  }
+  function setFreshBadge(el, dateStr, kind, opts) {
+    if (!el) return null;
+    opts = opts || {};
+    var st = freshState(dateStr, kind, opts);
+    el.setAttribute('data-state', st.state);
+    el.innerHTML = freshBadgeHtml(dateStr, kind, opts);
+    el.setAttribute('title', opts.title || ('기준일 ' + (dateStr || '—') + (st.state === 'ok' ? ' · 정상' : (st.state === 'waiting' ? ' · 대기(N/E)' : ' · stale'))));
+    return st;
+  }
+  function setFreshBadgeById(id, dateStr, kind, opts) {
+    return setFreshBadge(document.getElementById(id), dateStr, kind, opts);
+  }
+
+  // Δ 칩 모델 — text에는 +/- 부호를 쓰지 않는다. kind='info'면 방향·유리함 칩이 아닌 보조 정보 칩(info-chip).
+  function deltaChipSet(el, model, kind) {
+    if (!el) return;
+    model = model || {};
+    el.className = (kind === 'info') ? 'info-chip' : 'delta-chip';
+    el.setAttribute('data-dir', model.dir || 'none');
+    el.setAttribute('data-tone', model.tone || 'neutral');
+    el.textContent = model.text || '—';
+  }
+  // 원·달러 환율처럼 '하락 = 달러 매수에 유리'인 % 변화 → '▼ 0.34% · 유리'
+  function deltaChipRate(pct) {
+    if (pct == null || !isFinite(pct)) return { dir: 'none', tone: 'neutral', text: '○ 대기(N/E)' };
+    var dir = pct < -0.005 ? 'down' : (pct > 0.005 ? 'up' : 'flat');
+    var tone = dir === 'down' ? 'favor' : (dir === 'up' ? 'unfavor' : 'neutral');
+    var label = dir === 'down' ? '유리' : (dir === 'up' ? '불리' : '중립');
+    var arrow = dir === 'down' ? '▼' : (dir === 'up' ? '▲' : '─');
+    return { dir: dir, tone: tone, text: arrow + ' ' + Math.abs(pct).toFixed(2) + '% · ' + label };
+  }
+  // 점수 변화(점수 상승 = 달러 매수에 유리) → '▲ 1.44p · 유리' / '▼ 1.37p · 매수 매력↓'
+  function deltaChipScore(delta) {
+    if (delta == null || !isFinite(delta)) return { dir: 'none', tone: 'neutral', text: '○ 대기(N/E)' };
+    var dir = delta < -0.005 ? 'down' : (delta > 0.005 ? 'up' : 'flat');
+    var tone = dir === 'up' ? 'favor' : (dir === 'down' ? 'unfavor' : 'neutral');
+    var label = dir === 'up' ? '유리' : (dir === 'down' ? '매수 매력↓' : '중립');
+    var arrow = dir === 'down' ? '▼' : (dir === 'up' ? '▲' : '─');
+    return { dir: dir, tone: tone, text: arrow + ' ' + Math.abs(delta).toFixed(2) + 'p · ' + label };
+  }
+  // 1Y 평균 대비처럼 큰 값에 부호(-6.64%)를 쓰는 카드 — 화살표 없이 '평균 하회 · 유리'
+  function deltaChipVsAvg(devPct) {
+    if (devPct == null || !isFinite(devPct)) return { dir: 'none', tone: 'neutral', text: '○ 대기(N/E)' };
+    var dir = devPct < -0.005 ? 'down' : (devPct > 0.005 ? 'up' : 'flat');
+    var tone = dir === 'down' ? 'favor' : (dir === 'up' ? 'unfavor' : 'neutral');
+    var label = dir === 'down' ? '평균 하회 · 유리' : (dir === 'up' ? '평균 상회 · 불리' : '평균 일치 · 중립');
+    return { dir: dir, tone: tone, text: label };
+  }
+
+  // ------------------------------------------------------------ 상단 고정 요약 바
+  function uxUsdStats() {
+    var usd = (state.series && state.series.USDKRW) || [];
+    var last = lastPoint(usd);
+    var prev = null;
+    for (var i = usd.length - 1; i >= 0; i--) {
+      if (usd[i].v != null && last && usd[i].d < last.d) { prev = usd[i]; break; }
+    }
+    var chg = (last && prev && prev.v) ? (last.v / prev.v - 1) * 100 : null;
+    return { last: last, prev: prev, chg: chg };
+  }
+  function summaryModel() {
+    var u = uxUsdStats();
+    var fq = fourqModel();
+    var sel = v5SelectionSummary();
+    var score = fq.total != null ? Number(fq.total) : null;
+    var grade = fq.grade || null;
+    var date = sel.date || (state.report && state.report.as_of_date) || null;
+    return { rate: u.last ? u.last.v : null, chg: u.chg, score: score, grade: grade, date: date, confirmed: !!sel.confirmed, hasV5: !!fq.hasV5 };
+  }
+  function renderSummaryBar() {
+    var m = summaryModel();
+    var rateEl = $('#sbRate'), scoreEl = $('#sbScore'), chgEl = $('#sbChange'), gradeEl = $('#sbGrade'), dateEl = $('#sbDate'), scoreKEl = $('#sbScoreK');
+    if (rateEl) rateEl.textContent = m.rate != null ? (nf2.format(m.rate) + '원') : '—';
+    if (scoreKEl) scoreKEl.textContent = m.hasV5 ? 'v5' : 'v4';
+    if (scoreEl) scoreEl.textContent = m.score != null ? (num(m.score, 2) + '점') : '—';
+    if (chgEl) {
+      chgEl.textContent = m.chg != null ? signedPct(m.chg) : '—';
+      chgEl.className = 'sb-v ' + (m.chg == null ? '' : (m.chg > 0 ? 'pos' : (m.chg < 0 ? 'neg' : '')));
+    }
+    if (gradeEl) gradeEl.textContent = m.grade || '—';
+    if (dateEl) dateEl.textContent = m.date || '—';
+    var meta = $('#tabAuxMeta');
+    if (meta) {
+      meta.textContent = (m.date ? ((m.confirmed ? '확정 기준일 ' : '기준일 ') + m.date) : '기준일 —') + ' · ' + (m.hasV5 ? 'v5 운영 기본' : 'v4 기준');
+    }
+  }
+
+  // ------------------------------------------------------------ 지금 판단 Hero
+  function heroModel() {
+    var fq = fourqModel();
+    var total = fq.total != null ? Number(fq.total) : null;
+    var grade = fq.grade || null;
+    var action = (fq.action && fq.action !== grade) ? fq.action : (FOURQ_ACTION_HINT[grade] || fq.action || '');
+    var delta = (fq.prev && fq.prev.hasPrev && fq.prev.delta != null) ? Number(fq.prev.delta) : null;
+    var bandIdx = -1;
+    if (total != null) {
+      for (var i = 0; i < HERO_BANDS.length; i++) {
+        var b = HERO_BANDS[i];
+        if (total >= b.from && (total < b.to || (i === HERO_BANDS.length - 1 && total <= b.to))) { bandIdx = i; break; }
+      }
+      if (bandIdx < 0) bandIdx = total < 0 ? 0 : HERO_BANDS.length - 1;
+    }
+    var u = uxUsdStats();
+    var t0 = firstTranche();
+    var target = t0 && t0.target_rate != null && isFinite(Number(t0.target_rate)) ? Number(t0.target_rate) : null;
+    var rate = fq.rate != null ? Number(fq.rate) : (u.last ? u.last.v : null);
+    return {
+      fq: fq, total: total, grade: grade, action: action, delta: delta, bandIdx: bandIdx,
+      target: target, rate: rate, date: fq.date || null
+    };
+  }
+  function heroGaugeHtml(total, bandIdx) {
+    var active = bandIdx >= 0 ? HERO_BANDS[bandIdx] : null;
+    var segs = HERO_BANDS.map(function (b, i) {
+      var on = i === bandIdx;
+      return '<span class="gauge-seg' + (on ? ' is-active' : ' is-dim') + '" style="left:' + b.from + '%;width:' + (b.to - b.from) + '%"></span>';
+    }).join('');
+    var edges = [], seen = {};
+    HERO_BANDS.forEach(function (b) { edges.push(b.from); edges.push(b.to); });
+    var nums = edges.filter(function (v) { if (seen[v]) return false; seen[v] = true; return true; })
+      .sort(function (a, b) { return a - b; })
+      .map(function (v) {
+        var isEdge = !!(active && (v === active.from || v === active.to));
+        var cls = 'gauge-num' + (isEdge ? ' is-active' : ' is-dim') + (v === 0 ? ' is-first' : (v === 100 ? ' is-last' : ''));
+        return '<span class="' + cls + '" data-edge="' + v + '" style="left:' + v + '%">' + v + '</span>';
+      }).join('');
+    var bands = HERO_BANDS.map(function (b, i) {
+      var mid = (b.from + b.to) / 2;
+      var on = i === bandIdx;
+      return '<span class="gauge-band' + (on ? ' is-active' : ' is-dim') + '" style="left:' + mid + '%">' +
+        esc(b.label) + (on ? ' <span class="gauge-band-range">(' + b.from + '~' + b.to + ')</span>' : '') + '</span>';
+    }).join('');
+    var pin = total != null ? '<span class="gauge-pin" style="left:' + clamp(total, 0, 100).toFixed(2) + '%"></span>' : '';
+    return '<div class="gauge-track">' + segs + pin + '</div>' +
+      '<div class="gauge-nums">' + nums + '</div>' +
+      '<div class="gauge-bands">' + bands + '</div>';
+  }
+  function heroEvidenceHtml(hm) {
+    var fq = hm.fq;
+    if (!fq.cats || !fq.cats.length) {
+      return '<div class="fourq-fallback">v5 평가 스냅샷이 없어 요인별 근거 수치를 표시할 수 없습니다.</div>';
+    }
+    var rows = fq.cats.map(function (c) {
+      var pct = fourqCatPct(c);
+      var tone = pct == null ? 'is-low' : (pct >= 80 ? 'is-high' : (pct >= 50 ? 'is-mid' : 'is-low'));
+      return '<div class="hero-ev-row" data-code="' + esc(c.code) + '">' +
+        '<span class="hero-ev-name">' + esc(c.code + '. ' + (FOURQ_CAT_LABEL[c.code] || c.name || '')) + '</span>' +
+        '<span class="hero-ev-bar"><i class="' + tone + '" style="width:' + (pct == null ? 0 : clamp(pct, 0, 100)).toFixed(1) + '%"></i></span>' +
+        '<span class="hero-ev-val">' + (c.score != null ? num(c.score, 2) : '—') + ' / ' + (c.max != null ? num(c.max, 0) : '—') + '점' +
+        (pct != null ? ' (' + num(pct, 0) + '%)' : '') + '</span></div>';
+    }).join('');
+    var bits = [];
+    if (fq.dev1y != null) bits.push('1Y 평균 대비 ' + signedPct(fq.dev1y));
+    if (fq.pct10y != null) bits.push('원·달러 10Y 백분위 ' + num(fq.pct10y, 1) + '%');
+    if (fq.pct1y != null) bits.push('1Y 백분위 ' + num(fq.pct1y, 1) + '%');
+    if (fq.v5 && fq.v5.coverage != null) bits.push('v5 포괄률 ' + num(fq.v5.coverage, 0) + '%');
+    if (fq.v4 && fq.v4.total != null) bits.push('v4 참고 ' + num(fq.v4.total, 2) + '점' + (fq.v4.coverage != null ? ' (' + num(fq.v4.coverage, 0) + '%)' : ''));
+    return '<div class="hero-ev-grid">' + rows + '</div>' +
+      (bits.length ? '<p class="hero-ev-note">' + esc(bits.join(' · ')) + '</p>' : '');
+  }
+  function renderHero() {
+    var card = $('#heroCard');
+    if (!card) return;
+    var hm = heroModel();
+    var fresh = $('#heroFresh');
+    if (fresh) {
+      if (hm.total == null) setFreshBadge(fresh, null, 'daily', { waiting: true, reason: 'v5 미연동', missingText: 'N/E' });
+      else setFreshBadge(fresh, hm.date, 'daily');
+    }
+    var head = $('#heroHeadline');
+    if (head) {
+      head.textContent = hm.total == null
+        ? '판단 데이터를 불러오는 중…'
+        : ('분할 환전 ' + (hm.action || '관망') + ' · ' + (hm.grade || '—') + ' 국면');
+    }
+    var sub = $('#heroSub');
+    if (sub) {
+      if (hm.target != null && hm.rate != null) {
+        var diff = hm.rate - hm.target;
+        sub.textContent = diff > 0.004
+          ? ('1차 목표(' + nf2.format(hm.target) + '원)까지 ' + nf2.format(diff) + '원 남았어요.')
+          : ('1차 목표(' + nf2.format(hm.target) + '원) 도달 — 현재 ' + nf2.format(hm.rate) + '원');
+      } else {
+        sub.textContent = hm.target != null ? ('1차 목표 ' + nf2.format(hm.target) + '원') : '1차 목표 정보 없음';
+      }
+    }
+    var scoreEl = $('#heroScore');
+    if (scoreEl) scoreEl.textContent = hm.total != null ? num(hm.total, 2) : '—';
+    var gradeEl = $('#heroGrade');
+    if (gradeEl) gradeEl.textContent = hm.grade || '—';
+    deltaChipSet($('#heroDelta'), hm.delta != null ? deltaChipScore(hm.delta) : { dir: 'none', tone: 'neutral', text: '○ 비교 대기(N/E)' }, hm.delta != null ? 'delta' : 'info');
+    var gauge = $('#heroGauge');
+    if (gauge) {
+      gauge.innerHTML = heroGaugeHtml(hm.total, hm.bandIdx);
+      gauge.setAttribute('aria-label', (hm.total != null && hm.bandIdx >= 0)
+        ? ('점수 ' + num(hm.total, 2) + ' / 100 · 현재 구간 ' + HERO_BANDS[hm.bandIdx].label + ' (' + HERO_BANDS[hm.bandIdx].from + '~' + HERO_BANDS[hm.bandIdx].to + ') · 경계 0·30·45·60·75·100')
+        : '점수 게이지');
+    }
+    var note = $('#heroGaugeNote');
+    if (note) {
+      note.textContent = (hm.total != null && hm.bandIdx >= 0)
+        ? ('현재 구간 ' + HERO_BANDS[hm.bandIdx].label + ' (' + HERO_BANDS[hm.bandIdx].from + '~' + HERO_BANDS[hm.bandIdx].to + ') · ' + num(hm.total, 2) + '점')
+        : '현재 구간 —';
+    }
+    var ev = $('#heroEvidence');
+    if (ev) ev.innerHTML = heroEvidenceHtml(hm);
+  }
+  function heroEvidenceSetOpen(open) {
+    var btn = $('#heroEvidenceToggle'), body = $('#heroEvidence');
+    if (!btn || !body) return;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? '▼ 근거 접기' : '▶ 근거 수치 보기';
+    body.hidden = !open;
+  }
+
+  // ------------------------------------------------------------ 2×2 한눈에 보기 카드
+  function renderGlance() {
+    var u = uxUsdStats();
+    var last = u.last, prev = u.prev;
+
+    // 1) USD/KRW (일별)
+    var fxState = setFreshBadgeById('factFxFresh', last ? last.d : null, 'daily', last ? {} : { waiting: true, reason: '관측값 없음' });
+    var fxVal = $('#factFxValue');
+    if (fxVal) fxVal.innerHTML = last ? (esc(nf2.format(last.v)) + '<span class="unit">원</span>') : '—';
+    deltaChipSet($('#factFxDelta'), deltaChipRate(u.chg), u.chg != null ? 'delta' : 'info');
+    var fxSub = $('#factFxSub');
+    if (fxSub) fxSub.textContent = (last && prev) ? ('전일 ' + nf2.format(prev.v) + '원') : (last ? (last.d + ' 고시') : '관측값 없음');
+    var fxCard = $('#factFx');
+    if (fxCard) { fxCard.setAttribute('data-fresh', fxState ? fxState.state : 'ok'); fxCard.setAttribute('data-waiting', fxState && fxState.state !== 'ok' ? '1' : '0'); }
+
+    // 2) 1Y 평균 대비 — 큰 값은 부호(-6.64%), 칩은 화살표 없는 '평균 하회 · 유리'
+    var fq = fourqModel();
+    var snap = (state.v5 && state.v5.payload) || null;
+    var avg1y = null;
+    if (snap && snap.evaluation && snap.evaluation.period_averages) {
+      snap.evaluation.period_averages.forEach(function (pa) {
+        if (pa && pa.label === '1Y' && pa.average != null && isFinite(Number(pa.average))) avg1y = Number(pa.average);
+      });
+    }
+    if (avg1y == null) {
+      var w1y = (state.rolling && state.rolling.USDKRW && state.rolling.USDKRW['1Y']) || null;
+      if (w1y && w1y.mean != null && isFinite(Number(w1y.mean))) avg1y = Number(w1y.mean);
+    }
+    var dev = fq.dev1y;
+    if (dev == null && last && avg1y) dev = (last.v / avg1y - 1) * 100;
+    var devDate = fq.date || (last ? last.d : null);
+    var devState = setFreshBadgeById('factDev1yFresh', devDate, 'daily', dev == null ? { waiting: true, reason: '1Y 괴리 없음' } : {});
+    var devVal = $('#factDev1yValue');
+    if (devVal) devVal.textContent = dev != null ? signedPct(dev) : '—';
+    deltaChipSet($('#factDev1yDelta'), deltaChipVsAvg(dev), dev != null ? 'delta' : 'info');
+    var devSub = $('#factDev1ySub');
+    if (devSub) devSub.textContent = avg1y != null ? ('평균 ' + nf2.format(avg1y) + '원') : '평균 —';
+    var devCard = $('#factDev1y');
+    if (devCard) { devCard.setAttribute('data-fresh', devState ? devState.state : 'ok'); devCard.setAttribute('data-waiting', devState && devState.state !== 'ok' ? '1' : '0'); }
+
+    // 3) 한국 REER (월간)
+    var p = state.payload || {};
+    var reer = p.reer_analysis || null;
+    var reerDate = reer && reer.as_of ? reer.as_of : null;
+    var reerState = setFreshBadgeById('factReerFresh', reerDate, 'monthly', (reer && reer.latest != null) ? {} : { waiting: true, reason: 'REER 없음' });
+    var reerVal = $('#factReerValue');
+    if (reerVal) reerVal.textContent = (reer && reer.latest != null) ? num(reer.latest, 2) : '—';
+    var reerPct = (reer && reer.percentile_10y != null && isFinite(Number(reer.percentile_10y))) ? Number(reer.percentile_10y) : null;
+    var reerChip;
+    if (reerPct == null) {
+      reerChip = { dir: 'none', tone: 'neutral', text: '○ 대기(N/E)' };
+    } else {
+      var rTone = reerPct >= 80 ? 'favor' : (reerPct < 20 ? 'unfavor' : 'neutral');
+      var rLabel = reerPct >= 80 ? '유리' : (reerPct < 20 ? '불리' : '중립');
+      reerChip = { dir: reerPct >= 80 ? 'up' : (reerPct < 20 ? 'down' : 'flat'), tone: rTone, text: '10Y ' + num(reerPct, 1) + '% · ' + rLabel };
+    }
+    deltaChipSet($('#factReerDelta'), reerChip, 'info');
+    var reerSub = $('#factReerSub');
+    if (reerSub) {
+      var rf = reerDate ? dashFreshness(reerDate, 'monthly') : null;
+      reerSub.textContent = reer
+        ? ((reer.band || '—') + (rf && rf.ageDays != null ? ' · 상한 ' + rf.limitDays + '일 내 (' + rf.ageDays + '일 경과)' : ''))
+        : '관측값 없음';
+    }
+    var reerCard = $('#factReer');
+    if (reerCard) { reerCard.setAttribute('data-fresh', reerState ? reerState.state : 'ok'); reerCard.setAttribute('data-waiting', reerState && reerState.state !== 'ok' ? '1' : '0'); }
+
+    // 4) 금·은 비율 10Y — 대기(N/E) 상태에서는 마지막 성공값 + '이전값' 배지 + 기준일/대기 사유
+    renderGsrFact();
+  }
+
+  function renderGsrFact() {
+    var freshEl = $('#factGsrFresh'), valEl = $('#factGsrValue'), chipEl = $('#factGsrDelta'), subEl = $('#factGsrSub'), cardEl = $('#factGsr');
+    if (!freshEl || !valEl || !chipEl || !subEl) return;
+    var m = null;
+    try { m = v5Model(); } catch (e) { m = null; }
+    var g = m && m.gsr ? m.gsr : null;
+    function mark(st, waiting) {
+      if (cardEl) {
+        cardEl.setAttribute('data-fresh', st ? st.state : 'ok');
+        cardEl.setAttribute('data-waiting', waiting ? '1' : '0');
+      }
+    }
+    if (!g || (g.stats10 == null && g.value == null)) {
+      var w0 = setFreshBadge(freshEl, null, 'daily', { waiting: true, reason: 'v5 미연동', missingText: 'N/E' });
+      mark(w0, true);
+      valEl.textContent = '—';
+      deltaChipSet(chipEl, { dir: 'none', tone: 'neutral', text: '○ 대기(N/E)' }, 'info');
+      subEl.textContent = '금·은 비율 10Y 백분위를 읽지 못했습니다.';
+      return;
+    }
+    var s10 = g.stats10 || {};
+    var pct = (s10.percentile != null && isFinite(Number(s10.percentile))) ? Number(s10.percentile) : null;
+    var pctDate = s10.date || g.date || null;
+    // 마지막 성공값: 최신 파생 GSR_PERCENTILE_10Y → 없으면 스냅샷의 10Y 백분위
+    var L = (state.v5 && state.v5.latest) ? state.v5.latest.GSR_PERCENTILE_10Y : null;
+    var lastOk = null;
+    if (L && L.v != null && isFinite(Number(L.v))) lastOk = { v: Number(L.v), date: L.d || null };
+    if (!lastOk && pct != null) lastOk = { v: pct, date: pctDate };
+    var fr = dashFreshness(pct != null ? pctDate : (lastOk ? lastOk.date : null), 'daily');
+    var waiting = pct == null || fr.missing || fr.stale;
+
+    if (!waiting) {
+      var stOk = setFreshBadge(freshEl, pctDate, 'daily');
+      mark(stOk, false);
+      valEl.textContent = num(pct, 1) + '%';
+      deltaChipSet(chipEl, { dir: 'flat', tone: 'neutral', text: '비율 ' + num(g.value, 2) + (s10.zscore != null ? ' · Z ' + num(s10.zscore, 2) : '') }, 'info');
+      subEl.textContent = (s10.mean != null ? '10Y 평균 ' + num(s10.mean, 2) : '10Y 통계') + (pctDate ? ' · 기준일 ' + pctDate : '');
+      return;
+    }
+
+    // 대기 상태 — 빈 공간 대신 마지막 성공값 + 눈에 띄는 '이전값' 배지 + 기준일/대기 사유
+    var reason;
+    if (pct != null) {
+      var stStale = setFreshBadge(freshEl, pctDate, 'daily');
+      mark(stStale, true);
+      reason = '지연 ' + fr.ageDays + '일';
+    } else {
+      var lfr = lastOk && lastOk.date ? dashFreshness(lastOk.date, 'daily') : null;
+      reason = (lfr && lfr.ageDays != null && lfr.ageDays > 0) ? ('지연 ' + lfr.ageDays + '일') : '10Y 백분위 미생성';
+      var stWait = setFreshBadge(freshEl, lastOk ? lastOk.date : null, 'daily', { waiting: true, reason: reason, missingText: 'N/E', title: '금·은 비율 10Y 대기 — ' + reason });
+      mark(stWait, true);
+    }
+    if (lastOk) {
+      valEl.innerHTML = '<span class="fact-prev-v">' + esc(num(lastOk.v, 1) + '%') + '</span> <span class="prev-badge">이전값</span>';
+      deltaChipSet(chipEl, { dir: 'flat', tone: 'neutral', text: '마지막 성공 · ' + uxMmDd(lastOk.date) }, 'info');
+      subEl.textContent = '비율 ' + num(g.value, 2) + ' · ' + reason + ' 대기';
+    } else {
+      valEl.textContent = '—';
+      deltaChipSet(chipEl, { dir: 'none', tone: 'neutral', text: '○ 대기(N/E)' }, 'info');
+      subEl.textContent = reason + (g.value != null ? ' · 비율 ' + num(g.value, 2) : '');
+    }
+  }
+
+  function initHero() {
+    heroEvidenceSetOpen(false);
+    var btn = $('#heroEvidenceToggle');
+    if (btn) btn.addEventListener('click', function () {
+      heroEvidenceSetOpen(btn.getAttribute('aria-expanded') !== 'true');
+    });
+    renderHero();
+    renderGlance();
+    renderSummaryBar();
   }
   function renderBanner() {
     var p = state.payload || {};
@@ -5405,10 +6205,11 @@
     }).join('');
   }
 
-  function kpiCard(label, valueHtml, subHtml, rows, badgeHtml, meterPct, extraHtml, helpKey) {
+  function kpiCard(label, valueHtml, subHtml, rows, badgeHtml, meterPct, extraHtml, helpKey, fresh) {
     var helpBtn = helpKey ? helpButtonHtml(helpKey, 'help-' + helpKey) : '';
     var helpBox = helpKey ? '<div class="help-box" id="help-' + helpKey + '" hidden>' + helpBoxHtml(helpKey) + '</div>' : '';
-    var html = '<div class="kpi">' + helpBtn + '<div class="kpi-label">' + esc(label) + '</div>' +
+    var freshHtml = fresh ? freshBadgeSpanHtml(fresh.id || null, fresh.date, fresh.kind || 'daily', fresh.opts || {}) : '';
+    var html = '<div class="kpi">' + helpBtn + '<div class="kpi-label">' + esc(label) + '</div>' + freshHtml +
       '<div class="kpi-value">' + valueHtml + '</div>';
     if (subHtml) html += '<div class="kpi-sub">' + subHtml + '</div>';
     if (badgeHtml) html += '<div style="margin-top:8px">' + badgeHtml + '</div>';
@@ -5444,7 +6245,8 @@
     outFx.push(kpiCard('원·달러 환율',
       (last ? nf2.format(last.v) : '—') + '<span class="unit">원</span>',
       last ? (last.d + ' 고시' + (chg != null ? ' · 전일 ' + signedPct(chg) : '')) : '관측값 없음',
-      rows1, null, null, null, 'fx'));
+      rows1, null, null, null, 'fx',
+      { id: 'kpiFreshFx', date: last ? last.d : null, kind: 'daily', opts: last ? {} : { waiting: true, reason: '관측값 없음' } }));
 
     // 2. 매력도 점수 — v5 운영 기본(대표) 점수, v5 스냅샷이 없으면 v4 보고서 점수로 폴백
     var sc = p.score || {};
@@ -5461,7 +6263,8 @@
         v5sub,
         [['1차 매수 목표', tgt ? nf2.format(tgt) + '원' : '—'],
          ['현재가와 목표 차이', dist != null ? signedPct(dist) : '—', dist != null && dist > 0 ? 'neg' : '']],
-        null, v5s.total != null ? v5s.total : null, null, 'score'));
+        null, v5s.total != null ? v5s.total : null, null, 'score',
+        { id: 'kpiFreshScore', date: v5SelectionSummary().date || (state.report && state.report.as_of_date) || null, kind: 'daily', opts: v5s.total != null ? {} : { waiting: true, reason: 'v5 미연동' } }));
     } else {
       var total = sc.total != null ? sc.total : (state.report && state.report.score);
       var badge = sc.grade ? '<span class="badge">' + esc(sc.grade) + (sc.grade_action ? ' · ' + esc(sc.grade_action) : '') + '</span>' : '';
@@ -5470,7 +6273,8 @@
         '5요인 가중 점수 · 포괄률 ' + (sc.coverage_pct != null ? num(sc.coverage_pct, 0) + '%' : (state.report && state.report.coverage_pct != null ? num(state.report.coverage_pct, 0) + '%' : '—')),
         [['1차 매수 목표', tgt ? nf2.format(tgt) + '원' : '—'],
          ['현재가와 목표 차이', dist != null ? signedPct(dist) : '—', dist != null && dist > 0 ? 'neg' : '']],
-        badge, total != null ? total : null, null, 'score'));
+        badge, total != null ? total : null, null, 'score',
+        { id: 'kpiFreshScore', date: (state.report && state.report.as_of_date) || null, kind: 'daily', opts: total != null ? {} : { waiting: true, reason: '점수 없음' } }));
     }
 
     // 3. 금
@@ -5482,7 +6286,8 @@
       dg.date ? dg.date + ' 종가' + (dg.change_pct != null ? ' · 전일 ' + signedPct(dg.change_pct) : '') : '시세 없음',
       [['김치 프리미엄', pm.pct != null ? signedPct(pm.pct) : '—', toneClass(pm.pct)],
        ['1M 평균', pm.avg_1m != null ? signedPct(pm.avg_1m) : '—', toneClass(pm.avg_1m)],
-       ['1Y 평균', pm.avg_1y != null ? signedPct(pm.avg_1y) : '—', toneClass(pm.avg_1y)]], null, null, null, 'gold'));
+       ['1Y 평균', pm.avg_1y != null ? signedPct(pm.avg_1y) : '—', toneClass(pm.avg_1y)]], null, null, null, 'gold',
+      { id: 'kpiFreshGold', date: dg.date || null, kind: 'daily', opts: dg.krw_per_g != null ? {} : { waiting: true, reason: '시세 없음' } }));
 
     // 4. 심리 (VIX · 수급) + VIX 5단계 구간
     var vixRows = state.series.VIXCLS || [];
@@ -5515,7 +6320,8 @@
       [['VIX 10년 백분위', vixCheck && vixCheck.data.vix_percentile_10y != null ? num(vixCheck.data.vix_percentile_10y, 0) + '%' : '—'],
        ['외국인 63일 누적', flowVal != null ? (flowVal > 0 ? '+' : '') + nfInt.format(Math.round(flowVal)) + '억원' : '—', toneClass(flowVal)],
        ['시가총액 대비', flowRatio != null ? signedPct(flowRatio) : '—', toneClass(flowRatio)]],
-      null, null, vixGuide, 'vix'));
+      null, null, vixGuide, 'vix',
+      { id: 'kpiFreshVix', date: vixLast ? vixLast.d : (flowLive ? flowLive.d : null), kind: 'daily', opts: vixVal != null ? {} : { waiting: true, reason: 'VIX 없음' } }));
     // 5. 한·미 M2 (YoY) — 한국·미국·Gap 세 지표를 함께
     var m2 = m2Metrics();
     var m2Pair = '<span class="kpi-pair">' +
@@ -5529,7 +6335,8 @@
       m2Pair, m2sub,
       [['Gap (한−미)', signedPp(m2.gap), toneClass(m2.gap)],
        ['Gap 10Y 백분위', m2.pct10y != null ? num(m2.pct10y, 0) + '%' : '—'],
-       ['전월 대비 Gap', signedPp(m2.gapChange), toneClass(m2.gapChange)]], null, null, null, 'm2'));
+       ['전월 대비 Gap', signedPp(m2.gapChange), toneClass(m2.gapChange)]], null, null, null, 'm2',
+      { id: 'kpiFreshM2', date: m2.gapMonth ? (m2.gapMonth + '-01') : null, kind: 'monthly', opts: m2.gap != null ? {} : { waiting: true, reason: 'M2 없음' } }));
 
     var fxEl = $('#kpiGrid');
     if (fxEl) fxEl.innerHTML = outFx.join('');
@@ -5550,6 +6357,7 @@
     if (canvas) canvas.style.display = '';
     var box = document.querySelector('[data-empty="' + canvasId + '"]');
     if (box) box.hidden = true;
+    if (canvas && canvas.parentNode && canvas.parentNode.classList) canvas.parentNode.classList.remove('is-loading');
   }
   function destroyChart(key) {
     if (state.charts[key]) { state.charts[key].destroy(); delete state.charts[key]; }
@@ -5893,8 +6701,68 @@
     }
   };
 
+  // 차트 툴팁 위쪽 고정 — 현재값 배지·X/Y 알약과 겹치지 않도록 툴팁을 차트영역 상단 중앙에 고정한다.
+  function ensureTopTooltipPositioner() {
+    try {
+      if (typeof Chart === 'undefined' || !Chart.Tooltip || !Chart.Tooltip.positioners) return false;
+      if (Chart.Tooltip.positioners.topAnchor) return true;
+      Chart.Tooltip.positioners.topAnchor = function (elements, eventPosition) {
+        var chart = this && this.chart ? this.chart : null;
+        var area = (chart && chart.chartArea) ? chart.chartArea : { top: 0, left: 0, right: 0, bottom: 0 };
+        var ex = (eventPosition && isFinite(eventPosition.x)) ? eventPosition.x : ((area.left + area.right) / 2);
+        var half = (this && isFinite(this.width) && this.width > 0) ? this.width / 2 : 90;
+        var x = clamp(ex, area.left + half + 2, Math.max(area.left + half + 2, area.right - half - 2));
+        return { x: x, y: area.top, xAlign: 'center', yAlign: 'top' };
+      };
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // 기준선 직접 표기 — _baseline 표시가 있는 참조선 데이터셋(평균·1차 목표 등)의 이름·값을 선 위에 직접 그린다.
+  var baselineLabelPlugin = {
+    id: 'baselineLabels',
+    afterDatasetsDraw: function (chart) {
+      var opts = chart.options.plugins && chart.options.plugins.baselineLabels;
+      if (opts && opts.enabled === false) return;
+      var area = chart.chartArea;
+      if (!area) return;
+      var ctx = chart.ctx;
+      var dsets = (chart.data && chart.data.datasets) || [];
+      var font = chartBadgeFont(10.5);
+      var pillH = 17;
+      var used = [];
+      dsets.forEach(function (ds, i) {
+        if (!ds || !ds._baseline) return;
+        if (typeof chart.isDatasetVisible === 'function' && !chart.isDatasetVisible(i)) return;
+        var meta = chart.getDatasetMeta(i);
+        var els = (meta && meta.data) || [];
+        var yEl = null;
+        for (var k = els.length - 1; k >= 0; k--) {
+          if (els[k] && isFinite(els[k].y)) { yEl = els[k]; break; }
+        }
+        if (!yEl) return;
+        var label = ds._baselineLabel || String(ds.label || '').replace(/\s+[\d,.]+$/, '');
+        if (!label) return;
+        var x = area.left + 3;
+        var y = clamp(yEl.y - pillH / 2, area.top + 1, Math.max(area.top + 1, area.bottom - pillH - 1));
+        for (var g = 0; g < used.length; g++) {
+          if (Math.abs(used[g] - y) < pillH + 2) y = used[g] + (used[g] <= y ? (pillH + 2) : -(pillH + 2));
+        }
+        y = clamp(y, area.top + 1, Math.max(area.top + 1, area.bottom - pillH - 1));
+        used.push(y);
+        var bg = ds.borderColor || '#1d4ed8';
+        chartDrawPill(ctx, label, {
+          x: x, y: y, font: font, h: pillH, bg: bg, fg: chartContrastText(bg),
+          border: (chart.options.plugins && chart.options.plugins.crosshair && chart.options.plugins.crosshair.ring) || '#fff'
+        });
+      });
+    }
+  };
+
   function tooltipConfig(t) {
+    ensureTopTooltipPositioner();
     return {
+      position: 'topAnchor',
       backgroundColor: t.tooltipBg,
       titleColor: t.tooltipText,
       bodyColor: t.tooltipText,
@@ -5995,7 +6863,8 @@
           }
         },
         tooltip: tooltipConfig(t),
-        crosshair: { color: t.crosshair, ring: t.panel }
+        crosshair: { color: t.crosshair, ring: t.panel },
+        baselineLabels: { enabled: true }
       },
       scales: opts.scales || {}
     };
@@ -6053,10 +6922,12 @@
       { label: 'MA120 (6개월)', data: take(ma120), borderColor: t.ma3, borderWidth: 1.4, pointRadius: 0, pointHoverRadius: 4, pointBorderColor: t.panel, tension: .2, unit: 'krw2', _colorKey: 'ma3', _line: true, order: 4 }
     ];
     if (ma1y) {
-      datasets.push({ label: '1년 평균 ' + nf2.format(ma1y), data: labels.map(function () { return ma1y; }), borderColor: t.muted, borderWidth: 1.2, borderDash: [5, 4], pointRadius: 0, pointHoverRadius: 0, unit: 'krw2', _colorKey: 'muted', _line: true, order: 5 });
+      var avgLabel = '1년 평균 ' + nf2.format(ma1y);
+      datasets.push({ label: avgLabel, data: labels.map(function () { return ma1y; }), borderColor: t.muted, borderWidth: 1.2, borderDash: [5, 4], pointRadius: 0, pointHoverRadius: 0, unit: 'krw2', _colorKey: 'muted', _line: true, _baseline: true, _baselineLabel: avgLabel, order: 5 });
     }
     if (target) {
-      datasets.push({ label: '1차 매수 목표 ' + nf2.format(target), data: labels.map(function () { return target; }), borderColor: t.target, borderWidth: 1.4, borderDash: [2, 3], pointRadius: 0, pointHoverRadius: 0, unit: 'krw2', _colorKey: 'target', _line: true, order: 6 });
+      var targetLabel = '1차 매수 목표 ' + nf2.format(target);
+      datasets.push({ label: targetLabel, data: labels.map(function () { return target; }), borderColor: t.target, borderWidth: 1.4, borderDash: [2, 3], pointRadius: 0, pointHoverRadius: 0, unit: 'krw2', _colorKey: 'target', _line: true, _baseline: true, _baselineLabel: targetLabel, order: 6 });
     }
 
     destroyChart('chartFx');
@@ -7567,14 +8438,14 @@
           rowsHtml += '<div class="v5-cx-row"><i class="' + esc(s.cls) + '"></i><span>' + esc(s.label) + '</span><b>' + esc(s.fmt(v)) + '</b></div>';
         });
         var yText = primaryHit.fmt(primaryHit.map[d]);
-        var placeBelow = pyPx < 78;
         activeBox.innerHTML =
           '<div class="v5-cx-line v5-cx-v" style="left:' + (xUnit / W * 100).toFixed(3) + '%"></div>' +
           '<div class="v5-cx-line v5-cx-h" style="top:' + (pyUnit / H * 100).toFixed(3) + '%"></div>' +
           dots +
           '<div class="v5-cx-pill v5-cx-xpill" style="left:' + xPx.toFixed(1) + 'px">' + esc(d) + '</div>' +
           '<div class="v5-cx-pill v5-cx-ypill" style="top:' + clamp(pyPx - 9, 2, Math.max(2, stH - 20)).toFixed(1) + 'px">' + esc(yText) + '</div>' +
-          '<div class="v5-cx-tip' + (placeBelow ? ' below' : '') + '" style="left:' + xPx.toFixed(1) + 'px;top:' + (placeBelow ? (pyPx + 12) : (pyPx - 8)).toFixed(1) + 'px">' +
+          // 툴팁은 항상 차트 상단 고정(현재값 배지·축 라벨과 겹치지 않도록).
+          '<div class="v5-cx-tip" style="left:' + xPx.toFixed(1) + 'px;top:2px">' +
             '<div class="v5-cx-tip-title">' + esc(prettyDate(d)) + '</div>' + rowsHtml + '</div>';
         activeBox.hidden = false;
 
@@ -7586,17 +8457,14 @@
         }
         var tip = activeBox.querySelector('.v5-cx-tip');
         if (tip) {
-          var tw = tip.offsetWidth || 150, th = tip.offsetHeight || 60;
+          var tw = tip.offsetWidth || 150;
           var half = tw / 2;
-          tip.style.left = clamp(xPx, half + 2, Math.max(half + 2, stW - half - 2)).toFixed(1) + 'px';
-          var below = (pyPx - 8 - th) < 2;
-          if (below) {
-            tip.classList.add('below');
-            tip.style.top = Math.max(2, Math.min(pyPx + 12, stH - th - 2)).toFixed(1) + 'px';
-          } else {
-            tip.classList.remove('below');
-            tip.style.top = (pyPx - 8).toFixed(1) + 'px';
-          }
+          var badgeEl = stage.querySelector('.v5-cx-badge');
+          var badgeW = (badgeEl && badgeEl.offsetWidth) ? badgeEl.offsetWidth : 0;
+          var maxCenter = Math.max(half + 2, stW - badgeW - 6 - half);
+          tip.style.left = clamp(xPx, half + 2, maxCenter).toFixed(1) + 'px';
+          tip.style.top = '2px';
+          tip.classList.remove('below');
         }
       }
       function onPointer(evt) {
@@ -8618,17 +9486,53 @@
   // ------------------------------------------------------------ 복사 동작
   var COPY_LABEL = '📋 MD 복사';
 
-  function setCopyFeedback(ok) {
+  function setCopyFeedback(ok, scope) {
     var btn = $('#copyMdBtn');
-    if (!btn) return;
-    btn.classList.toggle('is-copied', !!ok);
-    btn.textContent = ok ? '복사됨 ✓' : '복사 실패';
-    if (state.copyTimer) clearTimeout(state.copyTimer);
-    state.copyTimer = setTimeout(function () {
-      btn.classList.remove('is-copied');
-      btn.textContent = COPY_LABEL;
-      state.copyTimer = null;
-    }, 1800);
+    if (btn) {
+      btn.classList.toggle('is-copied', !!ok);
+      btn.textContent = ok ? '복사됨 ✓' : '복사 실패';
+      if (state.copyTimer) clearTimeout(state.copyTimer);
+      state.copyTimer = setTimeout(function () {
+        btn.classList.remove('is-copied');
+        btn.textContent = COPY_LABEL;
+        state.copyTimer = null;
+      }, 1800);
+    }
+    var tabBtn = $('#tabCopyBtn');
+    if (tabBtn) {
+      tabBtn.classList.toggle('is-copied', !!ok);
+      if (state.copyTabTimer) clearTimeout(state.copyTabTimer);
+      state.copyTabTimer = setTimeout(function () { tabBtn.classList.remove('is-copied'); state.copyTabTimer = null; }, 1800);
+    }
+    if (ok) {
+      var label = scope === 'tab' ? '현재 탭 MD 복사됨' : '전체 MD 복사됨';
+      showCopyToast('✓ ' + label + ' (' + uxMmDd(dashRefDate()) + ' 기준)');
+    } else {
+      hideCopyToast();
+    }
+  }
+
+  function hideCopyToast() {
+    var el = $('#copyToast');
+    if (!el) return;
+    if (state.copyToastTimer) { clearTimeout(state.copyToastTimer); state.copyToastTimer = null; }
+    el.classList.remove('is-show');
+    el.hidden = true;
+  }
+
+  // 복사 완료 하단 토스트 피드백(자동 숨김).
+  function showCopyToast(text) {
+    var el = $('#copyToast');
+    if (!el) return;
+    el.textContent = text || '✓ MD 복사됨';
+    el.hidden = false;
+    el.classList.add('is-show');
+    if (state.copyToastTimer) clearTimeout(state.copyToastTimer);
+    state.copyToastTimer = setTimeout(function () {
+      el.classList.remove('is-show');
+      el.hidden = true;
+      state.copyToastTimer = null;
+    }, 2200);
   }
 
   // navigator.clipboard 가 막힌 환경(비보안 컨텍스트·권한 거부)을 위한 예비 경로
@@ -8687,8 +9591,8 @@
       try { await navigator.clipboard.writeText(md); done = true; } catch (e) { done = false; }
     }
     if (!done) done = fallbackCopy(md);
-    if (done) { hideCopyBox(); setCopyFeedback(true); }
-    else { setCopyFeedback(false); showCopyBox(md); }
+    if (done) { hideCopyBox(); setCopyFeedback(true, scope || 'all'); }
+    else { setCopyFeedback(false, scope || 'all'); showCopyBox(md); }
     return md;
   }
 
@@ -8865,6 +9769,43 @@
     btn.classList.toggle('is-open', open);
   }
   function toggleSyncInfo() { setSyncInfoOpen(!isSyncInfoOpen()); }
+  // ------------------------------------------------------------------ 기간 선택 저장(localStorage)
+  // 차트 기간 선택(1M/3M/1Y/3Y…·레버리지 정규화 방식)을 패널별로 보존했다가 다음 방문 때 복원한다.
+  var RANGE_LS_KEY = 'fx_dash_ranges';
+  function rangeButtonsOf(panel) {
+    return $all('.range-group[data-panel="' + panel + '"] button[data-range]');
+  }
+  function readRangePrefs() {
+    try {
+      var raw = localStorage.getItem(RANGE_LS_KEY);
+      if (!raw) return {};
+      var obj = JSON.parse(raw);
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveRangePref(panel, range) {
+    if (!panel || !range) return;
+    try {
+      var obj = readRangePrefs();
+      obj[panel] = range;
+      localStorage.setItem(RANGE_LS_KEY, JSON.stringify(obj));
+    } catch (e) {}
+  }
+  function restoreRangePrefs() {
+    var obj = readRangePrefs();
+    Object.keys(obj).forEach(function (panel) {
+      var range = obj[panel];
+      if (typeof range !== 'string' || !range) return;
+      var btns = rangeButtonsOf(panel);
+      if (!btns.length) return;
+      var hit = null;
+      btns.forEach(function (b) { if (b.getAttribute('data-range') === range) hit = b; });
+      if (!hit) return;
+      state.range[panel] = range;
+      btns.forEach(function (b) { b.classList.toggle('is-active', b === hit); });
+    });
+  }
+
   // ------------------------------------------------------------------ 이벤트
   function bindEvents() {
     $('#loginForm').addEventListener('submit', handleLogin);
@@ -8919,6 +9860,7 @@
         var range = btn.getAttribute('data-range');
         if (!panel || !range || state.range[panel] === range) return;
         state.range[panel] = range;
+        saveRangePref(panel, range);
         $all('button', group).forEach(function (b) { b.classList.toggle('is-active', b === btn); });
         if (!state.loaded) return;
         if (panel === 'fx') buildFxChart();
@@ -8954,11 +9896,15 @@
     initHelpBoxes();
     bindHelpEvents();
     initTabs();
+    restoreRangePrefs();
     initFourQ();
     initSixQ();
+    initHero();
     if (typeof Chart !== 'undefined') {
       Chart.register(crosshairPlugin);
       Chart.register(levSigmaBandPlugin);
+      Chart.register(baselineLabelPlugin);
+      ensureTopTooltipPositioner();
       Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
       Chart.defaults.animation.duration = 240;
     }
