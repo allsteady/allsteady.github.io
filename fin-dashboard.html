@@ -1088,15 +1088,15 @@
     background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, .28); overflow: hidden;
   }
-  .cfp-search-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 14px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
-  .cfp-search-ico { font-size: 15px; color: var(--muted); flex: 0 0 auto; }
+  .cfp-search-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 14px; border-bottom: 1px solid var(--line); flex: 0 0 auto; min-width: 0; }
+  .cfp-search-ico { font-size: 15px; color: var(--muted); flex: 0 0 auto; min-width: 0; }
   .cfp-search {
-    flex: 1 1 auto; min-width: 0; min-height: 36px; border: 0; outline: none; background: transparent;
+    flex: 1 1 auto; min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 36px; border: 0; outline: none; background: transparent;
     color: var(--text); font-family: inherit; font-size: 14.5px; font-weight: 650; padding: 0 2px;
   }
   .cfp-search::placeholder { color: var(--muted); opacity: .8; }
   .cfp-esc {
-    flex: 0 0 auto; min-height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px;
+    flex: 0 0 auto; flex-shrink: 0; min-height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px;
     background: var(--chip); color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
   }
   .cfp-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: -1px; }
@@ -1130,6 +1130,12 @@
     flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     padding: 8px 14px; border-top: 1px solid var(--line); font-size: 10.5px; font-weight: 700; color: var(--muted);
   }
+  .cfp-foot-touch { display: none; }
+
+  /* iOS Safari 자동 확대 방지 — 입력칸 글자가 16px 미만이면 포커스 시 화면을 확대해 Esc·푸터가 화면 밖으로 밀린다 */
+  @media (pointer: coarse), (max-width: 760px) {
+    .cfp-search { font-size: 16px; }
+  }
 
   @media (max-width: 760px) {
     .live-fx { padding: 10px 11px 11px; }
@@ -1140,12 +1146,15 @@
     .lfx-actions { width: 100%; margin-left: 0; }
     .lfx-actions .lfx-btn { flex: 1 1 0; min-height: 44px; }
     .lfx-head-sub { display: block; margin-left: 0; margin-top: 1px; }
-    .cfp-overlay { padding: 8px; align-items: flex-start; padding-top: 28px; }
-    .cfp-dialog { width: 100%; max-height: 82vh; }
+    .cfp-overlay { padding: 12px 10px; padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); align-items: flex-start; }
+    .cfp-dialog { width: 100%; max-width: 100%; max-height: 82vh; max-height: min(82dvh, 640px); box-sizing: border-box; }
+    .cfp-list { -webkit-overflow-scrolling: touch; }
     .cfp-item { min-height: 44px; padding: 6px 11px; }
     .cfp-group { padding: 8px 11px 4px; }
     .cfp-code { min-width: 92px; }
-    .cfp-foot { padding: 7px 11px; }
+    .cfp-foot { padding: 7px 11px; flex-wrap: wrap; gap: 4px 10px; }
+    .cfp-foot-keys { display: none; }
+    .cfp-foot-touch { display: inline; }
   }
   /* ---------- KPI ---------- */
   .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; align-items: stretch; }
@@ -1958,7 +1967,7 @@
           </div>
           <p class="cfp-title" id="cfpTitle" hidden>노출 통화 선택</p>
           <div class="cfp-list" id="cfpList" role="listbox" aria-multiselectable="true" aria-label="통화 목록"></div>
-          <div class="cfp-foot"><span>↑↓ 이동 · Enter / 클릭 토글 (최소 1개 유지) · Esc 닫기</span><span>선택값 브라우저 자동 저장</span></div>
+          <div class="cfp-foot"><span class="cfp-foot-keys">↑↓ 이동 · Enter / 클릭 토글 (최소 1개 유지) · Esc 닫기</span><span class="cfp-foot-touch">항목을 탭해 선택 (최소 1개 유지)</span><span>선택값 브라우저 자동 저장</span></div>
         </div>
       </div>
 
@@ -7108,6 +7117,16 @@
     if (search) search.setAttribute('aria-activedescendant', items[next].id || '');
     try { if (items[next] && typeof items[next].scrollIntoView === 'function') items[next].scrollIntoView({ block: 'nearest' }); } catch (e) {}
   }
+  // 모바일·터치 기기에서는 열자마자 검색창에 포커스하지 않는다(iOS Safari 소프트 키보드가 통화 목록을 가림).
+  // 데스크톱에서는 기존대로 자동 포커스한다.
+  function liveFxPaletteAutoFocusAllowed() {
+    try {
+      if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+      if (window.matchMedia('(max-width: 760px)').matches) return false;
+      if (window.matchMedia('(pointer: coarse)').matches) return false;
+    } catch (e) {}
+    return true;
+  }
   function openLiveFxPalette() {
     var overlay = $('#liveFxPalette');
     if (!overlay) return;
@@ -7119,7 +7138,7 @@
     renderLiveFxPalette();
     var btn = $('#liveFxPaletteBtn');
     if (btn) btn.setAttribute('aria-expanded', 'true');
-    if (search && typeof search.focus === 'function') { try { search.focus(); } catch (e) {} }
+    if (search && liveFxPaletteAutoFocusAllowed() && typeof search.focus === 'function') { try { search.focus(); } catch (e) {} }
   }
   function closeLiveFxPalette() {
     var overlay = $('#liveFxPalette');
