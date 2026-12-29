@@ -9,7 +9,7 @@
 
 빌드 시점에 **정적 HTML 한 파일**로 조립되고, GitHub Pages가 그 파일을 그대로 서빙하며, 브라우저가
 **Supabase Auth로 로그인한 세션**으로 Supabase 테이블을 **읽기 전용**으로 조회해 **2탭(탭 1 환전 판단 · 탭 2 거시 환경)**
-화면을 **Chart.js**(기존 v4 차트 8개, `<canvas>`)와 **SVG**(v5 거시 패널 6개)로 그린다. 서버 측 코드·서버 렌더링·번들러는 없다. v5 확장 테이블
+화면을 **Chart.js**(기존 v4 차트 8개, `<canvas>`)와 **SVG**(v5 거시 패널 6개)로 그린다. 서버 측 코드·서버 렌더링·번들러는 없다. 다만 2026-12-29 장중 참고 환율(배지·커맨드 팔레트·USD 당일 범위)용 Supabase Edge Function 소스 `supabase/functions/live-usdkrw/index.ts` 1개가 저장소에 추가됐고, 브라우저는 로그인 세션 JWT로 그 함수를 호출한다. **함수 배포는 수동 단계이며 이 저장소에서는 배포하지 않는다**(미배포·오류 시 배지 안 `장중 참고 — (일시 오류)`만 표시하고 확정 데이터엔 영향 0). v5 확장 테이블
 (RM-011)이 아직 없는 라이브 Supabase에서도 v4 데이터는 정상 렌더링되고 v5 영역은 미연동 안내만 표시한다.
 
 ## 2. 배포 구조
@@ -20,7 +20,7 @@ GitHub 저장소 allsteady/allsteady.github.io (public, master)
         ▼
 GitHub Pages 사용자 사이트  https://allsteady.github.io/   ── master 루트를 그대로 서빙
         │
-        └── /fin-dashboard.html   (약 465KB 단일 파일, 2026-12-25 465,118 bytes)
+        └── /fin-dashboard.html   (약 600KB 단일 파일, 2026-12-29 602,761 bytes)
 ```
 
 - 빌드 단계 없음: 저장소에 들어 있는 파일이 곧 배포본이다. 커밋된 `fin-dashboard.html`이 배포본과 같다.
@@ -36,9 +36,12 @@ GitHub Pages 사용자 사이트  https://allsteady.github.io/   ── master �
  ├─ CDN 2: https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2   (Auth + PostgREST 클라이언트)
  └─ Supabase 프로젝트
       ├─ Auth        : signInWithPassword(이메일·비밀번호) · getSession · onAuthStateChange · signOut
-      └─ PostgREST   : reports · rolling_windows · observations  (SELECT만 · v4 필수)
-                       evaluation_snapshots · insight_results · derived_observations ·
-                       collection_state · metric_definitions  (v5 선택 · RM-011 적용 후 · 없으면 미연동 안내)
+      ├─ PostgREST   : reports · rolling_windows · observations  (SELECT만 · v4 필수)
+      │                evaluation_snapshots · insight_results · derived_observations ·
+      │                collection_state · metric_definitions  (v5 선택 · RM-011 적용 후 · 없으면 미연동 안내)
+      └─ Edge Function : live-usdkrw (GET · Verify JWT ON · Origin https://allsteady.github.io만 · 서버 메모리 120초 TTL)
+                         ← 로그인 + 환율 탭(fx) 활성 + document.visibilityState==='visible'일 때만 120초 재귀 setTimeout,
+                           응답은 확정 fx-monitor 데이터와 분리된 state.live 에만 둔다(배포는 수동·저장소는 소스만 커밋)
 ```
 
 - 페이지 안에는 Supabase 프로젝트 URL과 **publishable 키**(`sb_publishable_*`)만 있다. publishable 키는 공개를
@@ -98,6 +101,16 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 - v5 테이블이 있고 `evaluation_snapshots`가 있으면 `mode='snapshot'`(상단 v5 운영 기본 점수 vs v4 비교·데이터 품질 집계까지),
   스냅샷만 없으면 `mode='tables'`(insight_results·derived_observations·collection_state로 나머지 영역 조립)이다.
   어느 모드에서도 페이지 JS 오류는 0건이다(검증 장면 `app_v5tables`·`app_v4only`).
+### 5.2 장중 참고 환율(Edge Function `live-usdkrw` · 확정 데이터와 분리)
+
+- 호출: `fetch(SUPABASE_URL + '/functions/v1/live-usdkrw', { headers: { Authorization: 'Bearer ' + session.access_token, apikey: SUPABASE_PUBLISHABLE_KEY } })`.
+  호출 조건은 **로그인 세션 토큰 있음 + 환율 탭(`state.tab.active === 'fx'`) 활성 + `document.visibilityState === 'visible'`**이고, 120초 재귀 `setTimeout`으로 자동 폴링한다(`setInterval` 미사용). 탭을 바꾸면 일시정지(`liveFxOnTabChange`), `visibilitychange`로 탭이 숨겨지면 일시정지, 로그아웃 시 초기화(`liveFxOnAuthChange(false)`)한다. 수동 `새로고침`은 30초 쿨다운을 둔다.
+- 응답은 `state.live`에만 두고 확정 `fx-monitor` 값(`state.report`·`state.v5`·`state.series`·점수·백분위·차트·MD)을 덮어쓰지 않는다. 오류(미배포 404·502·네트워크·fetch 미지원)는 예외를 밖으로 내지 않고 배지 안에 `장중 참고 — (일시 오류)`만 표시하며 이전 응답 값이 있으면 마지막 값을 유지한다.
+- Edge Function 소스(`supabase/functions/live-usdkrw/index.ts`): Origin 허용 목록(`https://allsteady.github.io`) 밖의 브라우저 Origin은 403, `OPTIONS` 204, `GET`만 허용. 서버 메모리 캐시 TTL 120초(`Cache-Control: private, max-age=120`, 동시 요청은 in-flight 공유). 1차는 네이버 일괄 `api.stock.naver.com/marketindex/exchange`(majorList 6 + normalList 59 = 65행 중 중복 코드 제거 후 61종, `.DXY`는 major)와 야후 spark `KRW=X` 당일 `regularMarketDayLow/High`(`usdDayRange`)를 병렬 조회, 실패 시 2차 야후 spark 복수 심볼(`KRW=X,EURKRW=X,JPYKRW=X,CNYKRW=X`, JPY ×100 보정) → 3차 `floatrates.com/daily/usd.json`(USD 단독·`stale=true`). `stale`은 `asOf`가 60분 넘게 지연될 때 `true`.
+- **관측성(2026-12-29)**: 업스트림 실패·응답 구조 변경을 조용히 삼키지 않고 Supabase Edge Logs에 구조화 JSON `console.error`로 남긴다 — `{ event: "live_fx_upstream_error", provider, reason, detail, httpStatus, durationMs, ts }` (`reason`: `HTTP_ERROR`·`TIMEOUT`·`INVALID_JSON`·`SCHEMA_CHANGED`·`NETWORK_ERROR`; Authorization/JWT/쿠키/요청 헤더는 기록하지 않음). 네이버는 성공했지만 야후 당일 고/저만 실패·누락된 부분 성공도 경고로 로그·기록한다. 200 응답에 하위 호환 진단 필드 `fallbackUsed`(네이버가 아니면 true)·`warnings`(문제 있을 때만 `[{provider, reason}]`)를 더하고, 502 `UPSTREAM_UNAVAILABLE`에는 `tried`와 함께 `errors[{provider, reason, detail}]`를 담는다. 브라우저는 `fallbackUsed`가 true이거나 `warnings`가 있으면 배지 표시는 깨끗하게 두고 `#liveFxLive`의 `title` 툴팁에만 짧은 이유(예: `네이버 수집 실패(SCHEMA_CHANGED) → 야후 파이낸스 대체 중`)를 표시한다(`liveFxDiagnosticTitle`).
+- 브라우저 상태: `localStorage` 키 `finDash.liveFx.selectedCodes.v1`(디폴트 `["FX_USDKRW"]`, 최소 1개 유지)과 `finDash.liveFx.usdRange.v1`(KST `YYYY-MM-DD` 키, 자정 리셋). USD 당일 범위는 서버 야후 `usdDayRange`와 로컬 범위를 merge하고 현재 USD가가 범위 밖이면 low/high를 보강한다.
+- **배포 상태**: 저장소에는 소스만 있고 Supabase Edge Function 배포는 수동 단계다(이 변경에서 배포·실호출 검증을 하지 않았다. `verify_jwt = true`는 배포 시 ON 유지).
+
 - **확정 기준일 자동 선택(VAL-003, `32-load-v5.js`)**: DB 스키마 변경 없이 `evaluation_snapshots` 최근 12행에서
   ① 같은 `evaluation_date` 중복은 최신 `created_at` 1행만 남기고, ② `payload_json.validation_inputs.percentile_basis_date`가
   `row.evaluation_date`와 정확히 같은 행만 확정(`v5IsConfirmedRow`)으로 보고, ③ 가장 최근 확정 행을 메인
@@ -118,7 +131,8 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
   - **MD 복사 버튼 분리 + 토스트**: 탭 바 바깥 보조 행(`#tabAux`) 우측의 독립 버튼 `현재 탭 MD 복사 ▼`(`#tabCopyBtn` + `#tabCopyMenuBtn`/`#tabCopyMenu`) — 본문 클릭은 현재 탭 MD 복사, ▼는 `현재 탭 MD 복사`/`전체 MD 복사` 드롭다운. 복사 성공 시 하단 토스트(`#copyToast`, `role=status`)를 띄운다. 기존 헤더 `📋 MD 복사`(전체 MD)·▾ 메뉴는 그대로 유지한다.
   - **차트 개선**: 기간 선택을 `localStorage` 키 `fx_dash_ranges`(패널별)에 보존·복원, 차트 기준선 직접 표기(`baselineLabelPlugin`: `_baseline` 데이터셋의 `1년 평균`·`1차 매수 목표` 라벨을 선 위에 그림), **툴팁 위쪽 고정**(v4 Chart.js `position: 'topAnchor'` 포지셔너 — 차트영역 상단 `yAlign:'top'`, v5 SVG `.v5-cx-tip` `top:2px` 고정)으로 현재값 배지·X/Y 알약과 겹치지 않게 함, 로딩 스켈레톤(`.chart-skeleton`·`.chart-box.is-loading`, `.kpi-grid:empty`)으로 레이아웃 점프 방지. 터치 영역 44px↑·`tabular-nums`·단위 병기(원/%, p, 점) 유지, 자동 새로고침 없음.
 - **칸소(Kanso · 簡素) UI + A안 Liquid Glass Pill Bulge 탭 바 (2026-12-28)** — `sections/styles/10-tokens.css`·`sections/styles/35-tabs.css`·`sections/html/31-tabbar.html`·`sections/js/47-tabs.js`: 라이트 토큰을 따뜻한 여백·종이 톤(`--bg: #f5f4ef`·`--panel: #fcfbf8`·`--panel-2: #f0eee7`·`--text: #1f2124`·`--muted: #6e6b63`·`--line: #dfdcd2`·`--chip: #eeece5`·`--accent: #2d4a5e`·절제된 `--shadow`)과 보조 색(양호 `#2f6f5e`·주의/상승 `#9c4b3b`·하락 `#3a627d`)으로, 다크 토큰을 차가운 네이비 대신 따뜻한 차콜/묵색(`--bg: #141618`·`--panel: #1b1e21`·`--panel-2: #23262a`·`--text: #eceae4`·`--muted: #9a9890`·`--line: #2d3136`·`--accent: #86a9bf`)으로 통일하고 `theme-color` 메타(라이트 `#f5f4ef`·다크 `#141618`)도 맞췄다. `#dashTabbar` 안에는 활성 탭 뒤에서 흐르는 유리 알약 `.tab-liquid-pill`(`aria-hidden="true"`, `position: absolute`, `z-index: 0`)을 두고 `.tab-btn`은 `z-index: 1`·`background: transparent`·`border-color: transparent`로 바꿨다. 정지 상태는 상단 유리 반사광(`::before`)·하단 슬레이트 포인트(`::after`)·1px 볼록감의 알약이고, `moveLiquidPill(bar, activeBtn, animate)`가 `offsetLeft`/`offsetWidth`로 `transform: translate3d(x, 0, 0)`와 `width`를 갱신하며 이동 시 `is-moving`(가로 stretch + 세로 얇아짐 `@keyframes tabLiquidStretch`, 스프링 `cubic-bezier(0.34, 1.56, 0.64, 1)` 볼록 탄성)을 적용한다. 2탭 50:50 그리드와 3탭 이상 `.is-scroll` 가로 스크롤 모두에서 동작하고 `renderTabbar`·`activateTab`·`resize`·`scroll`·`orientationchange`·`document.fonts.ready`·`ResizeObserver`가 `updateTabLiquidPill`로 위치를 동기화하며 `prefers-reduced-motion: reduce`에서는 애니메이션 없이 즉시 이동한다. 기존 기능·데이터·차트 로직·접근성 속성(`role=tablist`·`role=tab`·`aria-selected`)은 그대로다.
-- **탭 1(환전 판단)**: 오늘의 판단 4문 4답 → v5 상단 비교 → KPI 3장(환율·달러 확보 매력도·국내 금) → 패널 1 환율 → 매력도 점수(`#chartScore`, 패널 2b) → 패널 3·4 금·은 → 하단 거시 요약 배지(`#macroSummary`, 4종 배지 + 탭 2 이동 링크).
+- **장중 참고 환율 배지·커맨드 팔레트·USD 당일 범위·digit roll(2026-12-29)** — `sections/html/36-live-fx.html`·`sections/styles/47-live-fx.css`·`sections/js/49-live-fx.js`: 탭 1 맨 위에 `#liveFxStrip`(응답에 `fallbackUsed`/`warnings` 진단이 있으면 표시는 평소처럼 깨끗하게 두고 `title` 툴팁에만 짧은 이유를 적는다)(확정 기준일·환율·v5 점수·1차 목표를 읽기 전용으로 보여 주는 `#liveFxConfirmed` | `#liveFxLive` 장중 참고 현재가+전일 대비+`#lfxStatus`+`#lfxChips` | `#lfxRange` USD 당일 범위 바 `저/현재 마커/고`)을 둔다. 디폴트 선택 통화는 `FX_USDKRW` 단독이며 `통화 선택 ⌘K` 버튼·`⌘K`/`Ctrl+K`(환율 탭 활성·입력 필드 밖)로 **모달 오버레이** 커맨드 팔레트(`#liveFxPalette`, `hidden` 시 `display: none !important`로 0px — 상시 공간 점유 없음)를 연다. 검색은 코드·심볼·한글 별칭(예: `엔`→JPY)으로 실시간 필터하고 그룹은 ① 선택됨(노출 중·디폴트 USD) ② 주요 통화·지수(`majorList` + `.DXY`) ③ 기타 통화(`normalList`), `↑↓` 이동·`Enter`/클릭 토글(마지막 1개는 해제 불가)·`Esc`/배경 클릭 닫기, 선택은 `localStorage` `finDash.liveFx.selectedCodes.v1`, 2개 이상이면 얇은 칩 행 표시(추가 API 호출 0회). 현재가는 변동 자릿수만 세로 릴(0~9×3행)로 구르는 `digit roll`(상승 위/하락 아래, `420ms cubic-bezier(0.22, 1, 0.36, 1)`, `tabular-nums`, 상승 `--up`/하락 `--down` 틴트 페이드, `prefers-reduced-motion: reduce` 즉시 교체)이고 쉼표·점·변동 없는 자릿수는 고정이다. USD 당일 범위는 야후 베이스 + `localStorage` `finDash.liveFx.usdRange.v1` 병합 + 현재가 돌파 보강(KST 자정 리셋)이며 마커는 `(현재-저)/(고-저)` 위치(라벨은 8~92% 클램프). 모바일 ≤760px에서는 3열이 1열 스택으로 바뀌고 버튼이 44px가 된다. 확정 `fx-monitor` 데이터·점수·차트·MD는 수정하지 않는다.
+- **탭 1(환전 판단)**: 장중 참고 환율 스트립(`#liveFxStrip`, 확정 데이터와 분리) → 오늘의 판단 4문 4답 → v5 상단 비교 → KPI 3장(환율·달러 확보 매력도·국내 금) → 패널 1 환율 → 매력도 점수(`#chartScore`, 패널 2b) → 패널 3·4 금·은 → 하단 거시 요약 배지(`#macroSummary`, 4종 배지 + 탭 2 이동 링크).
 - **탭 2(거시 환경)**: 거시 환경 6문 6답(`#sixqCard`) → KPI 2장(VIX·수급 · 한·미 M2) → 패널 2 거시 심리와 수급 → 투자자 레버리지 패널(`#panelLeverage`) → 패널 5 한·미 M2 → 실질금리·신용 섹션(패널 6·7) → v5 통합 인사이트(`MACRO-01~10`) → v5 거시 패널 6종.
 - 라우팅·초기화: `#tab=fx|macro` 해시(새로고침·직접 진입 유지, 미등록 ID는 `fx` 폴백), `#chartScore`·`#chartM2` 같은 기존 섹션 앵커로 진입하면 해당 탭 자동 활성화 후 스크롤, 비활성 탭은 첫 활성화 때 1회 지연 초기화(`onActivate`)하고 재전환 시 차트 리사이즈(`onResize`), 활성 탭은 `localStorage` 키 `fx_dash_active_tab`에 저장한다. 모바일 390px 탭 바는 50:50 sticky·가로 스크롤 0px, 탭이 3개 이상(`visible >= 3`)이면 탭 바 내부만 `overflow-x: auto; white-space: nowrap`이다. 기존 섹션·패널·차트 삭제는 0건이다.
 
@@ -175,16 +189,16 @@ RLS 전제는 [../schema/ddl_supabase.md](../schema/ddl_supabase.md)에 적는�
 
 ```
 fx-dashboard-build/
-  sections/           82개 섹션(manifest.json 순서대로 이어 붙임)
+  sections/           85개 섹션(manifest.json 순서대로 이어 붙임)
     00-doc-head.html  문서 머리말·메타·테마 선적용
-    01~02 styles...   <style> 열고 닫기 + styles/*.css(10-tokens.css: 칸소 라이트/다크 토큰, 35-tabs.css: 상단 고정 요약 바·탭 바·A안 Liquid Glass Pill Bulge 탭 인디케이터·탭 보조 행·거시 요약 배지, 34-hero.css: UX v3 Hero·게이지·글랜스 카드·신선도 배지·Δ 칩, 45-fourq.css: 4문 4답 카드, 46-sixq.css: 6문 6답 카드, 71-leverage.css: 레버리지 패널, 75-v5.css: 도움말·v5 영역)
-    html/             로그인·앱 셸·헤더·상태 바·배너·요약 바+탭 바+보조 행(31-tabbar)·탭 1(33-tab-fx-open: Hero·글랜스 34-hero·4문 4답 32-fourq·v5 상단 비교·KPI·패널 1·매력도 점수·금·은·거시 요약 62-macro-summary)·탭 2(64-tab-fx-close-macro-open: 6문 6답 42-sixq·KPI 2장 43-kpi-macro·패널 2 거시 심리 55-panel-macro·레버리지 56-leverage-panel·M2·실질금리·신용·v5 인사이트·v5 거시 패널 6종)·탭 패널 종료(88-tab-panels-close)·v5 품질 바·각주
-    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 33-load-leverage.js, 44-leverage.js, 45-fourq.js, 46-sixq.js, 47-tabs.js, 48-hero.js, 88-v5-render.js, 93-sync-info.js)
+    01~02 styles...   <style> 열고 닫기 + styles/*.css(10-tokens.css: 칸소 라이트/다크 토큰, 35-tabs.css: 상단 고정 요약 바·탭 바·A안 Liquid Glass Pill Bulge 탭 인디케이터·탭 보조 행·거시 요약 배지, 34-hero.css: UX v3 Hero·게이지·글랜스 카드·신선도 배지·Δ 칩, 45-fourq.css: 4문 4답 카드, 46-sixq.css: 6문 6답 카드, 47-live-fx.css: 장중 참고 환율 배지·커맨드 팔레트·digit roll, 71-leverage.css: 레버리지 패널, 75-v5.css: 도움말·v5 영역)
+    html/             로그인·앱 셸·헤더·상태 바·배너·요약 바+탭 바+보조 행(31-tabbar)·탭 1(33-tab-fx-open: 장중 참고 환율·팔레트 모달 36-live-fx·Hero·글랜스 34-hero·4문 4답 32-fourq·v5 상단 비교·KPI·패널 1·매력도 점수·금·은·거시 요약 62-macro-summary)·탭 2(64-tab-fx-close-macro-open: 6문 6답 42-sixq·KPI 2장 43-kpi-macro·패널 2 거시 심리 55-panel-macro·레버리지 56-leverage-panel·M2·실질금리·신용·v5 인사이트·v5 거시 패널 6종)·탭 패널 종료(88-tab-panels-close)·v5 품질 바·각주
+    03~04 scripts... <script> 열고 닫기 + js/*.js(05-help.js, 32-load-v5.js, 33-load-leverage.js, 44-leverage.js, 45-fourq.js, 46-sixq.js, 47-tabs.js, 48-hero.js, 49-live-fx.js, 88-v5-render.js, 93-sync-info.js)
   build.py            섹션 조립 + 자리표시자(URL·키) 치환 + 안전 점검 → fin-dashboard.html
   check_syntax.py     인라인 스크립트 구문 검사
-  dashboard-contract.json  유지해야 할 요소·동작 56개 항목(정적 575건 + 실행 296건 = 871건 · v5 운영 기본 점수 전환·4문 4답 카드·확정일 자동 선택(VAL-003)·2탭 분리(tabs.registry·lazy-activate·section-preservation·markdown-copy)·6문 6답·레버리지(leverage.panel·leverage.compare-chart)·거시 요약 배지·UX v3(ux-v3.summary-hero·fresh-delta·evidence-copy-toast·charts-loading)·칸소 UI·A안 Liquid 탭 바(kanso.liquid-tabbar) 계약 포함)
-  verify_dashboard.py 계약 검증(정적 575건 + headless Chromium 실행 296건, 장면 7개)
-  tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더·jsdom 대체 테스트 9종(leverage_compare_jsdom_test.js·twotab_jsdom_test.js·ux_v3_jsdom_test.js·kanso_liquid_tabbar_jsdom_test.js 포함, 외부 네트워크 없이 검증)
+  dashboard-contract.json  유지해야 할 요소·동작 57개 항목(정적 626건 + 실행 300건 = 926건 · v5 운영 기본 점수 전환·4문 4답 카드·확정일 자동 선택(VAL-003)·2탭 분리(tabs.registry·lazy-activate·section-preservation·markdown-copy)·6문 6답·레버리지(leverage.panel·leverage.compare-chart)·거시 요약 배지·UX v3(ux-v3.summary-hero·fresh-delta·evidence-copy-toast·charts-loading)·칸소 UI·A안 Liquid 탭 바(kanso.liquid-tabbar)·장중 참고 환율·팔레트·digit roll(live-fx.badge-palette) 계약 포함)
+  verify_dashboard.py 계약 검증(정적 626건 + headless Chromium 실행 300건, 장면 7개)
+  tests/              모의 데이터(v5 스냅샷·테이블 추출 포함)·Supabase 스텁·Chart.js 벤더·jsdom 대체 테스트 10종(leverage_compare_jsdom_test.js·twotab_jsdom_test.js·ux_v3_jsdom_test.js·kanso_liquid_tabbar_jsdom_test.js·live_fx_jsdom_test.js 포함, 외부 네트워크 없이 검증)
   dist/               로컬 검증용 산출물(가짜 자격증명) — 저장소에 넣지 않는다
 ```
 
@@ -212,6 +226,8 @@ allsteady.github.io/
     ci-docs-check.yml.example   GitHub Actions 예시(아직 켜지 않음)
   schema/
     ddl_supabase.md             페이지가 의존하는 Supabase 읽기 계약
+  supabase/functions/live-usdkrw/
+    index.ts                    장중 참고 환율 Edge Function 소스(배포는 수동 · Verify JWT ON · CORS https://allsteady.github.io)
   .githooks/
     pre-commit                  스테이징 검사(메시지 불필요 부분)
     commit-msg                  메시지 기반 검사(완료 선언·영향 범위)
@@ -231,7 +247,7 @@ allsteady.github.io/
 
 ## 10. 알려진 한계
 
-- **단일 465KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
+- **단일 600KB HTML**: 빌드 소스는 저장소 밖에 있고, 저장소에는 산출물만 있다. 따라서 GitHub에서의 코드 리뷰는
   사실상 불가능하고, 변경 이력은 커밋 메시지와 `docs/fin-dashboard_History.md`로만 남는다.
 - **v5 확장 테이블 의존**: evaluation_snapshots·insight_results·derived_observations·collection_state·metric_definitions이
   없으면 v5 영역은 "v5 미연동(RM-011 대기)" 안내만 표시하고 배너·KPI는 v4 보고서 점수로 폴백한다(검증 장면 `app_v4only`·`app_v5tables`).
@@ -242,3 +258,4 @@ allsteady.github.io/
 - **빌드 재현성**: 산출물에 소스 리비전 표시가 없어, 배포본이 어느 섹션 상태에서 나왔는지 저장소만으로는 알 수 없다.
 - **CDN 의존**: 차트·Supabase 클라이언트를 CDN에서 받는다. CDN 장애 시 화면이 뜨지 않는다.
 - **예전 자산 공존**: 루트의 jQuery Mobile 예제·여행 페이지가 같은 도메인에 계속 배포된다.
+- **장중 참고 환율 미배포·미검증**: `supabase/functions/live-usdkrw/index.ts`는 저장소에 소스만 있고 Supabase Edge Function 배포·실호출(네이버·야후·floatrates 원응답 파싱, `verify_jwt` 401/200)은 수동 단계라 이 변경에서 검증하지 않았다. 브라우저 실렌더(Playwright Chromium 실행 계약 300건·아이폰 390px 실기기)도 Chromium이 없는 환경이라 미실행이며, jsdom 대체 테스트 10종(1,780/1,780)으로 확인했다.

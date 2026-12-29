@@ -983,6 +983,170 @@
     .sixq .sixq-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .sixq .sixq-chips[hidden] { display: none; }
   }
+  /* ---------- 장중 참고 환율 배지 · 커맨드 팔레트 · USD 당일 범위 · digit roll ---------- */
+  .live-fx {
+    min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 10px 14px 12px; margin-bottom: 12px;
+  }
+  .lfx-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; min-width: 0; }
+  .lfx-head-title { font-size: 12.5px; font-weight: 850; color: var(--muted); letter-spacing: -.01em; min-width: 0; }
+  .lfx-head-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); opacity: .85; margin-left: 4px; }
+  .lfx-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .lfx-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px;
+    padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+    color: var(--text); font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .lfx-btn:hover:not(:disabled), .lfx-btn:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--accent); outline: none;
+  }
+  .lfx-btn:disabled { opacity: .55; cursor: default; }
+  .lfx-btn kbd {
+    font-family: inherit; font-size: 10.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+    border: 1px solid var(--line); background: var(--chip); color: var(--muted);
+  }
+  .lfx-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1.2fr); gap: 14px; align-items: start; }
+  .lfx-confirmed, .lfx-live { min-width: 0; padding-right: 14px; border-right: 1px solid var(--line); }
+  .lfx-kicker { margin: 0; font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: -.005em; }
+  .lfx-meta, .lfx-range-src { font-weight: 700; color: var(--muted); opacity: .9; }
+  .lfx-conf-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 5px; min-width: 0; }
+  .lfx-conf-rate { font-size: 25px; font-weight: 850; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .lfx-conf-chip {
+    display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800; line-height: 1.3;
+    padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line); background: var(--chip); color: var(--muted);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .lfx-conf-sub { margin: 4px 0 0; font-size: 11.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+  .lfx-live-main { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; margin-top: 3px; min-width: 0; }
+  .lfx-rate { font-size: 29px; font-weight: 850; letter-spacing: -.025em; line-height: 1.1; }
+  .lfx-unit { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .lfx-unit[hidden] { display: none; }
+  .lfx-change { margin-left: 6px; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lfx-change.pos { color: var(--up); }
+  .lfx-change.neg { color: var(--down); }
+  .lfx-status { margin: 4px 0 0; font-size: 11px; font-weight: 700; color: var(--muted); min-height: 15px; overflow-wrap: anywhere; }
+  .lfx-status[hidden] { display: none; }
+  .lfx-live[data-state="error"] .lfx-status { color: color-mix(in srgb, var(--muted) 82%, transparent); }
+  .lfx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; min-width: 0; }
+  .lfx-chips[hidden] { display: none; }
+  .lfx-chip {
+    display: inline-flex; align-items: baseline; gap: 5px; max-width: 100%;
+    border: 1px solid var(--line); border-radius: 9px; padding: 4px 8px; background: var(--panel-2);
+    font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .lfx-chip.is-primary { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--panel); }
+  .lfx-chip-sym { color: var(--muted); font-size: 10.5px; }
+  .lfx-chip-chg.pos { color: var(--up); }
+  .lfx-chip-chg.neg { color: var(--down); }
+
+  /* USD 당일 범위 미니 바 */
+  .lfx-range { min-width: 0; }
+  .lfx-range-track { position: relative; height: 40px; margin-top: 2px; }
+  .lfx-range-track::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 25px; height: 6px; border-radius: 99px;
+    background: var(--panel-2); border: 1px solid var(--line);
+  }
+  .lfx-range-fill { position: absolute; left: 0; top: 26px; height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 34%, transparent); }
+  .lfx-range-marker {
+    position: absolute; top: 20px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+    background: var(--panel); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(31, 33, 36, .18);
+  }
+  .lfx-range-now {
+    position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; font-weight: 800;
+    color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .lfx-range-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .lfx-range-low { color: var(--down); }
+  .lfx-range-high { color: var(--up); }
+
+  /* digit roll — 변동한 자릿수만 세로로 굴러 올라가거나(상승) 내려간다(하락) */
+  .dr { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dr-inner { display: inline-flex; align-items: baseline; }
+  .dr-digit { position: relative; display: inline-block; width: .6em; height: 1em; line-height: 1em; overflow: hidden; text-align: center; border-radius: 3px; }
+  .dr-reel { display: flex; flex-direction: column; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+  .dr-reel > span { display: block; height: 1em; line-height: 1em; }
+  .dr-fixed { display: inline-block; }
+  .dr-digit.is-up { animation: drTintUp 720ms ease-out; }
+  .dr-digit.is-down { animation: drTintDown 720ms ease-out; }
+  @keyframes drTintUp { 0% { background: color-mix(in srgb, var(--up) 22%, transparent); } 100% { background: transparent; } }
+  @keyframes drTintDown { 0% { background: color-mix(in srgb, var(--down) 22%, transparent); } 100% { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) {
+    .dr-reel { transition: none !important; }
+    .dr-digit.is-up, .dr-digit.is-down { animation: none !important; }
+  }
+
+  /* 커맨드 팔레트(모달 오버레이) — 닫힘(hidden) 시 display:none 으로 0px */
+  .cfp-overlay {
+    position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
+    padding: 12px; background: rgba(20, 22, 24, .42); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  .cfp-overlay[hidden] { display: none !important; }
+  .cfp-dialog {
+    width: min(560px, 100%); max-height: min(76vh, 640px); display: flex; flex-direction: column; min-height: 0;
+    background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .28); overflow: hidden;
+  }
+  .cfp-search-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 14px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+  .cfp-search-ico { font-size: 15px; color: var(--muted); flex: 0 0 auto; }
+  .cfp-search {
+    flex: 1 1 auto; min-width: 0; min-height: 36px; border: 0; outline: none; background: transparent;
+    color: var(--text); font-family: inherit; font-size: 14.5px; font-weight: 650; padding: 0 2px;
+  }
+  .cfp-search::placeholder { color: var(--muted); opacity: .8; }
+  .cfp-esc {
+    flex: 0 0 auto; min-height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--chip); color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .cfp-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: -1px; }
+  .cfp-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 0 6px; -webkit-overflow-scrolling: touch; }
+  .cfp-group { padding: 9px 14px 4px; font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: -.005em; }
+  .cfp-empty { padding: 18px 14px; font-size: 12.5px; font-weight: 700; color: var(--muted); text-align: center; }
+  .cfp-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 6px 14px;
+    border: 0; background: transparent; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 750;
+    text-align: left; cursor: pointer;
+  }
+  .cfp-item.is-active { background: var(--panel-2); box-shadow: inset 2px 0 0 var(--accent); }
+  .cfp-item[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+  .cfp-item.is-locked { cursor: not-allowed; }
+  .cfp-item.is-locked .cfp-check { opacity: .55; }
+  .cfp-check {
+    width: 20px; height: 20px; flex: 0 0 auto; border-radius: 6px; border: 1.5px solid var(--line);
+    background: var(--panel); color: var(--bg); display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; line-height: 1;
+  }
+  .cfp-item[aria-selected="true"] .cfp-check { background: var(--accent); border-color: var(--accent); }
+  .cfp-item[aria-selected="true"] .cfp-check::after { content: "✓"; }
+  .cfp-code { flex: 0 0 auto; min-width: 104px; font-weight: 850; font-variant-numeric: tabular-nums; }
+  .cfp-name { flex: 1 1 auto; min-width: 0; color: var(--muted); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cfp-badge {
+    flex: 0 0 auto; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px;
+    border: 1px solid var(--line); background: var(--chip); color: var(--muted); white-space: nowrap;
+  }
+  .cfp-rate { flex: 0 0 auto; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cfp-foot {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 14px; border-top: 1px solid var(--line); font-size: 10.5px; font-weight: 700; color: var(--muted);
+  }
+
+  @media (max-width: 760px) {
+    .live-fx { padding: 10px 11px 11px; }
+    .lfx-cols { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .lfx-confirmed, .lfx-live { padding-right: 0; border-right: 0; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .lfx-range { padding-bottom: 2px; }
+    .lfx-head { align-items: flex-start; }
+    .lfx-actions { width: 100%; margin-left: 0; }
+    .lfx-actions .lfx-btn { flex: 1 1 0; min-height: 44px; }
+    .lfx-head-sub { display: block; margin-left: 0; margin-top: 1px; }
+    .cfp-overlay { padding: 8px; align-items: flex-start; padding-top: 28px; }
+    .cfp-dialog { width: 100%; max-height: 82vh; }
+    .cfp-item { min-height: 44px; padding: 6px 11px; }
+    .cfp-group { padding: 8px 11px 4px; }
+    .cfp-code { min-width: 92px; }
+    .cfp-foot { padding: 7px 11px; }
+  }
   /* ---------- KPI ---------- */
   .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; align-items: stretch; }
   .kpi {
@@ -1741,6 +1905,63 @@
       <!-- ================= 탭 1: 환전 판단 (fx) ================= -->
       <section class="tab-panel" id="tabPanel-fx" role="tabpanel" aria-labelledby="tab-fx" data-tab="fx" tabindex="0">
 
+      <!-- ================= 장중 참고 환율 배지 · 커맨드 팔레트 · USD 당일 범위 (확정 fx-monitor 데이터와 분리) ================= -->
+      <section class="live-fx" id="liveFxStrip" aria-label="장중 참고 환율 (확정 데이터와 분리)">
+        <div class="lfx-head">
+          <span class="lfx-head-title">장중 참고 환율 <span class="lfx-head-sub">확정 fx-monitor 값은 그대로 · 아래는 참고용</span></span>
+          <div class="lfx-actions">
+            <button class="lfx-btn" id="liveFxPaletteBtn" type="button" aria-haspopup="dialog" aria-controls="liveFxPalette" title="노출 통화 선택 (⌘K / Ctrl+K)">통화 선택 <kbd>⌘K</kbd></button>
+            <button class="lfx-btn" id="liveFxRefreshBtn" type="button" title="장중 환율 새로고침 (30초 쿨다운)">새로고침</button>
+          </div>
+        </div>
+        <div class="lfx-cols">
+          <div class="lfx-confirmed" id="liveFxConfirmed">
+            <p class="lfx-kicker">확정 기준일 (<span id="lfxConfDate">—</span> · fx-monitor)</p>
+            <div class="lfx-conf-main">
+              <span class="lfx-conf-rate" id="lfxConfRate">—</span>
+              <span class="lfx-conf-chip" id="lfxConfScore">—</span>
+            </div>
+            <p class="lfx-conf-sub" id="lfxConfTarget">—</p>
+          </div>
+          <div class="lfx-live" id="liveFxLive" data-state="loading">
+            <p class="lfx-kicker"><span id="lfxLiveTitle">장중 참고 · USD</span> <span class="lfx-meta" id="lfxLiveMeta"></span></p>
+            <div class="lfx-live-main">
+              <span class="lfx-rate dr" id="lfxRate" data-value="—" aria-label="—">—</span>
+              <span class="lfx-unit" id="lfxUnit">원</span>
+              <span class="lfx-change" id="lfxChange">—</span>
+            </div>
+            <p class="lfx-status" id="lfxStatus">장중 참고 — 불러오는 중…</p>
+            <div class="lfx-chips" id="lfxChips" hidden></div>
+          </div>
+          <div class="lfx-range" id="lfxRange" hidden>
+            <p class="lfx-kicker">USD 당일 범위 <span class="lfx-range-src" id="lfxRangeSrc">(야후 고/저 + 로컬 돌파 보강)</span></p>
+            <div class="lfx-range-track" id="lfxRangeTrack" role="img" aria-label="USD 당일 범위">
+              <span class="lfx-range-now" id="lfxRangeNow">현재 —</span>
+              <span class="lfx-range-fill" id="lfxRangeFill"></span>
+              <span class="lfx-range-marker" id="lfxRangeMarker"></span>
+            </div>
+            <div class="lfx-range-ends">
+              <span class="lfx-range-low" id="lfxRangeLow">저 —</span>
+              <span class="lfx-range-high" id="lfxRangeHigh">고 —</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 커맨드 팔레트(모달 오버레이) — 닫힘 상태(hidden)에서는 DOM 점유 0px -->
+      <div class="cfp-overlay" id="liveFxPalette" hidden>
+        <div class="cfp-dialog" role="dialog" aria-modal="true" aria-labelledby="cfpTitle">
+          <div class="cfp-search-row">
+            <span class="cfp-search-ico" aria-hidden="true">⌕</span>
+            <input class="cfp-search" id="cfpSearch" type="text" placeholder="통화 코드 또는 이름 검색… (예: USD, 일본, DXY)" autocomplete="off" spellcheck="false" aria-label="통화 코드 또는 이름 검색" aria-controls="cfpList">
+            <button class="cfp-esc" id="cfpClose" type="button" aria-label="팔레트 닫기">Esc</button>
+          </div>
+          <p class="cfp-title" id="cfpTitle" hidden>노출 통화 선택</p>
+          <div class="cfp-list" id="cfpList" role="listbox" aria-multiselectable="true" aria-label="통화 목록"></div>
+          <div class="cfp-foot"><span>↑↓ 이동 · Enter / 클릭 토글 (최소 1개 유지) · Esc 닫기</span><span>선택값 브라우저 자동 저장</span></div>
+        </div>
+      </div>
+
       <!-- ================= 지금 판단 Hero 카드 (결론 먼저 · 점수 게이지 · 근거는 접어서) ================= -->
       <section class="hero" id="heroCard" aria-labelledby="heroTitle">
         <div class="hero-head">
@@ -2431,6 +2652,12 @@
     mc: { loaded: false, loading: false, errors: [] },
     // 레버리지 원천 4종(US_MARGIN_DEBT·US_SP500·US_NASDAQ·US_NFCI_LEVERAGE) — 파생 4종은 JS에서 계산한다.
     lev: { loaded: false, loading: false, errors: [], series: {} },
+    // 장중 참고 환율(배지·커맨드 팔레트·USD 당일 범위) — 확정 fx-monitor 데이터와 분리된 별도 상태.
+    live: {
+      selectedCodes: null,   // localStorage(finDash.liveFx.selectedCodes.v1), 기본 ['FX_USDKRW']
+      payload: null, loading: false, error: null, paletteOpen: false, cfpActive: 0,
+      lastAttemptAt: 0, lastFetchAt: 0, lastManualAt: 0, timer: null, cooldownTimer: null, reqId: 0
+    },
     // 탭 상태 — 선언형 TABS 레지스트리(47-tabs.js)가 관리한다.
     tab: { active: null, activated: {}, scroll: {}, ready: false, hash: '' },
     v5: {
@@ -2940,6 +3167,7 @@
       if (event === 'SIGNED_OUT' || !session2) {
         state.session = null;
         state.loaded = false;
+        if (typeof liveFxOnAuthChange === 'function') liveFxOnAuthChange(false);
         setSyncInfoOpen(false);
         Object.keys(state.charts).forEach(function (k) { state.charts[k].destroy(); delete state.charts[k]; });
         showLogin();
@@ -2957,6 +3185,7 @@
     $('#userLine').textContent = (session.user && session.user.email ? session.user.email : '로그인됨') + ' · 읽기 전용';
     refreshThemeButton();
     restyleCharts();
+    if (typeof liveFxOnAuthChange === 'function') liveFxOnAuthChange(true);
     if (!state.loaded || !state.loading) await loadAll();
   }
 
@@ -3591,6 +3820,7 @@
       try { renderSummaryBar(); } catch (e3b) { v5.errors.push('v5-summary-bar'); }
       try { renderHero(); } catch (e3c) { v5.errors.push('v5-hero'); }
       try { renderGlance(); } catch (e3d) { v5.errors.push('v5-glance'); }
+      try { renderLiveFxConfirmed(); } catch (e3e) { v5.errors.push('live-fx-confirmed'); }
       try { renderKpis(); } catch (e4) { v5.errors.push('v5-kpi'); }
       // 6문 6답·레버리지 패널·거시 요약 배지도 확정일(VAL-003)·인사이트가 도착한 뒤 다시 그린다.
       try { renderSixQ(); } catch (e5) { v5.errors.push('v5-sixq'); }
@@ -3662,6 +3892,8 @@
     renderBanner();
     renderHero();
     renderGlance();
+    renderLiveFxConfirmed();
+    renderLiveFx();
     renderFourQ();
     renderSixQ();
     renderKpis();
@@ -5618,6 +5850,8 @@
     var firstEver = !state.tab.activated[tab.id];
     var switched = prev !== tab.id;
     state.tab.active = tab.id;
+    // 장중 참고 환율 폴링은 환율(fx) 탭 활성 + 표시 중일 때만 돈다(탭 전환 시 일시정지/재개).
+    if (typeof liveFxOnTabChange === 'function') liveFxOnTabChange(tab.id);
     if (firstEver) {
       state.tab.activated[tab.id] = true;
       // 비활성 탭은 처음 활성화될 때 1회 초기화한다(onActivate).
@@ -6272,6 +6506,833 @@
     renderHero();
     renderGlance();
     renderSummaryBar();
+  }
+  // ------------------------------------------------------------ 장중 참고 환율 배지 · 커맨드 팔레트 · USD 당일 범위 · digit roll
+  // 원칙: 확정 fx-monitor 데이터(점수·백분위·차트·기준일)는 절대 덮어쓰지 않는다.
+  //   · 장중 참고 값은 별도 state.live 에만 두고, Supabase Edge Function live-usdkrw 1회 호출 결과를 쓴다.
+  //   · 호출 조건: 로그인됨 + 환율 탭(fx) 활성 + document.visibilityState === 'visible'.
+  //   · 자동 폴링 120초(재귀 setTimeout) · 수동 새로고침 30초 쿨다운 · 통화 선택은 localStorage 저장.
+  var LIVE_FX_LS_SELECTED = 'finDash.liveFx.selectedCodes.v1';
+  var LIVE_FX_LS_RANGE = 'finDash.liveFx.usdRange.v1';
+  var LIVE_FX_DEFAULT_CODE = 'FX_USDKRW';
+  var LIVE_FX_POLL_MS = 120000;
+  var LIVE_FX_REFRESH_COOLDOWN_MS = 30000;
+  var DIGIT_ROLL_MS = 420;
+  var DR_ROWS = 30;                                  // 0~9 를 3번 이어 붙여 위/아래 어느 방향으로도 넘어갈 수 있게 한다
+
+  var LIVE_FX_FALLBACK = {
+    'FX_USDKRW': { code: 'FX_USDKRW', symbol: 'USD', name: '미국 USD', group: 'major', unit: 1 },
+    'FX_EURKRW': { code: 'FX_EURKRW', symbol: 'EUR', name: '유럽 EUR', group: 'major', unit: 1 },
+    'FX_JPYKRW': { code: 'FX_JPYKRW', symbol: 'JPY', name: '일본 JPY', group: 'major', unit: 100 },
+    'FX_CNYKRW': { code: 'FX_CNYKRW', symbol: 'CNY', name: '중국 CNY', group: 'major', unit: 1 },
+    '.DXY': { code: '.DXY', symbol: 'DXY', name: '달러인덱스', group: 'major', unit: 1 }
+  };
+  var LIVE_FX_ALIASES = {
+    USD: '달러 미국', JPY: '엔 일본', EUR: '유로 유럽', CNY: '위안 중국', DXY: '달러인덱스 달러 지수',
+    GBP: '파운드 영국', AUD: '호주 달러', CAD: '캐나다 달러', CHF: '스위스 프랑', HKD: '홍콩 달러',
+    TWD: '대만 달러', SGD: '싱가포르 달러', NZD: '뉴질랜드 달러', THB: '태국 바트', VND: '베트남 동',
+    IDR: '인도네시아 루피아', MYR: '말레이시아 링깃', PHP: '필리핀 페소', INR: '인도 루피',
+    RUB: '러시아 루블', ZAR: '남아프리카 랜드', NOK: '노르웨이 크로네', DKK: '덴마크 크로네',
+    SEK: '스웨덴 크로나', MXN: '멕시코 페소', BRL: '브라질 헤알', TRY: '터키 리라',
+    EURUSD: '유로 달러', GBPUSD: '파운드 달러'
+  };
+
+  // ------------------------------------------------------------ KST 날짜·시각
+  function liveFxKstDate(ms) {
+    return new Date((ms == null ? Date.now() : ms) + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function liveFxKstHm(iso) {
+    var t = Date.parse(iso || '');
+    if (!isFinite(t)) return '';
+    return new Date(t + 9 * 3600 * 1000).toISOString().slice(11, 16);
+  }
+
+  // ------------------------------------------------------------ 선택 통화(localStorage)
+  function liveFxLoadSelected() {
+    var raw = null;
+    try { raw = localStorage.getItem(LIVE_FX_LS_SELECTED); } catch (e) { raw = null; }
+    var out = null;
+    if (raw) { try { out = JSON.parse(raw); } catch (e2) { out = null; } }
+    if (!Array.isArray(out)) out = [LIVE_FX_DEFAULT_CODE];
+    var clean = [];
+    for (var i = 0; i < out.length; i++) {
+      var c = out[i];
+      if (typeof c === 'string' && c && clean.indexOf(c) === -1) clean.push(c);
+    }
+    if (!clean.length) clean = [LIVE_FX_DEFAULT_CODE];
+    return clean;
+  }
+  function liveFxSaveSelected(codes) {
+    try { localStorage.setItem(LIVE_FX_LS_SELECTED, JSON.stringify(codes)); } catch (e) {}
+  }
+  function liveFxEnsureSelected() {
+    if (!state.live.selectedCodes) state.live.selectedCodes = liveFxLoadSelected();
+    return state.live.selectedCodes;
+  }
+
+  // ------------------------------------------------------------ 통화 표기 유틸
+  function liveFxIsKrw(q) { return !!(q && q.code && String(q.code).indexOf('KRW') >= 0); }
+  function liveFxSymLabel(q) {
+    if (!q) return '';
+    return String(q.symbol || '') + (Number(q.unit) === 100 ? '(100)' : '');
+  }
+  function liveFxDisplayName(q) {
+    if (!q) return '';
+    var name = String(q.name || q.code || '');
+    if (Number(q.unit) === 100 && name.indexOf('100') === -1) name += ' (100엔)';
+    return name;
+  }
+  function liveFxRateText(q) {
+    if (!q || q.rate == null || !isFinite(Number(q.rate))) return '—';
+    return nf2.format(Number(q.rate)) + (liveFxIsKrw(q) ? '원' : '');
+  }
+  function liveFxPctText(q) {
+    if (!q || q.changePct == null || !isFinite(Number(q.changePct))) return '';
+    var v = Number(q.changePct);
+    return (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+  }
+  function liveFxChangeText(q) {
+    if (!q || q.change == null || !isFinite(Number(q.change))) return liveFxPctText(q) || '—';
+    var c = Number(q.change);
+    var s = (c > 0 ? '+' : '') + nf2.format(c);
+    var p = liveFxPctText(q);
+    return p ? (s + ' (' + p + ')') : s;
+  }
+  function liveFxQuoteGroup(q) {
+    return (q && (q.code === '.DXY' || q.group === 'major')) ? 'major' : 'other';
+  }
+  function liveFxQuotesMap(payload) {
+    var map = {};
+    var list = (payload && Array.isArray(payload.quotes)) ? payload.quotes : [];
+    for (var i = 0; i < list.length; i++) {
+      var q = list[i];
+      if (q && q.code) map[q.code] = q;
+    }
+    return map;
+  }
+  function liveFxFallbackQuote(code) {
+    var fb = LIVE_FX_FALLBACK[code];
+    if (!fb) return { code: code, symbol: String(code || '').replace(/^FX_/, '').replace(/KRW$/, ''), name: String(code || ''), group: 'other', unit: 1, rate: null, change: null, changePct: null, asOf: null };
+    return { code: fb.code, symbol: fb.symbol, name: fb.name, group: fb.group, unit: fb.unit, rate: null, change: null, changePct: null, asOf: null };
+  }
+
+  // ------------------------------------------------------------ USD 당일 Min/Max (야후 + 로컬 돌파 보강, KST 자정 리셋)
+  function liveFxReadStoredRange() {
+    try {
+      var raw = localStorage.getItem(LIVE_FX_LS_RANGE);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return (o && typeof o === 'object') ? o : null;
+    } catch (e) { return null; }
+  }
+  function liveFxUsdRangeModel(usdRate, nowMs) {
+    nowMs = (nowMs == null) ? Date.now() : nowMs;
+    var today = liveFxKstDate(nowMs);
+    var saved = liveFxReadStoredRange();
+    var low = null, high = null, savedUpdatedAt = null;
+    // 1) 날짜(KST)가 바뀌면 초기화
+    if (saved && saved.date === today) {
+      if (typeof saved.low === 'number' && isFinite(saved.low)) low = saved.low;
+      if (typeof saved.high === 'number' && isFinite(saved.high)) high = saved.high;
+      savedUpdatedAt = saved.updatedAt || null;
+    }
+    if (low != null && high != null && low > high) { var tmp = low; low = high; high = tmp; }
+
+    // 2) 서버 야후 regularMarketDayLow/High 베이스와 merge
+    var payload = state.live ? state.live.payload : null;
+    var yr = payload && payload.usdDayRange;
+    var yahooUsed = false;
+    if (yr && typeof yr.low === 'number' && typeof yr.high === 'number' && isFinite(yr.low) && isFinite(yr.high) && yr.low <= yr.high) {
+      low = (low == null) ? yr.low : Math.min(low, yr.low);
+      high = (high == null) ? yr.high : Math.max(high, yr.high);
+      yahooUsed = true;
+    }
+    // 3) 현재가가 범위를 벗어나면 로컬 보강
+    if (typeof usdRate === 'number' && isFinite(usdRate)) {
+      low = (low == null) ? usdRate : Math.min(low, usdRate);
+      high = (high == null) ? usdRate : Math.max(high, usdRate);
+    }
+    var has = low != null && high != null;
+    var model = {
+      date: today, low: has ? Number(low.toFixed(2)) : null, high: has ? Number(high.toFixed(2)) : null,
+      yahoo: yahooUsed, updatedAt: savedUpdatedAt
+    };
+    if (has) {
+      var changed = !saved || saved.date !== today || saved.low !== model.low || saved.high !== model.high;
+      if (changed) {
+        var persist = { date: today, low: model.low, high: model.high, updatedAt: new Date(nowMs).toISOString() };
+        try { localStorage.setItem(LIVE_FX_LS_RANGE, JSON.stringify(persist)); } catch (e) {}
+        model.updatedAt = persist.updatedAt;
+      }
+    } else if (saved && saved.date !== today) {
+      try { localStorage.removeItem(LIVE_FX_LS_RANGE); } catch (e2) {}
+    }
+    return model;
+  }
+
+  // ------------------------------------------------------------ digit roll
+  function drReelHtml() {
+    var s = '';
+    for (var i = 0; i < DR_ROWS; i++) s += '<span>' + (i % 10) + '</span>';
+    return s;
+  }
+  function drDigitHtml(d) {
+    return '<span class="dr-digit" data-digit="' + d + '" data-idx="' + (d + 10) + '">' +
+      '<span class="dr-reel" style="transform:translateY(-' + (d + 10) + 'em)">' + drReelHtml() + '</span></span>';
+  }
+  function drBuildHtml(text) {
+    var html = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (ch >= '0' && ch <= '9') html += drDigitHtml(Number(ch));
+      else html += '<span class="dr-fixed">' + esc(ch) + '</span>';
+    }
+    return html;
+  }
+  function liveFxRateReset(el, text) {
+    if (!el) return;
+    el.innerHTML = esc(text);
+    el.__drText = null;
+    el.__drVal = null;
+    el.setAttribute('data-value', text);
+    el.setAttribute('aria-label', text);
+  }
+  function liveFxRollDigit(elx, nd, dir) {
+    var reel = elx.firstChild;
+    if (!reel) return;
+    var oldDigit = Number(elx.getAttribute('data-digit'));
+    var base = oldDigit + 10;
+    var target = dir > 0 ? base + ((nd - oldDigit + 10) % 10) : base - ((oldDigit - nd + 10) % 10);
+    elx.setAttribute('data-digit', String(nd));
+    elx.setAttribute('data-idx', String(target));
+    elx.classList.remove('is-up', 'is-down');
+    void elx.offsetWidth;                      // 같은 방향 연속 변동도 틴트가 처음부터
+    elx.classList.add(dir > 0 ? 'is-up' : 'is-down');
+    reel.style.transition = '';
+    reel.style.transform = 'translateY(-' + target + 'em)';
+    if (elx.__drSnap) clearTimeout(elx.__drSnap);
+    elx.__drSnap = setTimeout(function () {
+      elx.__drSnap = null;
+      // 전환 종료 후 같은 숫자의 기준 인덱스(nd+10)로 무애니메이션 정규화
+      reel.style.transition = 'none';
+      reel.style.transform = 'translateY(-' + (nd + 10) + 'em)';
+      void reel.offsetHeight;
+      elx.setAttribute('data-idx', String(nd + 10));
+      reel.style.transition = '';
+    }, DIGIT_ROLL_MS + 24);
+    if (elx.__drTint) clearTimeout(elx.__drTint);
+    elx.__drTint = setTimeout(function () {
+      elx.__drTint = null;
+      elx.classList.remove('is-up', 'is-down');
+    }, 760);
+  }
+  function liveFxDigitRoll(el, text, numeric, ariaLabel) {
+    if (!el) return;
+    var prevText = el.__drText;
+    var prevVal = el.__drVal;
+    el.setAttribute('data-value', text);
+    if (ariaLabel != null) el.setAttribute('aria-label', ariaLabel);
+    if (prevText === text) { el.__drVal = numeric; return; }
+    var inner = el.querySelector ? el.querySelector('.dr-inner') : null;
+    var reduced = prefersReducedMotion();
+    var canAnimate = !!(inner && prevText && prevText.length === text.length &&
+      typeof prevVal === 'number' && typeof numeric === 'number' &&
+      isFinite(prevVal) && isFinite(numeric) && prevVal !== numeric && !reduced);
+    if (!canAnimate) {
+      el.innerHTML = '<span class="dr-inner" aria-hidden="true">' + drBuildHtml(text) + '</span>';
+      el.__drText = text;
+      el.__drVal = numeric;
+      return;
+    }
+    var nodes = inner.children;
+    var i, ch, pch, node, digitOk;
+    for (i = 0; i < text.length; i++) {
+      ch = text.charAt(i);
+      pch = prevText.charAt(i);
+      if (ch === pch) continue;
+      node = nodes[i];
+      digitOk = ch >= '0' && ch <= '9' && pch >= '0' && pch <= '9' && node && node.classList && node.classList.contains('dr-digit');
+      if (!digitOk) {
+        el.innerHTML = '<span class="dr-inner" aria-hidden="true">' + drBuildHtml(text) + '</span>';
+        el.__drText = text;
+        el.__drVal = numeric;
+        return;
+      }
+    }
+    var dir = numeric > prevVal ? 1 : -1;
+    for (i = 0; i < text.length; i++) {
+      ch = text.charAt(i);
+      if (ch === prevText.charAt(i)) continue;
+      liveFxRollDigit(nodes[i], Number(ch), dir);
+    }
+    el.__drText = text;
+    el.__drVal = numeric;
+  }
+  function liveFxDigitText(el) {
+    if (!el) return '';
+    var out = '';
+    var kids = el.querySelectorAll ? el.querySelectorAll('.dr-digit, .dr-fixed') : [];
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].classList.contains('dr-digit')) out += String(kids[i].getAttribute('data-digit'));
+      else out += String(kids[i].textContent || '');
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------ 모델 · 렌더
+  function liveFxConfirmedModel() {
+    var hm = heroModel();
+    return {
+      date: hm.date || null,
+      rate: hm.rate != null && isFinite(Number(hm.rate)) ? Number(hm.rate) : null,
+      total: hm.total,
+      grade: hm.grade || null,
+      hasV5: !!(hm.fq && hm.fq.hasV5),
+      target: hm.target != null && isFinite(Number(hm.target)) ? Number(hm.target) : null
+    };
+  }
+  function renderLiveFxConfirmed() {
+    if (!$('#liveFxStrip')) return;
+    var m = liveFxConfirmedModel();
+    var dateEl = $('#lfxConfDate'), rateEl = $('#lfxConfRate'), scoreEl = $('#lfxConfScore'), targetEl = $('#lfxConfTarget');
+    if (dateEl) dateEl.textContent = m.date || '—';
+    if (rateEl) rateEl.textContent = m.rate != null ? (nf2.format(m.rate) + '원') : '—';
+    if (scoreEl) {
+      if (m.total != null) scoreEl.textContent = (m.hasV5 ? 'v5 ' : 'v4 ') + num(m.total, 2) + (m.grade ? (' ' + m.grade) : '');
+      else scoreEl.textContent = m.grade || '—';
+    }
+    if (targetEl) {
+      if (m.target != null && m.rate != null) {
+        var diff = m.target - m.rate;
+        var sign = diff > 0.004 ? '+' : (diff < -0.004 ? '-' : '');
+        targetEl.textContent = '1차 목표 ' + nf2.format(m.target) + '원 (' + sign + nf2.format(Math.abs(diff)) + '원)';
+      } else if (m.target != null) {
+        targetEl.textContent = '1차 목표 ' + nf2.format(m.target) + '원';
+      } else {
+        targetEl.textContent = '1차 목표 —';
+      }
+    }
+  }
+  function liveFxModel() {
+    var selected = liveFxEnsureSelected();
+    var payload = state.live ? state.live.payload : null;
+    var map = liveFxQuotesMap(payload);
+    var list = [];
+    for (var i = 0; i < selected.length; i++) {
+      list.push(map[selected[i]] || liveFxFallbackQuote(selected[i]));
+    }
+    var usd = map['FX_USDKRW'] || null;
+    var usdRate = (usd && usd.rate != null && isFinite(Number(usd.rate))) ? Number(usd.rate) : null;
+    return {
+      selected: selected,
+      quotes: list,
+      primary: list[0] || liveFxFallbackQuote(LIVE_FX_DEFAULT_CODE),
+      extras: list.slice(1),
+      usd: usd,
+      usdRate: usdRate,
+      range: liveFxUsdRangeModel(usdRate),
+      payload: payload
+    };
+  }
+  function liveFxCooldownRemaining(nowMs) {
+    var last = state.live.lastManualAt || 0;
+    if (!last) return 0;
+    var rem = LIVE_FX_REFRESH_COOLDOWN_MS - ((nowMs == null ? Date.now() : nowMs) - last);
+    return rem > 0 ? rem : 0;
+  }
+  function updateLiveFxRefreshBtn() {
+    var btn = $('#liveFxRefreshBtn');
+    if (!btn) return;
+    var rem = liveFxCooldownRemaining();
+    btn.disabled = !!state.live.loading || rem > 0;
+    btn.textContent = rem > 0 ? ('새로고침 (' + Math.ceil(rem / 1000) + 's)') : '새로고침';
+    if (state.live.cooldownTimer) { clearTimeout(state.live.cooldownTimer); state.live.cooldownTimer = null; }
+    if (rem > 0) {
+      state.live.cooldownTimer = setTimeout(function () {
+        state.live.cooldownTimer = null;
+        updateLiveFxRefreshBtn();
+      }, Math.min(1000, rem));
+    }
+  }
+  // 업스트림 진단(하위 호환 필드) — 배지 표시는 깨끗하게 두고 title 툴팁에만 짧은 이유를 적는다.
+  function liveFxProviderLabel(provider) {
+    var p = String(provider || '');
+    if (p === 'naver') return '네이버';
+    if (p === 'yahoo') return '야후';
+    if (p === 'floatrates') return 'floatrates';
+    return p || '업스트림';
+  }
+  function liveFxDiagnosticTitle(payload) {
+    if (!payload) return '';
+    var warnings = Array.isArray(payload.warnings) ? payload.warnings : [];
+    var fallback = !!payload.fallbackUsed || !!(payload.source && payload.source !== 'naver');
+    var parts = [];
+    if (fallback) {
+      var sourceLabel = payload.sourceLabel || payload.source || '대체 소스';
+      var mainWarn = null, i;
+      for (i = 0; i < warnings.length; i++) {
+        if (warnings[i] && warnings[i].provider === 'naver') { mainWarn = warnings[i]; break; }
+      }
+      if (!mainWarn && warnings.length) mainWarn = warnings[0];
+      if (mainWarn) {
+        parts.push(liveFxProviderLabel(mainWarn.provider) + ' 수집 실패(' + String(mainWarn.reason || 'UNKNOWN') + ') → ' + sourceLabel + ' 대체 중');
+      } else {
+        parts.push('네이버 수집 실패 → ' + sourceLabel + ' 대체 중');
+      }
+      for (i = 0; i < warnings.length; i++) {
+        var w = warnings[i];
+        if (!w || w === mainWarn) continue;
+        parts.push(liveFxProviderLabel(w.provider) + ' 이슈(' + String(w.reason || 'UNKNOWN') + ')');
+      }
+    } else {
+      for (var j = 0; j < warnings.length; j++) {
+        var ww = warnings[j];
+        if (!ww) continue;
+        var reason = String(ww.reason || 'UNKNOWN');
+        if (ww.provider === 'yahoo') parts.push('야후 당일 범위 이슈(' + reason + ') — 로컬 범위로 보강');
+        else parts.push(liveFxProviderLabel(ww.provider) + ' 이슈(' + reason + ')');
+      }
+    }
+    return parts.join(' · ');
+  }
+  function liveFxChipsHtml(m) {
+    var html = '';
+    for (var i = 0; i < m.quotes.length; i++) {
+      var q = m.quotes[i];
+      var pct = liveFxPctText(q);
+      var cls = (q.changePct != null && q.changePct > 0) ? ' pos' : ((q.changePct != null && q.changePct < 0) ? ' neg' : '');
+      html += '<span class="lfx-chip' + (i === 0 ? ' is-primary' : '') + '" data-code="' + esc(q.code) + '">' +
+        '<span class="lfx-chip-sym">' + esc(liveFxSymLabel(q)) + '</span>' +
+        '<span class="lfx-chip-rate">' + esc(liveFxRateText(q)) + '</span>' +
+        (pct ? '<span class="lfx-chip-chg' + cls + '">' + esc(pct) + '</span>' : '') +
+        '</span>';
+    }
+    return html;
+  }
+  function renderLiveFx() {
+    var root = $('#liveFxStrip');
+    if (!root) return;
+    var st = state.live;
+    var m = liveFxModel();
+    var live = $('#liveFxLive');
+    var payload = st.payload;
+    if (live) {
+      var diagTitle = payload ? liveFxDiagnosticTitle(payload) : '';
+      if (diagTitle) live.setAttribute('title', diagTitle);
+      else live.removeAttribute('title');
+    }
+    var primary = m.primary;
+    var hasData = !!(payload && primary && primary.rate != null && isFinite(Number(primary.rate)));
+    var err = !!st.error;
+
+    var titleEl = $('#lfxLiveTitle');
+    if (titleEl) titleEl.textContent = '장중 참고 · ' + liveFxSymLabel(primary);
+    var metaEl = $('#lfxLiveMeta');
+    if (metaEl) {
+      if (hasData && payload) {
+        var hm = liveFxKstHm(primary.asOf || payload.asOf);
+        metaEl.textContent = '(' + (payload.sourceLabel || '시세') + (hm ? (' ' + hm) : '') + ' · 120초 갱신' + (payload.stale ? ' · 지연' : '') + ')';
+      } else {
+        metaEl.textContent = '';
+      }
+    }
+    var stateName = err ? 'error' : (hasData ? 'ok' : (st.loading ? 'loading' : 'error'));
+    if (live) live.setAttribute('data-state', stateName);
+
+    var rateEl = $('#lfxRate');
+    if (hasData) {
+      var rateText = nf2.format(Number(primary.rate));
+      liveFxDigitRoll(rateEl, rateText, Number(primary.rate), rateText + (liveFxIsKrw(primary) ? '원' : ''));
+    } else {
+      liveFxRateReset(rateEl, '—');
+    }
+    var unitEl = $('#lfxUnit');
+    if (unitEl) unitEl.hidden = !(hasData && liveFxIsKrw(primary));
+    var chgEl = $('#lfxChange');
+    if (chgEl) {
+      chgEl.textContent = hasData ? liveFxChangeText(primary) : '—';
+      var dirCls = (hasData && primary.change != null && Number(primary.change) > 0) ? ' pos' : ((hasData && primary.change != null && Number(primary.change) < 0) ? ' neg' : '');
+      chgEl.className = 'lfx-change' + dirCls;
+    }
+    var statusEl = $('#lfxStatus');
+    if (statusEl) {
+      if (err) {
+        statusEl.textContent = '장중 참고 — (일시 오류)';
+        statusEl.hidden = false;
+      } else if (!hasData) {
+        statusEl.textContent = st.loading ? '장중 참고 — 불러오는 중…' : '장중 참고 — 대기';
+        statusEl.hidden = false;
+      } else {
+        statusEl.textContent = '';
+        statusEl.hidden = true;
+      }
+    }
+    var chipsEl = $('#lfxChips');
+    if (chipsEl) {
+      var showChips = m.selected.length > 1;
+      chipsEl.hidden = !showChips;
+      chipsEl.innerHTML = showChips ? liveFxChipsHtml(m) : '';
+    }
+
+    var rangeEl = $('#lfxRange');
+    if (rangeEl) {
+      var rg = m.range;
+      var showRange = !!(rg && rg.low != null && rg.high != null);
+      rangeEl.hidden = !showRange;
+      if (showRange) {
+        var srcEl = $('#lfxRangeSrc');
+        if (srcEl) srcEl.textContent = rg.yahoo ? '(야후 고/저 + 로컬 돌파 보강)' : '(로컬 관찰 범위)';
+        var lowEl = $('#lfxRangeLow'), highEl = $('#lfxRangeHigh'), fill = $('#lfxRangeFill'), marker = $('#lfxRangeMarker'), nowEl = $('#lfxRangeNow'), track = $('#lfxRangeTrack');
+        if (lowEl) lowEl.textContent = '저 ' + nf2.format(rg.low);
+        if (highEl) highEl.textContent = '고 ' + nf2.format(rg.high);
+        var cur = m.usdRate != null ? m.usdRate : ((rg.low + rg.high) / 2);
+        var pct = (rg.high > rg.low) ? ((cur - rg.low) / (rg.high - rg.low)) * 100 : 50;
+        pct = clamp(pct, 0, 100);
+        if (fill) fill.style.width = pct.toFixed(1) + '%';
+        if (marker) marker.style.left = pct.toFixed(1) + '%';
+        if (nowEl) {
+          nowEl.style.left = clamp(pct, 8, 92).toFixed(1) + '%';
+          nowEl.textContent = '현재 ' + (m.usdRate != null ? nf2.format(m.usdRate) : '—');
+        }
+        if (track) {
+          track.setAttribute('aria-label', 'USD 당일 범위 저 ' + nf2.format(rg.low) + '원 · 고 ' + nf2.format(rg.high) + '원' +
+            (m.usdRate != null ? (' · 현재 ' + nf2.format(m.usdRate) + '원 (' + pct.toFixed(0) + '%)') : ''));
+        }
+      }
+    }
+    updateLiveFxRefreshBtn();
+  }
+
+  // ------------------------------------------------------------ 커맨드 팔레트(모달 오버레이)
+  function liveFxCatalog() {
+    var out = [];
+    var seen = {};
+    var list = (state.live.payload && Array.isArray(state.live.payload.quotes)) ? state.live.payload.quotes : [];
+    for (var i = 0; i < list.length; i++) {
+      var q = list[i];
+      if (!q || !q.code || seen[q.code]) continue;
+      seen[q.code] = true;
+      out.push(q);
+    }
+    var sel = liveFxEnsureSelected();
+    for (var j = 0; j < sel.length; j++) {
+      if (!seen[sel[j]]) { out.push(liveFxFallbackQuote(sel[j])); seen[sel[j]] = true; }
+    }
+    return out;
+  }
+  function liveFxHaystack(q) {
+    var alias = LIVE_FX_ALIASES[q.symbol] || LIVE_FX_ALIASES[String(q.code || '').replace(/^FX_/, '').replace(/KRW$/, '')] || '';
+    return (String(q.code || '') + ' ' + String(q.symbol || '') + ' ' + String(q.name || '') + ' ' +
+      (Number(q.unit) === 100 ? '100엔 ' : '') + alias).toLowerCase();
+  }
+  function liveFxPaletteGroups(filter) {
+    var catalog = liveFxCatalog();
+    var sel = liveFxEnsureSelected();
+    var f = String(filter || '').trim().toLowerCase();
+    function matches(q) { return !f || liveFxHaystack(q).indexOf(f) >= 0; }
+    var byCode = {};
+    catalog.forEach(function (q) { byCode[q.code] = q; });
+    var selItems = [];
+    sel.forEach(function (code) {
+      var q = byCode[code] || liveFxFallbackQuote(code);
+      if (matches(q)) selItems.push(q);
+    });
+    var major = [], other = [];
+    catalog.forEach(function (q) {
+      if (sel.indexOf(q.code) >= 0) return;
+      if (!matches(q)) return;
+      if (liveFxQuoteGroup(q) === 'major') major.push(q); else other.push(q);
+    });
+    return { selected: selItems, major: major, other: other, count: selItems.length + major.length + other.length };
+  }
+  function liveFxPaletteItemHtml(q, isSelected, isLastSelected) {
+    var locked = isSelected && isLastSelected;
+    var isDefault = isSelected && q.code === LIVE_FX_DEFAULT_CODE;
+    return '<div class="cfp-item' + (locked ? ' is-locked' : '') + '" role="option" tabindex="-1" data-code="' + esc(q.code) + '"' +
+      ' aria-selected="' + (isSelected ? 'true' : 'false') + '"' + (locked ? ' aria-disabled="true" title="최소 1개는 유지됩니다"' : '') + '>' +
+      '<span class="cfp-check" aria-hidden="true"></span>' +
+      '<span class="cfp-code">' + esc(q.code) + '</span>' +
+      '<span class="cfp-name">' + esc(liveFxDisplayName(q)) + '</span>' +
+      (isDefault ? '<span class="cfp-badge">기본 1개</span>' : '') +
+      '<span class="cfp-rate">' + esc(liveFxRateText(q)) + '</span>' +
+      '</div>';
+  }
+  function renderLiveFxPalette() {
+    var list = $('#cfpList');
+    if (!list) return;
+    var search = $('#cfpSearch');
+    var g = liveFxPaletteGroups(search ? search.value : '');
+    var sel = liveFxEnsureSelected();
+    var html = '';
+    if (!g.count) {
+      html = '<div class="cfp-empty">검색 결과가 없습니다.</div>';
+    } else {
+      if (g.selected.length) {
+        html += '<div class="cfp-group" role="presentation">선택됨 (노출 중 · 디폴트 USD)</div>';
+        for (var i = 0; i < g.selected.length; i++) html += liveFxPaletteItemHtml(g.selected[i], true, sel.length <= 1);
+      }
+      if (g.major.length) {
+        html += '<div class="cfp-group" role="presentation">주요 통화 · 지수 (majorList + .DXY)</div>';
+        for (var j = 0; j < g.major.length; j++) html += liveFxPaletteItemHtml(g.major[j], false, false);
+      }
+      if (g.other.length) {
+        html += '<div class="cfp-group" role="presentation">기타 통화 (normalList · ' + g.other.length + '종)</div>';
+        for (var k = 0; k < g.other.length; k++) html += liveFxPaletteItemHtml(g.other[k], false, false);
+      }
+    }
+    list.innerHTML = html;
+    var items = list.querySelectorAll ? list.querySelectorAll('.cfp-item') : [];
+    var idx = state.live.cfpActive;
+    if (!items.length) idx = -1;
+    else {
+      idx = Math.max(0, Math.min(items.length - 1, (idx == null ? 0 : idx)));
+      for (var n = 0; n < items.length; n++) {
+        items[n].id = 'cfp-opt-' + n;
+        items[n].classList.toggle('is-active', n === idx);
+      }
+    }
+    state.live.cfpActive = idx;
+    if (search) search.setAttribute('aria-activedescendant', idx >= 0 ? ('cfp-opt-' + idx) : '');
+  }
+  function liveFxPaletteMove(delta) {
+    var list = $('#cfpList');
+    if (!list) return;
+    var items = list.querySelectorAll('.cfp-item');
+    if (!items.length) return;
+    var idx = state.live.cfpActive;
+    if (idx == null || idx < 0) idx = 0;
+    var next = (idx + delta + items.length) % items.length;
+    for (var i = 0; i < items.length; i++) items[i].classList.toggle('is-active', i === next);
+    state.live.cfpActive = next;
+    var search = $('#cfpSearch');
+    if (search) search.setAttribute('aria-activedescendant', items[next].id || '');
+    try { if (items[next] && typeof items[next].scrollIntoView === 'function') items[next].scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
+  function openLiveFxPalette() {
+    var overlay = $('#liveFxPalette');
+    if (!overlay) return;
+    state.live.paletteOpen = true;
+    state.live.cfpActive = 0;
+    overlay.hidden = false;
+    var search = $('#cfpSearch');
+    if (search) search.value = '';
+    renderLiveFxPalette();
+    var btn = $('#liveFxPaletteBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    if (search && typeof search.focus === 'function') { try { search.focus(); } catch (e) {} }
+  }
+  function closeLiveFxPalette() {
+    var overlay = $('#liveFxPalette');
+    state.live.paletteOpen = false;
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    var btn = $('#liveFxPaletteBtn');
+    if (btn) {
+      btn.setAttribute('aria-expanded', 'false');
+      if (typeof btn.focus === 'function') { try { btn.focus(); } catch (e) {} }
+    }
+  }
+  function liveFxPaletteKeydown(ev) {
+    var key = ev.key;
+    if (key === 'ArrowDown' || key === 'Down') { ev.preventDefault(); liveFxPaletteMove(1); return; }
+    if (key === 'ArrowUp' || key === 'Up') { ev.preventDefault(); liveFxPaletteMove(-1); return; }
+    if (key === 'Enter') {
+      if (ev.target && String(ev.target.tagName || '').toUpperCase() === 'BUTTON') return;
+      ev.preventDefault();
+      var list = $('#cfpList');
+      if (!list) return;
+      var items = list.querySelectorAll('.cfp-item');
+      var idx = state.live.cfpActive;
+      if (idx >= 0 && items[idx]) toggleLiveFxCode(items[idx].getAttribute('data-code'));
+      return;
+    }
+    if (key === 'Escape' || key === 'Esc') {
+      ev.preventDefault();
+      if (ev.stopPropagation) ev.stopPropagation();
+      closeLiveFxPalette();
+    }
+  }
+  function toggleLiveFxCode(code) {
+    if (!code) return;
+    var sel = liveFxEnsureSelected().slice();
+    var i = sel.indexOf(code);
+    if (i >= 0) {
+      if (sel.length <= 1) return;             // 최소 1개 유지
+      sel.splice(i, 1);
+    } else {
+      sel.push(code);
+    }
+    state.live.selectedCodes = sel;
+    liveFxSaveSelected(sel);
+    renderLiveFx();
+    if (state.live.paletteOpen) renderLiveFxPalette();
+  }
+  function liveFxIsEditableTarget(t) {
+    if (!t) return false;
+    var tag = String(t.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    return !!t.isContentEditable;
+  }
+  function liveFxIsFxTabActive() {
+    if (state.tab && state.tab.active) return state.tab.active === 'fx';
+    var p = document.getElementById('tabPanel-fx');
+    return !!(p && !p.hidden);
+  }
+  function liveFxGlobalKeydown(ev) {
+    if (!ev) return;
+    if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && (ev.key === 'k' || ev.key === 'K')) {
+      if (!liveFxIsFxTabActive()) return;
+      if (liveFxIsEditableTarget(ev.target)) return;
+      ev.preventDefault();
+      if (state.live.paletteOpen) closeLiveFxPalette(); else openLiveFxPalette();
+      return;
+    }
+    if (state.live.paletteOpen && (ev.key === 'Escape' || ev.key === 'Esc')) {
+      ev.preventDefault();
+      closeLiveFxPalette();
+    }
+  }
+
+  // ------------------------------------------------------------ 호출 정책 (120초 폴링 · 30초 쿨다운 · 로그인+환율탭+표시중)
+  function liveFxIsLoggedIn() {
+    return !!(state.sb && state.session && (state.session.access_token || state.session.user));
+  }
+  function liveFxIsPageVisible() {
+    return typeof document === 'undefined' || document.visibilityState !== 'hidden';
+  }
+  function liveFxCanPoll() {
+    return liveFxIsLoggedIn() && liveFxIsFxTabActive() && liveFxIsPageVisible();
+  }
+  function clearLiveFxTimer() {
+    if (state.live.timer) { clearTimeout(state.live.timer); state.live.timer = null; }
+  }
+  function scheduleLiveFxPoll(delay) {
+    clearLiveFxTimer();
+    if (!liveFxCanPoll()) return;
+    var ms = (typeof delay === 'number' && delay >= 0) ? delay : LIVE_FX_POLL_MS;
+    state.live.timer = setTimeout(function () {
+      state.live.timer = null;
+      fetchLiveFx({ auto: true });
+    }, ms);
+  }
+  function liveFxPause() { clearLiveFxTimer(); }
+  function liveFxResume() {
+    if (!liveFxCanPoll()) { clearLiveFxTimer(); return; }
+    if (state.live.loading) return;
+    var since = state.live.lastAttemptAt ? (Date.now() - state.live.lastAttemptAt) : null;
+    if (since === null || since >= LIVE_FX_POLL_MS) fetchLiveFx({ auto: true });
+    else scheduleLiveFxPoll(LIVE_FX_POLL_MS - since);
+  }
+  function fetchLiveFx(opts) {
+    opts = opts || {};
+    if (state.live.loading) return Promise.resolve(null);
+    if (!liveFxCanPoll()) return Promise.resolve(null);
+    clearLiveFxTimer();
+    state.live.lastAttemptAt = Date.now();
+    if (opts.manual) state.live.lastManualAt = state.live.lastAttemptAt;
+    var reqId = ++state.live.reqId;
+    if (typeof window.fetch !== 'function') {
+      state.live.loading = false;
+      state.live.error = 'fetch-unavailable';
+      renderLiveFx();
+      scheduleLiveFxPoll(LIVE_FX_POLL_MS);
+      return Promise.resolve(null);
+    }
+    state.live.loading = true;
+    state.live.error = null;
+    renderLiveFx();
+    var token = (state.session && state.session.access_token) || '';
+    var url = String(SUPABASE_URL || '').replace(/\/$/, '') + '/functions/v1/live-usdkrw';
+    var p;
+    try {
+      p = window.fetch(url, {
+        method: 'GET',
+        headers: { 'Authorization': 'Bearer ' + token, 'apikey': SUPABASE_PUBLISHABLE_KEY, 'Accept': 'application/json' }
+      });
+    } catch (e) { p = Promise.reject(e); }
+    return Promise.resolve(p).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status != null ? res.status : 'ERR'));
+      return res.json();
+    }).then(function (json) {
+      if (reqId !== state.live.reqId) return;
+      if (!json || !Array.isArray(json.quotes)) throw new Error('INVALID_PAYLOAD');
+      state.live.payload = json;
+      state.live.error = null;
+      state.live.lastFetchAt = Date.now();
+    }).catch(function (err) {
+      if (reqId !== state.live.reqId) return;
+      state.live.error = String((err && err.message) || err || 'ERROR');
+    }).then(function () {
+      if (reqId !== state.live.reqId) return;
+      state.live.loading = false;
+      renderLiveFx();
+      scheduleLiveFxPoll(LIVE_FX_POLL_MS);
+    });
+  }
+  function liveFxManualRefresh() {
+    if (!liveFxCanPoll()) return;
+    if (state.live.loading) return;
+    if (liveFxCooldownRemaining() > 0) { updateLiveFxRefreshBtn(); return; }
+    fetchLiveFx({ manual: true, force: true });
+  }
+  function liveFxOnTabChange(tabId) {
+    if (tabId === 'fx') liveFxResume();
+    else liveFxPause();
+  }
+  function liveFxOnVisibilityChange() {
+    if (liveFxIsPageVisible()) liveFxResume();
+    else liveFxPause();
+  }
+  function liveFxOnAuthChange(loggedIn) {
+    if (loggedIn) {
+      liveFxResume();
+      return;
+    }
+    liveFxPause();
+    state.live.reqId++;
+    state.live.loading = false;
+    state.live.payload = null;
+    state.live.error = null;
+    state.live.lastAttemptAt = 0;
+    state.live.lastFetchAt = 0;
+    state.live.lastManualAt = 0;
+    closeLiveFxPalette();
+    renderLiveFx();
+  }
+
+  // ------------------------------------------------------------ 초기화
+  function initLiveFx() {
+    var root = $('#liveFxStrip');
+    if (!root) return;
+    liveFxEnsureSelected();
+    var palBtn = $('#liveFxPaletteBtn');
+    if (palBtn) palBtn.addEventListener('click', function () {
+      if (state.live.paletteOpen) closeLiveFxPalette(); else openLiveFxPalette();
+    });
+    var refBtn = $('#liveFxRefreshBtn');
+    if (refBtn) refBtn.addEventListener('click', liveFxManualRefresh);
+    var overlay = $('#liveFxPalette');
+    if (overlay) {
+      overlay.addEventListener('click', function (ev) { if (ev.target === overlay) closeLiveFxPalette(); });
+      overlay.addEventListener('keydown', liveFxPaletteKeydown);
+    }
+    var closeBtn = $('#cfpClose');
+    if (closeBtn) closeBtn.addEventListener('click', function () { closeLiveFxPalette(); });
+    var search = $('#cfpSearch');
+    if (search) search.addEventListener('input', function () {
+      state.live.cfpActive = 0;
+      renderLiveFxPalette();
+    });
+    var list = $('#cfpList');
+    if (list) list.addEventListener('click', function (ev) {
+      var item = ev.target && ev.target.closest ? ev.target.closest('.cfp-item') : null;
+      if (!item) return;
+      toggleLiveFxCode(item.getAttribute('data-code'));
+    });
+    document.addEventListener('keydown', liveFxGlobalKeydown);
+    document.addEventListener('visibilitychange', liveFxOnVisibilityChange);
+    renderLiveFxConfirmed();
+    renderLiveFx();
   }
   function renderBanner() {
     var p = state.payload || {};
@@ -10019,6 +11080,7 @@
       state.session = null;
       state.loaded = false;
       state.mc.loaded = false;
+      if (typeof liveFxOnAuthChange === 'function') liveFxOnAuthChange(false);
       resetV5State();
       resetLeverageState();
       setSyncInfoOpen(false);
@@ -10075,6 +11137,7 @@
     initFourQ();
     initSixQ();
     initHero();
+    initLiveFx();
     if (typeof Chart !== 'undefined') {
       Chart.register(crosshairPlugin);
       Chart.register(levSigmaBandPlugin);
@@ -10132,7 +11195,25 @@
     renderLeveragePanel: renderLeveragePanel,
     renderMacroSummary: renderMacroSummary,
     loadLeverage: loadLeverage,
-    reloadLeverage: function () { resetLeverageState(); return loadLeverage(); }
+    reloadLeverage: function () { resetLeverageState(); return loadLeverage(); },
+    // 장중 참고 환율(배지·커맨드 팔레트·USD 당일 범위·digit roll) 진단 핸들
+    liveFxModel: liveFxModel,
+    renderLiveFx: renderLiveFx,
+    renderLiveFxConfirmed: renderLiveFxConfirmed,
+    fetchLiveFx: fetchLiveFx,
+    liveFxManualRefresh: liveFxManualRefresh,
+    liveFxResume: liveFxResume,
+    liveFxPause: liveFxPause,
+    liveFxOnTabChange: liveFxOnTabChange,
+    liveFxOnAuthChange: liveFxOnAuthChange,
+    liveFxUsdRangeModel: liveFxUsdRangeModel,
+    liveFxDigitText: liveFxDigitText,
+    liveFxDigitRoll: liveFxDigitRoll,
+    openLiveFxPalette: openLiveFxPalette,
+    closeLiveFxPalette: closeLiveFxPalette,
+    toggleLiveFxCode: toggleLiveFxCode,
+    liveFxPaletteGroups: liveFxPaletteGroups,
+    liveFxDiagnosticTitle: liveFxDiagnosticTitle
   };
 
   start();
