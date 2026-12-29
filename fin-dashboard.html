@@ -1026,6 +1026,25 @@
   .lfx-change { margin-left: 6px; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .lfx-change.pos { color: var(--up); }
   .lfx-change.neg { color: var(--down); }
+
+  /* 장중 참고 점수 — 확정 v5 점수 중 A축 25점만 장중 USD/KRW로 실시간 재계산(B~E 75점은 확정값 고정) */
+  .lfx-ref {
+    display: inline-flex; align-items: baseline; gap: 4px; flex-wrap: wrap; align-self: center;
+    min-width: 0; max-width: 100%; margin-left: 4px; padding: 2px 7px 3px;
+    border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2);
+    cursor: help; box-sizing: border-box;
+  }
+  .lfx-ref[hidden] { display: none; }
+  .lfx-ref-kicker { font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .lfx-ref-score { font-size: 15px; font-weight: 850; letter-spacing: -.01em; line-height: 1.15; color: var(--text); }
+  .lfx-ref-delta { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .lfx-ref-delta[data-dir="up"] { color: var(--v5-good); }
+  .lfx-ref-delta[data-dir="down"] { color: var(--v5-bad); }
+  .lfx-ref-delta[data-dir="flat"], .lfx-ref-delta[data-dir="none"] { color: var(--muted); }
+  .lfx-ref[data-state="waiting"] .lfx-ref-score, .lfx-ref[data-state="na"] .lfx-ref-score { color: var(--muted); }
+  .lfx-ref[data-state="waiting"] .lfx-ref-delta, .lfx-ref[data-state="na"] .lfx-ref-delta { display: none; }
+  .lfx-ref-note { margin: 3px 0 0; font-size: 10px; font-weight: 700; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+  .lfx-ref-note[hidden] { display: none; }
   .lfx-status { margin: 4px 0 0; font-size: 11px; font-weight: 700; color: var(--muted); min-height: 15px; overflow-wrap: anywhere; }
   .lfx-status[hidden] { display: none; }
   .lfx-live[data-state="error"] .lfx-status { color: color-mix(in srgb, var(--muted) 82%, transparent); }
@@ -1141,6 +1160,8 @@
     .live-fx { padding: 10px 11px 11px; }
     .lfx-cols { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .lfx-confirmed, .lfx-live { padding-right: 0; border-right: 0; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .lfx-ref { margin-left: 0; max-width: 100%; }
+    .lfx-ref-note { margin-top: 4px; }
     .lfx-range { padding-bottom: 2px; }
     .lfx-head { align-items: flex-start; }
     .lfx-actions { width: 100%; margin-left: 0; }
@@ -1938,7 +1959,13 @@
               <span class="lfx-rate dr" id="lfxRate" data-value="—" aria-label="—">—</span>
               <span class="lfx-unit" id="lfxUnit">원</span>
               <span class="lfx-change" id="lfxChange">—</span>
+              <span class="lfx-ref" id="lfxRef" data-state="waiting" title="장중 참고 추정 점수 — 계산 대기 중 (확정 점수·등급·차트는 바뀌지 않습니다)">
+                <span class="lfx-ref-kicker">참고</span>
+                <span class="lfx-ref-score dr" id="lfxRefScore" data-value="—" aria-label="참고 점수 —">—</span>
+                <span class="lfx-ref-delta dr" id="lfxRefDelta" data-dir="none" data-value="—" aria-label="확정 점수 대비 —">—</span>
+              </span>
             </div>
+            <p class="lfx-ref-note" id="lfxRefNote">참고 추정 점수 — A축 25점 실시간 · B~E 75점은 오전 확정 고정</p>
             <p class="lfx-status" id="lfxStatus">장중 참고 — 불러오는 중…</p>
             <div class="lfx-chips" id="lfxChips" hidden></div>
           </div>
@@ -6528,6 +6555,8 @@
   var LIVE_FX_REFRESH_COOLDOWN_MS = 30000;
   var DIGIT_ROLL_MS = 420;
   var DR_ROWS = 30;                                  // 0~9 를 3번 이어 붙여 위/아래 어느 방향으로도 넘어갈 수 있게 한다
+  var LFX_REF_A_WEIGHTS = { '1M': 3, '3M': 4, '6M': 5, '1Y': 5, '2Y': 4, '3Y': 4 };  // v5 A항목 기간 가중치(합 25점)
+  var LFX_REF_NOTE = '참고 추정 점수 — A축 25점 실시간 · B~E 75점은 오전 확정 고정';
 
   var LIVE_FX_FALLBACK = {
     'FX_USDKRW': { code: 'FX_USDKRW', symbol: 'USD', name: '미국 USD', group: 'major', unit: 1 },
@@ -6788,6 +6817,189 @@
     return out;
   }
 
+  // ------------------------------------------------------------ 장중 참고 점수 (A축 25점만 실시간 재계산 · 확정 데이터 무변경)
+  // 확정 v5 점수(primary_score → v5_candidate) 중 A축(기간평균 대비, 25점)만 현재 장중 USD/KRW로 다시 계산한다.
+  //   A = Σ w_i × clamp((8 − dev_i)/16, 0, 1),  dev_i = (rate / ma_i − 1) × 100
+  //   w = {1M:3, 3M:4, 6M:5, 1Y:5, 2Y:4, 3Y:4}, ma_i = 확정 스냅샷의 기간 평균(1M~3Y, 같은 창)
+  //   delta = A_live − A_confirmed(확정 평가 환율, 같은 ma_i) · liveScore = clamp(confirmedTotal + delta, 0, 100)
+  //   → liveRate === 확정 평가 환율이면 delta === 0 · liveScore === confirmedTotal (B~E 75점은 확정값 고정).
+  function liveFxRefWindowsFromDetail(detail) {
+    var out = [];
+    if (!Array.isArray(detail)) return out;
+    for (var i = 0; i < detail.length; i++) {
+      var it = detail[i];
+      if (!it) continue;
+      if (it.status && String(it.status).indexOf('미평가') >= 0) continue;
+      var label = it.label || '';
+      var w = Number(it.weight != null ? it.weight : LFX_REF_A_WEIGHTS[label]);
+      var avg = Number(it.average);
+      if (!label || !isFinite(w) || w <= 0 || !isFinite(avg) || avg <= 0) continue;
+      if (it.count != null && !(Number(it.count) > 0)) continue;
+      if (it.points == null && it.deviation_pct == null) continue;
+      out.push({
+        label: label, weight: w, average: avg,
+        evalRate: (it.evaluation_rate != null && isFinite(Number(it.evaluation_rate))) ? Number(it.evaluation_rate) : null
+      });
+    }
+    return out;
+  }
+  function liveFxRefWindowsFromAverages(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (!it) continue;
+      var label = it.label || '';
+      var w = LFX_REF_A_WEIGHTS[label];
+      var avg = Number(it.average);
+      if (!label || !w || !isFinite(avg) || avg <= 0) continue;
+      if (it.count != null && !(Number(it.count) > 0)) continue;
+      if (it.deviation_pct == null) continue;
+      out.push({ label: label, weight: Number(w), average: avg, evalRate: null });
+    }
+    return out;
+  }
+  // 계산 입력(확정 스냅샷) — total(확정 v5 점수) · windows(기간 평균·가중치) · evalRate(확정 평가 환율) · storedA(저장된 A 점수)
+  function liveFxRefInputs() {
+    var pl = (state.v5 && state.v5.payload) || null;
+    if (!pl || typeof pl !== 'object') return null;
+    var list = [];
+    if (pl.primary_score && pl.primary_score.total != null) list.push(pl.primary_score);
+    if (pl.v5_candidate && pl.v5_candidate.total != null) list.push(pl.v5_candidate);
+    if (!list.length) return null;
+    var total = Number(list[0].total);
+    if (!isFinite(total)) return null;
+    var inp = { total: total, windows: [], evalRate: null, storedA: null };
+    for (var i = 0; i < list.length; i++) {
+      var cats = Array.isArray(list[i].categories) ? list[i].categories : [];
+      var catA = null;
+      for (var j = 0; j < cats.length; j++) {
+        if (cats[j] && String(cats[j].code) === 'A') { catA = cats[j]; break; }
+      }
+      if (!catA) continue;
+      if (inp.storedA == null && catA.score != null && isFinite(Number(catA.score))) inp.storedA = Number(catA.score);
+      if (inp.evalRate == null && catA.evaluation_rate != null && isFinite(Number(catA.evaluation_rate))) inp.evalRate = Number(catA.evaluation_rate);
+      if (!inp.windows.length) {
+        var w1 = liveFxRefWindowsFromDetail(catA.detail);
+        if (w1.length) {
+          inp.windows = w1;
+          for (var k = 0; k < w1.length && inp.evalRate == null; k++) {
+            if (w1[k].evalRate != null) inp.evalRate = w1[k].evalRate;
+          }
+        }
+      }
+    }
+    if (!inp.windows.length) {
+      var ev = pl.evaluation || null;
+      var w2 = liveFxRefWindowsFromAverages(ev ? ev.period_averages : null);
+      if (w2.length) {
+        inp.windows = w2;
+        if (inp.evalRate == null && ev && ev.evaluation_rate != null && isFinite(Number(ev.evaluation_rate))) inp.evalRate = Number(ev.evaluation_rate);
+      }
+    }
+    return inp;
+  }
+  // fx-monitor-v4 v5_scoring.score_a 와 같은 식: Σ w_i × clamp((8 − dev_i)/16, 0, 1)
+  function liveFxScoreAAt(rate, windows) {
+    var r = Number(rate);
+    if (!(r > 0) || !isFinite(r) || !Array.isArray(windows) || !windows.length) return null;
+    var sum = 0;
+    for (var i = 0; i < windows.length; i++) {
+      var w = windows[i];
+      if (!w || !(Number(w.average) > 0) || !isFinite(Number(w.weight))) continue;
+      var dev = (r / Number(w.average) - 1) * 100;
+      sum += Number(w.weight) * clamp((8 - dev) / 16, 0, 1);
+    }
+    return sum;
+  }
+  function liveFxRefModel() {
+    var out = {
+      ok: false, reason: '', confirmedTotal: null, confirmedRate: null,
+      aConfirmed: null, aLive: null, liveRate: null, delta: null, liveScore: null, windows: 0
+    };
+    var inp = liveFxRefInputs();
+    if (!inp) { out.reason = 'no-v5'; return out; }
+    out.confirmedTotal = inp.total;
+    out.windows = inp.windows.length;
+    if (!inp.windows.length) { out.reason = 'no-a'; return out; }
+    var confRate = (inp.evalRate != null && inp.evalRate > 0) ? inp.evalRate : null;
+    out.confirmedRate = confRate;
+    out.aConfirmed = (confRate != null) ? liveFxScoreAAt(confRate, inp.windows) : null;
+    if (out.aConfirmed == null) out.aConfirmed = inp.storedA;   // 평가 환율이 없을 때만 저장된 A 점수로 폴백
+    if (out.aConfirmed == null) { out.reason = 'no-a'; return out; }
+    var map = liveFxQuotesMap(state.live ? state.live.payload : null);
+    var usd = map['FX_USDKRW'] || null;
+    var liveRate = (usd && usd.rate != null && isFinite(Number(usd.rate)) && Number(usd.rate) > 0) ? Number(usd.rate) : null;
+    out.liveRate = liveRate;
+    if (liveRate == null) { out.reason = 'no-live'; return out; }
+    var aLive = liveFxScoreAAt(liveRate, inp.windows);
+    if (aLive == null) { out.reason = 'no-live'; return out; }
+    var delta = aLive - out.aConfirmed;
+    if (!isFinite(delta)) { out.reason = 'no-live'; return out; }
+    out.aLive = aLive;
+    out.delta = delta;
+    out.liveScore = clamp(out.confirmedTotal + delta, 0, 100);
+    out.ok = true;
+    return out;
+  }
+  function liveFxRefDeltaText(delta) {
+    if (delta == null || !isFinite(Number(delta))) return '—';
+    var v = Number(delta);
+    if (Math.abs(v) < 0.005) return '0.00p';
+    return (v > 0 ? '+' : '-') + Math.abs(v).toFixed(2) + 'p';
+  }
+  function liveFxRefDeltaDir(delta) {
+    if (delta == null || !isFinite(Number(delta))) return 'none';
+    var v = Number(delta);
+    if (Math.abs(v) < 0.005) return 'flat';
+    return v > 0 ? 'up' : 'down';
+  }
+  function renderLiveFxRef(m) {
+    var box = $('#lfxRef');
+    if (!box) return;
+    var model = m || liveFxModel();
+    var scoreEl = $('#lfxRefScore');
+    var deltaEl = $('#lfxRefDelta');
+    var noteEl = $('#lfxRefNote');
+    if (noteEl) noteEl.textContent = LFX_REF_NOTE;
+    // 참고 점수는 원·달러(USD/KRW) 기준 — 메인 배지가 다른 통화면 숨긴다(숨김 시 0px).
+    var isUsdPrimary = !!(model && model.primary && model.primary.code === LIVE_FX_DEFAULT_CODE);
+    box.hidden = !isUsdPrimary;
+    if (noteEl) noteEl.hidden = !isUsdPrimary;
+    if (!isUsdPrimary) return;
+    var ref = liveFxRefModel();
+    if (!ref.ok) {
+      var na = (ref.reason === 'no-v5' || ref.reason === 'no-a');
+      box.setAttribute('data-state', na ? 'na' : 'waiting');
+      liveFxRateReset(scoreEl, '—');
+      liveFxRateReset(deltaEl, '—');
+      if (deltaEl) deltaEl.setAttribute('data-dir', 'none');
+      var why;
+      if (ref.reason === 'no-v5') why = 'v5 확정 스냅샷이 없어 장중 참고 점수를 계산할 수 없습니다.';
+      else if (ref.reason === 'no-a') why = 'v5 확정 스냅샷에 A축 기간 평균(1M~3Y)이 없어 장중 참고 점수를 계산할 수 없습니다.';
+      else why = '장중 USD/KRW 환율을 기다리는 중입니다 — 들어오면 A축 25점을 다시 계산합니다.';
+      box.setAttribute('title', why + ' 확정 점수·등급·차트는 바뀌지 않습니다.');
+      if (deltaEl) deltaEl.setAttribute('title', why);
+      return;
+    }
+    box.setAttribute('data-state', 'ok');
+    var scoreText = nf2.format(ref.liveScore);
+    var deltaText = liveFxRefDeltaText(ref.delta);
+    if (scoreEl) liveFxDigitRoll(scoreEl, scoreText, ref.liveScore, '참고 점수 ' + scoreText + '점');
+    if (deltaEl) {
+      liveFxDigitRoll(deltaEl, deltaText, ref.delta, '확정 점수 대비 ' + deltaText);
+      deltaEl.setAttribute('data-dir', liveFxRefDeltaDir(ref.delta));
+    }
+    var tip = '장중 참고 추정 점수 — 확정 v5 ' + num(ref.confirmedTotal, 2) + '점 중 A축 25점(1M~3Y 기간평균 대비 괴리)만 장중 USD/KRW ' +
+      nf2.format(ref.liveRate) + '원으로 다시 계산하고 B~E 75점은 확정값 그대로 둔 값입니다. 확정 점수·등급·차트는 바뀌지 않습니다.';
+    if (ref.confirmedRate != null) {
+      tip += ' (확정 평가 환율 ' + nf2.format(ref.confirmedRate) + '원 기준 A ' + num(ref.aConfirmed, 2) + ' → ' +
+        nf2.format(ref.liveRate) + '원 기준 A ' + num(ref.aLive, 2) + ', Δ ' + deltaText + ')';
+    }
+    box.setAttribute('title', tip);
+    if (deltaEl) deltaEl.setAttribute('title', '확정 점수 대비 A축 증감(' + deltaText + ') · +면 달러 매수에 유리, −면 불리');
+  }
+
   // ------------------------------------------------------------ 모델 · 렌더
   function liveFxConfirmedModel() {
     var hm = heroModel();
@@ -6821,6 +7033,8 @@
         targetEl.textContent = '1차 목표 —';
       }
     }
+    // 확정 스냅샷이 도착하면 장중 참고 점수도 다시 계산한다(확정 데이터는 읽기만 한다).
+    try { renderLiveFxRef(); } catch (eRef) {}
   }
   function liveFxModel() {
     var selected = liveFxEnsureSelected();
@@ -7010,6 +7224,7 @@
       }
     }
     updateLiveFxRefreshBtn();
+    try { renderLiveFxRef(m); } catch (eRef) {}
   }
 
   // ------------------------------------------------------------ 커맨드 팔레트(모달 오버레이)
@@ -11228,6 +11443,8 @@
     liveFxUsdRangeModel: liveFxUsdRangeModel,
     liveFxDigitText: liveFxDigitText,
     liveFxDigitRoll: liveFxDigitRoll,
+    liveFxRefModel: liveFxRefModel,
+    liveFxScoreAAt: liveFxScoreAAt,
     openLiveFxPalette: openLiveFxPalette,
     closeLiveFxPalette: closeLiveFxPalette,
     toggleLiveFxCode: toggleLiveFxCode,
